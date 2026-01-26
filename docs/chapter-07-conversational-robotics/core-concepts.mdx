@@ -1,0 +1,262 @@
+---
+sidebar_position: 4
+description: Core concepts of conversational robotics and voice-controlled systems
+---
+
+# Core Concepts of Conversational Robotics
+
+This section introduces the fundamental concepts that form the foundation of conversational robotics and voice-controlled systems. Understanding these concepts is essential for creating effective human-robot interaction through natural language.
+
+## Speech Processing Pipeline
+
+The speech processing pipeline for conversational robots consists of several interconnected components:
+
+```mermaid
+graph LR
+    A[Human Speech] --> B[Audio Capture]
+    B --> C[Preprocessing]
+    C --> D[Feature Extraction]
+    D --> E[Acoustic Model]
+    E --> F[Language Model]
+    F --> G[Speech Recognition<br/>Text Output]
+    G --> H[Natural Language<br/>Understanding]
+    H --> I[Intent Recognition]
+    I --> J[Entity Extraction]
+    J --> K[Dialog Manager]
+    K --> L[Action Planner]
+    L --> M[Robot Action]
+    K --> N[Response Generation]
+    N --> O[Text-to-Speech]
+    O --> P[Audio Output]
+    
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+    style D fill:#f3e5f5
+    style E fill:#e1f5fe
+    style F fill:#f1f8e9
+    style G fill:#e0f2f1
+    style H fill:#ede7f6
+    style I fill:#c8e6c9
+    style J fill:#dcedc8
+    style K fill:#f8bbd0
+    style L fill:#e7e9fd
+    style M fill:#d1c4e9
+    style N fill:#b39ddb
+    style O fill:#ce93d8
+    style P fill:#ffccbc
+```
+
+## Automatic Speech Recognition (ASR)
+
+Automatic Speech Recognition (ASR) converts spoken language into text. Key components include:
+
+### Acoustic Models
+- Map audio signals to phonetic units
+- Traditionally Hidden Markov Models (HMMs)
+- Modern approaches use deep neural networks
+- Handle variations in pronunciation, accent, and speaking rate
+
+### Language Models
+- Determine likelihood of word sequences
+- Statistical n-gram models
+- Neural language models (RNNs, Transformers)
+- Incorporate domain-specific vocabulary
+
+### Decoding
+- Combine acoustic and language model probabilities
+- Search for most likely word sequence
+- Handle real-time constraints for interactive systems
+
+## Natural Language Understanding (NLU)
+
+Natural Language Understanding interprets the meaning of text commands:
+
+### Intent Classification
+- Determine the user's goal or intention
+- Common intents for robots: navigation, manipulation, information retrieval
+- Use classification models (traditional ML or deep learning)
+
+### Entity Extraction
+- Identify specific objects, locations, or parameters
+- Named Entity Recognition (NER) for robot domains
+- Slot filling for structured command interpretation
+
+### Semantic Parsing
+- Convert natural language to formal representations
+- Logic-based representations
+- Action-oriented representations for robotics
+
+## Dialog Management
+
+Dialog management maintains coherent conversations across multiple turns:
+
+### State Tracking
+- Track conversation context
+- Remember previous user requests
+- Maintain system beliefs about world state
+
+### Policy Learning
+- Determine appropriate system responses
+- Rule-based or learning-based approaches
+- Balance between informativeness and brevity
+
+### Context Awareness
+- Understand references to previous utterances
+- Handle ellipsis and anaphora
+- Maintain discourse coherence
+
+## Embodied Language Understanding
+
+Connecting language to physical reality is crucial for robot interaction:
+
+### Spatial Language
+- Understanding spatial relations (left, right, near, far)
+- Grounding in robot's coordinate system
+- Handling perspective-dependent references
+
+### Object Grounding
+- Connecting noun phrases to physical objects
+- Using perception systems to identify referents
+- Handling ambiguous references
+
+### Action Grounding
+- Mapping verb phrases to robot actions
+- Understanding action parameters
+- Handling complex action sequences
+
+## Voice User Interface (VUI) Design
+
+Designing effective voice interfaces for robots:
+
+### Interaction Patterns
+- Command-based: Direct imperative commands
+- Conversational: Natural language exchanges
+- Mixed-initiative: Both user and robot can initiate
+
+### Feedback Mechanisms
+- Auditory feedback for command confirmation
+- Visual feedback through robot displays or gestures
+- Haptic feedback where appropriate
+
+### Error Handling
+- Recognition errors and disambiguation
+- Clarification requests
+- Graceful degradation when uncertain
+
+## Speech Synthesis
+
+Converting text responses to natural-sounding speech:
+
+### Text Processing
+- Text normalization (numbers, dates, abbreviations)
+- Part-of-speech tagging
+- Prosodic analysis
+
+### Synthesis Methods
+- Concatenative synthesis: Stitching recorded speech segments
+- Parametric synthesis: Generating speech from acoustic parameters
+- Neural synthesis: Using deep learning models (WaveNet, Tacotron)
+
+### Prosody Control
+- Intonation patterns
+- Speaking rate and rhythm
+- Emotional expression
+
+## Multi-Modal Integration
+
+Combining voice with other interaction modalities:
+
+### Gesture Integration
+- Co-verbal gestures that accompany speech
+- Deictic gestures for spatial references
+- Synchronized gesture and speech generation
+
+### Visual Context
+- Using camera input to inform language understanding
+- Visual feedback for voice commands
+- Multimodal attention mechanisms
+
+### Haptic Feedback
+- Touch-based confirmation of voice commands
+- Force feedback during manipulation tasks
+- Tactile responses to voice interactions
+
+## Privacy and Security Considerations
+
+Voice interfaces raise important privacy and security concerns:
+
+### Data Protection
+- Secure handling of voice recordings
+- Encryption of sensitive conversations
+- Compliance with privacy regulations (GDPR, CCPA)
+
+### Local vs. Cloud Processing
+- Trade-offs between accuracy and privacy
+- Edge computing for sensitive applications
+- Hybrid approaches for optimal balance
+
+### Authentication
+- Voice biometrics for user identification
+- Secure command verification
+- Protection against spoofing attacks
+
+## Performance Metrics
+
+Evaluating conversational robotics systems:
+
+### Speech Recognition Metrics
+- Word Error Rate (WER)
+- Character Error Rate (CER)
+- Real-time factor (processing speed)
+
+### Understanding Metrics
+- Intent classification accuracy
+- Entity extraction precision/recall
+- Task completion rate
+
+### User Experience Metrics
+- Interaction time
+- User satisfaction scores
+- Error recovery effectiveness
+
+## Technical Architecture
+
+The technical architecture for voice-controlled robots typically includes:
+
+### Real-Time Constraints
+- Low-latency audio processing (typically &lt;100ms)
+- Fast recognition and understanding
+- Immediate action execution
+
+### Resource Management
+- Efficient use of computational resources
+- Memory management for large models
+- Power consumption optimization
+
+### Robustness
+- Handling noisy environments
+- Dealing with incomplete or ambiguous input
+- Graceful degradation under stress
+
+## Integration with Robot Systems
+
+Connecting voice interfaces to robot control systems:
+
+### ROS 2 Integration
+- Audio input/output nodes
+- Speech recognition services
+- Command execution interfaces
+- Feedback and status reporting
+
+### Middleware Considerations
+- Message passing patterns
+- Service vs. topic-based communication
+- Quality of Service (QoS) settings for audio
+
+### Synchronization
+- Coordinating voice and action timing
+- Handling concurrent interactions
+- Managing multiple user requests
+
+Understanding these core concepts provides the foundation for implementing effective conversational robotics systems. In the next section, we'll apply these concepts through practical examples and implementation.

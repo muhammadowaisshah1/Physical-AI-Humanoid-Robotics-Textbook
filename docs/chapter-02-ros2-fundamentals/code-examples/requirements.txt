@@ -1,0 +1,9 @@
+# Python requirements for Chapter 2 ROS 2 fundamentals examples
+rclpy>=3.0.0
+std-msgs
+builtin-interfaces
+example-interfaces
+geometry-msgs
+sensor-msgs
+ros2cli
+setuptools

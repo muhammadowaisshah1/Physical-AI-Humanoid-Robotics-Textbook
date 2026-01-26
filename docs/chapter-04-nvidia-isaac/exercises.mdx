@@ -1,0 +1,166 @@
+---
+sidebar_position: 7
+description: Exercises and solutions for Chapter 4 - NVIDIA Isaac
+---
+
+# Exercises & Challenges
+
+Test your understanding of NVIDIA Isaac and AI perception with these exercises. Solutions are provided at the end of each section.
+
+## Exercise 1: Isaac Sim Environment Setup
+
+**Difficulty**: Intermediate
+
+Set up a basic Isaac Sim environment with a robot and run a simple perception pipeline. Document the steps and any challenges you encounter.
+
+<details>
+<summary>Click here to view solution</summary>
+
+**Solution**:
+
+1. **Install Isaac Sim**:
+   - Download and install Isaac Sim from NVIDIA Developer website
+   - Ensure you have a compatible NVIDIA GPU with appropriate drivers
+   - Install Omniverse Launcher
+
+2. **Launch Isaac Sim**:
+   - Open Isaac Sim from Omniverse Launcher
+   - Verify the environment loads correctly
+
+3. **Create a basic scene**:
+   - Add a ground plane
+   - Add a simple robot (e.g., Carter robot from Isaac Sim assets)
+   - Add some objects for perception
+
+4. **Configure perception pipeline**:
+   - Add RGB and depth cameras to the robot
+   - Configure the Isaac ROS bridge
+   - Set up perception nodes for object detection
+
+5. **Run the simulation**:
+   - Start the simulation
+   - Verify that perception data is being generated
+   - Test the Isaac ROS bridge connection
+
+</details>
+
+## Exercise 2: Perception Pipeline Implementation
+
+**Difficulty**: Advanced
+
+Implement a perception pipeline that detects objects in Isaac Sim and publishes their positions to ROS 2 topics.
+
+<details>
+<summary>Click here to view solution</summary>
+
+**Solution**:
+
+```python
+# Example perception pipeline implementation
+import rclpy
+from rclpy.node import Node
+from sensor_msgs.msg import Image
+from cv_bridge import CvBridge
+import cv2
+import numpy as np
+
+
+class IsaacPerceptionPipeline(Node):
+    """
+    Perception pipeline for Isaac Sim
+    """
+    
+    def __init__(self):
+        super().__init__('isaac_perception_pipeline')
+        
+        # Create subscriber for camera images
+        self.subscription = self.create_subscription(
+            Image,
+            '/camera/rgb/image_raw',
+            self.image_callback,
+            10
+        )
+        
+        # Create publisher for object detections
+        # self.detection_publisher = self.create_publisher(
+        #     # Define appropriate message type for detections
+        #     # This would typically be a custom message or Detection2DArray
+        # )
+        
+        self.bridge = CvBridge()
+        
+    def image_callback(self, msg):
+        """
+        Process incoming camera image
+        """
+        # Convert ROS Image to OpenCV
+        cv_image = self.bridge.imgmsg_to_cv2(msg, desired_encoding='bgr8')
+        
+        # Perform object detection
+        # This is a simplified example - in practice, you'd use a trained model
+        detections = self.simple_color_detection(cv_image)
+        
+        # Publish detections
+        # self.detection_publisher.publish(detections)
+        
+    def simple_color_detection(self, image):
+        """
+        Simple color-based object detection for demonstration
+        """
+        # Convert BGR to HSV
+        hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+        
+        # Define range for red color
+        lower_red = np.array([0, 50, 50])
+        upper_red = np.array([10, 255, 255])
+        mask1 = cv2.inRange(hsv, lower_red, upper_red)
+        
+        # Upper red range (HSV wraps around)
+        lower_red = np.array([170, 50, 50])
+        upper_red = np.array([180, 255, 255])
+        mask2 = cv2.inRange(hsv, lower_red, upper_red)
+        
+        # Combine masks
+        mask = mask1 + mask2
+        
+        # Find contours
+        contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        
+        # Process contours to identify objects
+        objects = []
+        for contour in contours:
+            if cv2.contourArea(contour) > 500:  # Filter small contours
+                # Calculate bounding box
+                x, y, w, h = cv2.boundingRect(contour)
+                objects.append({
+                    'x': x,
+                    'y': y,
+                    'width': w,
+                    'height': h,
+                    'area': cv2.contourArea(contour)
+                })
+        
+        return objects
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    
+    perception_pipeline = IsaacPerceptionPipeline()
+    
+    try:
+        rclpy.spin(perception_pipeline)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        perception_pipeline.destroy_node()
+        rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+This implementation provides a basic perception pipeline that can be extended with more sophisticated detection algorithms.
+
+</details>

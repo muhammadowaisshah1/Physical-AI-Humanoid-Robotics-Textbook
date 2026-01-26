@@ -1,0 +1,106 @@
+---
+sidebar_position: 3
+description: Prerequisites for Chapter 2 - ROS 2 Fundamentals
+---
+
+# Prerequisites
+
+Before starting this chapter, you should have the following knowledge and tools:
+
+## Knowledge Prerequisites
+
+1. **Basic ROS 2 Understanding**:
+   - Completed Chapter 1 of this textbook
+   - Understanding of what ROS 2 is and its basic concepts
+   - Familiarity with the ROS 2 environment setup
+
+2. **Programming Experience**:
+   - Proficiency in Python (functions, classes, modules)
+   - Understanding of object-oriented programming concepts
+   - Familiarity with basic data structures and algorithms
+
+3. **Robotics Fundamentals**:
+   - Basic understanding of robot components (sensors, actuators)
+   - Knowledge of coordinate frames and transformations
+   - Understanding of basic control concepts
+
+## Software Requirements
+
+1. **Operating System**:
+   - Ubuntu 22.04 LTS with ROS 2 Humble Hawksbill installed
+   - Or Windows with WSL2 and ROS 2 Humble installed
+
+2. **Development Tools**:
+   - Git version control system
+   - A code editor (VS Code recommended with ROS extension)
+   - Terminal/shell access
+
+3. **ROS 2 Installation**:
+   - ROS 2 Humble Hawksbill desktop installation
+   - Python 3.8 or higher
+   - Colcon build system
+   - RViz2 visualization tool
+
+## Environment Setup
+
+Before proceeding, ensure you have:
+
+1. **Verified ROS 2 Installation**:
+   ```bash
+   source /opt/ros/humble/setup.bash
+   ros2 --version
+   ```
+
+2. **Created a Workspace**:
+   ```bash
+   mkdir -p ~/ros2_ws/src
+   cd ~/ros2_ws
+   colcon build
+   source install/setup.bash
+   ```
+
+3. **Tested Basic Commands**:
+   ```bash
+   ros2 run demo_nodes_cpp talker
+   # In another terminal:
+   ros2 run demo_nodes_py listener
+   ```
+
+## Recommended Preparation
+
+If you need to refresh any of these areas, we recommend:
+
+- **ROS 2 Basics**: Complete the official ROS 2 tutorials on the ROS wiki
+- **Python Programming**: Review Python concepts, especially classes and modules
+- **Linux Command Line**: Familiarize yourself with basic bash commands
+
+## Hardware Requirements
+
+1. **System Specifications**:
+   - Multi-core processor (Intel i5/Ryzen 5 or better)
+   - 8GB RAM minimum (16GB recommended)
+   - 10GB free disk space
+   - Graphics card supporting OpenGL 2.1+ for RViz2
+
+## Setting Up Your Environment
+
+Before proceeding to the next section, ensure you have:
+
+1. **Source the ROS 2 Environment**:
+   ```bash
+   source /opt/ros/humble/setup.bash
+   ```
+
+2. **Source Your Workspace** (if you have one):
+   ```bash
+   source ~/ros2_ws/install/setup.bash
+   ```
+
+3. **Verify Installation**:
+   ```bash
+   ros2 run demo_nodes_cpp talker
+   # In another terminal:
+   ros2 run demo_nodes_py listener
+   ```
+
+If you encounter any issues with the prerequisites, please consult the troubleshooting section at the end of this chapter or seek help in our community forums.

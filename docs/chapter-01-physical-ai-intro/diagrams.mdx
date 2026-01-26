@@ -1,0 +1,163 @@
+---
+sidebar_position: 10
+description: Diagrams for Chapter 1 - Physical AI Introduction
+---
+
+# Diagrams and Visualizations
+
+This page contains diagrams referenced in Chapter 1, including Mermaid diagrams and other visualizations to aid understanding.
+
+## Physical AI System Architecture
+
+The following diagram illustrates the architecture of a typical Physical AI system:
+
+```mermaid
+graph TB
+    subgraph "Environment"
+        Env[Physical World]
+    end
+
+    subgraph "Robot Hardware"
+        Sensors[Sensors<br/>Cameras, LIDAR,<br/>IMU, Force/Torque]
+        Actuators[Actuators<br/>Motors, Grippers,<br/>Wheels, Arms]
+    end
+
+    subgraph "AI System"
+        Perception[Perception<br/>Object Detection,<br/>State Estimation]
+        Reasoning[Reasoning<br/>Planning, Decision Making,<br/>Learning]
+        Control[Control<br/>Trajectory Generation,<br/>Motor Control]
+    end
+
+    Env <---> Sensors
+    Sensors --> Perception
+    Perception --> Reasoning
+    Reasoning --> Control
+    Control --> Actuators
+    Actuators --> Env
+
+    style Perception fill:#e1f5fe
+    style Reasoning fill:#f3e5f5
+    style Control fill:#e8f5e8
+```
+
+## Embodied Cognition Cycle
+
+This diagram shows the continuous cycle of embodied cognition:
+
+```mermaid
+flowchart LR
+    A[Environment] --> B[Sense]
+    B --> C[Perceive]
+    C --> D[Reason]
+    D --> E[Act]
+    E --> A
+    F[Learn] -.-> B
+    F -.-> C
+    F -.-> D
+    F -.-> E
+
+    style A fill:#ffebee
+    style B fill:#e8f5e8
+    style C fill:#e3f2fd
+    style D fill:#fff3e0
+    style E fill:#f3e5f5
+    style F fill:#fce4ec
+```
+
+## Perception-Action Loop
+
+The fundamental cycle of robot operation:
+
+```mermaid
+sequenceDiagram
+    participant S as Sensors
+    participant P as Processing
+    participant C as Controller
+    participant A as Actuators
+
+    loop Continuous Operation
+        S->>P: Raw Sensor Data
+        P->>P: Interpret State
+        P->>C: Desired Actions
+        C->>A: Motor Commands
+        A->>S: Physical Changes
+    end
+```
+
+## Humanoid Robot Design Principles
+
+This diagram illustrates the key design principles of humanoid robots:
+
+```mermaid
+mindmap
+  root((Humanoid Robot Design))
+    Morphological Appropriateness
+      Human-like proportions
+      Two arms, two legs
+      Anthropomorphic features
+    Social Affordances
+      Facial expressions
+      Natural gestures
+      Eye contact capability
+    Environmental Compatibility
+      Human-scale tasks
+      Compatible with human tools
+      Navigable in human spaces
+    Cognitive Architecture
+      Human-like interaction patterns
+      Social intelligence
+      Intuitive communication
+```
+
+## ROS 2 Architecture
+
+The distributed architecture of ROS 2:
+
+```mermaid
+graph LR
+    subgraph "Robot System"
+        A[Sensor Node<br/>Camera, LIDAR]
+        B[Controller Node<br/>Motion Planning]
+        C[Actuator Node<br/>Motor Control]
+        D[Perception Node<br/>Object Detection]
+    end
+
+    subgraph "ROS 2 Middleware"
+        E[(DDS<br/>Data Distribution Service)]
+    end
+
+    A <--> E
+    B <--> E
+    C <--> E
+    D <--> E
+
+    style A fill:#e3f2fd
+    style B fill:#f3e5f5
+    style C fill:#e8f5e8
+    style D fill:#fff3e0
+    style E fill:#fafafa
+```
+
+## Simulation to Reality Pipeline
+
+The process of developing robots using simulation:
+
+```mermaid
+graph LR
+    A[Real Robot] --> B[Data Collection]
+    B --> C[Simulation Modeling]
+    C --> D[Simulated Robot]
+    D --> E[Algorithm Training]
+    E --> F[Transfer Learning]
+    F --> G[Real Robot Deployment]
+    G --> A
+
+    style B fill:#e8f5e8
+    style C fill:#e3f2fd
+    style D fill:#e3f2fd
+    style E fill:#f3e5f5
+    style F fill:#fff3e0
+    style G fill:#e8f5e8
+```
+
+These diagrams illustrate the key concepts discussed in Chapter 1. Use them to visualize the relationships between different components and processes in Physical AI systems.

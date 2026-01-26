@@ -1,0 +1,949 @@
+---
+sidebar_position: 5
+description: Hands-on tutorial with code examples for Chapter 6 - Humanoid Development
+---
+
+# Hands-On Tutorial: Building a Humanoid Robot Model
+
+In this tutorial, we'll create a basic humanoid robot model and implement fundamental control systems. You'll learn to build, simulate, and control a humanoid robot using ROS 2 and Gazebo.
+
+## Prerequisites
+
+Before starting this tutorial, ensure you have:
+- Completed Chapters 1-5 of this textbook
+- ROS 2 Humble installed with Gazebo Harmonic
+- Basic understanding of URDF/SDF and robot kinematics
+- Experience with ROS 2 packages and nodes
+
+## Step 1: Create the Humanoid Robot Model
+
+First, let's create a basic humanoid robot model using URDF. Create the file `humanoid_robot.urdf`:
+
+```xml
+<?xml version="1.0"?>
+<robot name="simple_humanoid">
+  <!-- Torso -->
+  <link name="torso">
+    <visual>
+      <geometry>
+        <capsule length="0.4" radius="0.1"/>
+      </geometry>
+      <material name="blue">
+        <color rgba="0 0 1 0.8"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <capsule length="0.4" radius="0.1"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="10.0"/>
+      <inertia ixx="0.4" ixy="0.0" ixz="0.0" iyy="0.4" iyz="0.0" izz="0.4"/>
+    </inertial>
+  </link>
+
+  <!-- Head -->
+  <link name="head">
+    <visual>
+      <geometry>
+        <sphere radius="0.1"/>
+      </geometry>
+      <material name="white">
+        <color rgba="1 1 1 0.8"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <sphere radius="0.1"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="2.0"/>
+      <inertia ixx="0.008" ixy="0.0" ixz="0.0" iyy="0.008" iyz="0.0" izz="0.008"/>
+    </inertial>
+  </link>
+
+  <joint name="neck_joint" type="revolute">
+    <parent link="torso"/>
+    <child link="head"/>
+    <origin xyz="0 0 0.3" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.5" upper="0.5" effort="100" velocity="1"/>
+  </joint>
+
+  <!-- Left Arm -->
+  <link name="left_upper_arm">
+    <visual>
+      <geometry>
+        <capsule length="0.3" radius="0.05"/>
+      </geometry>
+      <material name="gray">
+        <color rgba="0.5 0.5 0.5 0.8"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <capsule length="0.3" radius="0.05"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="1.0"/>
+      <inertia ixx="0.0075" ixy="0.0" ixz="0.0" iyy="0.0025" iyz="0.0" izz="0.0075"/>
+    </inertial>
+  </link>
+
+  <joint name="left_shoulder_joint" type="revolute">
+    <parent link="torso"/>
+    <child link="left_upper_arm"/>
+    <origin xyz="0.05 0.15 0.1" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.57" upper="1.57" effort="100" velocity="1"/>
+  </joint>
+
+  <link name="left_lower_arm">
+    <visual>
+      <geometry>
+        <capsule length="0.3" radius="0.04"/>
+      </geometry>
+      <material name="gray">
+        <color rgba="0.5 0.5 0.5 0.8"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <capsule length="0.3" radius="0.04"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.8"/>
+      <inertia ixx="0.006" ixy="0.0" ixz="0.0" iyy="0.002" iyz="0.0" izz="0.006"/>
+    </inertial>
+  </link>
+
+  <joint name="left_elbow_joint" type="revolute">
+    <parent link="left_upper_arm"/>
+    <child link="left_lower_arm"/>
+    <origin xyz="0 0 -0.15" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="2.35" effort="100" velocity="1"/>
+  </joint>
+
+  <!-- Right Arm -->
+  <link name="right_upper_arm">
+    <visual>
+      <geometry>
+        <capsule length="0.3" radius="0.05"/>
+      </geometry>
+      <material name="gray">
+        <color rgba="0.5 0.5 0.5 0.8"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <capsule length="0.3" radius="0.05"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="1.0"/>
+      <inertia ixx="0.0075" ixy="0.0" ixz="0.0" iyy="0.0025" iyz="0.0" izz="0.0075"/>
+    </inertial>
+  </link>
+
+  <joint name="right_shoulder_joint" type="revolute">
+    <parent link="torso"/>
+    <child link="right_upper_arm"/>
+    <origin xyz="0.05 -0.15 0.1" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.57" upper="1.57" effort="100" velocity="1"/>
+  </joint>
+
+  <link name="right_lower_arm">
+    <visual>
+      <geometry>
+        <capsule length="0.3" radius="0.04"/>
+      </geometry>
+      <material name="gray">
+        <color rgba="0.5 0.5 0.5 0.8"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <capsule length="0.3" radius="0.04"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.8"/>
+      <inertia ixx="0.006" ixy="0.0" ixz="0.0" iyy="0.002" iyz="0.0" izz="0.006"/>
+    </inertial>
+  </link>
+
+  <joint name="right_elbow_joint" type="revolute">
+    <parent link="right_upper_arm"/>
+    <child link="right_lower_arm"/>
+    <origin xyz="0 0 -0.15" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="2.35" effort="100" velocity="1"/>
+  </joint>
+
+  <!-- Left Leg -->
+  <link name="left_thigh">
+    <visual>
+      <geometry>
+        <capsule length="0.4" radius="0.06"/>
+      </geometry>
+      <material name="brown">
+        <color rgba="0.6 0.4 0.2 0.8"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <capsule length="0.4" radius="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="2.0"/>
+      <inertia ixx="0.027" ixy="0.0" ixz="0.0" iyy="0.007" iyz="0.0" izz="0.027"/>
+    </inertial>
+  </link>
+
+  <joint name="left_hip_joint" type="revolute">
+    <parent link="torso"/>
+    <child link="left_thigh"/>
+    <origin xyz="-0.05 0.08 -0.2" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.57" upper="1.57" effort="100" velocity="1"/>
+  </joint>
+
+  <link name="left_shin">
+    <visual>
+      <geometry>
+        <capsule length="0.4" radius="0.05"/>
+      </geometry>
+      <material name="brown">
+        <color rgba="0.6 0.4 0.2 0.8"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <capsule length="0.4" radius="0.05"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="1.5"/>
+      <inertia ixx="0.02" ixy="0.0" ixz="0.0" iyy="0.005" iyz="0.0" izz="0.02"/>
+    </inertial>
+  </link>
+
+  <joint name="left_knee_joint" type="revolute">
+    <parent link="left_thigh"/>
+    <child link="left_shin"/>
+    <origin xyz="0 0 -0.2" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="2.35" effort="100" velocity="1"/>
+  </joint>
+
+  <!-- Right Leg -->
+  <link name="right_thigh">
+    <visual>
+      <geometry>
+        <capsule length="0.4" radius="0.06"/>
+      </geometry>
+      <material name="brown">
+        <color rgba="0.6 0.4 0.2 0.8"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <capsule length="0.4" radius="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="2.0"/>
+      <inertia ixx="0.027" ixy="0.0" ixz="0.0" iyy="0.007" iyz="0.0" izz="0.027"/>
+    </inertial>
+  </link>
+
+  <joint name="right_hip_joint" type="revolute">
+    <parent link="torso"/>
+    <child link="right_thigh"/>
+    <origin xyz="-0.05 -0.08 -0.2" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.57" upper="1.57" effort="100" velocity="1"/>
+  </joint>
+
+  <link name="right_shin">
+    <visual>
+      <geometry>
+        <capsule length="0.4" radius="0.05"/>
+      </geometry>
+      <material name="brown">
+        <color rgba="0.6 0.4 0.2 0.8"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <capsule length="0.4" radius="0.05"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="1.5"/>
+      <inertia ixx="0.02" ixy="0.0" ixz="0.0" iyy="0.005" iyz="0.0" izz="0.02"/>
+    </inertial>
+  </link>
+
+  <joint name="right_knee_joint" type="revolute">
+    <parent link="right_thigh"/>
+    <child link="right_shin"/>
+    <origin xyz="0 0 -0.2" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="2.35" effort="100" velocity="1"/>
+  </joint>
+</robot>
+```
+
+## Step 2: Create a ROS 2 Package for Humanoid Control
+
+Create a new ROS 2 package for our humanoid robot:
+
+```bash
+cd ~/ros2_ws/src
+ros2 pkg create --build-type ament_python humanoid_robot_control
+cd humanoid_robot_control
+```
+
+Create the directory structure:
+
+```bash
+mkdir -p humanoid_robot_control
+touch humanoid_robot_control/__init__.py
+```
+
+## Step 3: Implement Balance Control
+
+Create a balance controller for our humanoid robot. Create the file `humanoid_robot_control/balance_controller.py`:
+
+```python
+#!/usr/bin/env python3
+
+"""
+Balance controller for humanoid robot
+Implements ZMP (Zero Moment Point) based balance control
+"""
+
+import rclpy
+from rclpy.node import Node
+from sensor_msgs.msg import Imu
+from geometry_msgs.msg import Vector3
+from std_msgs.msg import Float64MultiArray
+from builtin_interfaces.msg import Duration
+from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy
+import numpy as np
+from scipy import signal
+
+
+class HumanoidBalanceController(Node):
+    """
+    Implements balance control for humanoid robots using ZMP (Zero Moment Point) approach
+    """
+    
+    def __init__(self):
+        super().__init__('humanoid_balance_controller')
+        
+        # Subscribe to IMU data for balance feedback
+        self.imu_sub = self.create_subscription(
+            Imu,
+            '/humanoid/imu/data',
+            self.imu_callback,
+            10
+        )
+        
+        # Publishers for joint commands
+        self.joint_cmd_pub = self.create_publisher(
+            Float64MultiArray,
+            '/humanoid/position_controller/commands',
+            10
+        )
+        
+        # Timer for control loop
+        self.control_timer = self.create_timer(0.01, self.balance_control_loop)  # 100Hz
+        
+        # Balance control parameters
+        self.com_height = 0.6  # Center of mass height (meters)
+        self.gravity = 9.81
+        self.control_gain = 10.0
+        self.previous_error = 0.0
+        self.integral_error = 0.0
+        
+        # Robot state
+        self.roll = 0.0
+        self.pitch = 0.0
+        self.yaw = 0.0
+        self.linear_acc_x = 0.0
+        self.linear_acc_y = 0.0
+        self.angular_vel_x = 0.0
+        self.angular_vel_y = 0.0
+        self.angular_vel_z = 0.0
+        
+        # PID parameters
+        self.kp = 10.0  # Proportional gain
+        self.ki = 0.1   # Integral gain
+        self.kd = 0.5   # Derivative gain
+        
+        self.get_logger().info('Humanoid Balance Controller initialized')
+
+    def imu_callback(self, msg):
+        """
+        Process IMU data for balance control
+        """
+        # Extract orientation (roll, pitch, yaw)
+        orientation = msg.orientation
+        # Convert quaternion to Euler angles
+        self.roll, self.pitch, self.yaw = self.quaternion_to_euler(
+            orientation.x, orientation.y, orientation.z, orientation.w
+        )
+        
+        # Extract linear acceleration
+        self.linear_acc_x = msg.linear_acceleration.x
+        self.linear_acc_y = msg.linear_acceleration.y
+        
+        # Extract angular velocity
+        self.angular_vel_x = msg.angular_velocity.x
+        self.angular_vel_y = msg.angular_velocity.y
+        self.angular_vel_z = msg.angular_velocity.z
+
+    def quaternion_to_euler(self, x, y, z, w):
+        """
+        Convert quaternion to Euler angles (roll, pitch, yaw)
+        """
+        # Roll (x-axis rotation)
+        sinr_cosp = 2 * (w * x + y * z)
+        cosr_cosp = 1 - 2 * (x * x + y * y)
+        roll = np.arctan2(sinr_cosp, cosr_cosp)
+
+        # Pitch (y-axis rotation)
+        sinp = 2 * (w * y - z * x)
+        if np.abs(sinp) >= 1:
+            pitch = np.copysign(np.pi / 2, sinp)  # Use 90 degrees if out of range
+        else:
+            pitch = np.arcsin(sinp)
+
+        # Yaw (z-axis rotation)
+        siny_cosp = 2 * (w * z + x * y)
+        cosy_cosp = 1 - 2 * (y * y + z * z)
+        yaw = np.arctan2(siny_cosp, cosy_cosp)
+
+        return roll, pitch, yaw
+
+    def balance_control_loop(self):
+        """
+        Main balance control loop using PID control
+        """
+        # Calculate desired ZMP based on current state
+        desired_zmp_x = -self.com_height / self.gravity * self.angular_vel_y
+        desired_zmp_y = self.com_height / self.gravity * self.angular_vel_x
+        
+        # Calculate current ZMP (simplified - in reality, this would come from force sensors)
+        current_zmp_x = self.linear_acc_y * self.com_height / self.gravity
+        current_zmp_y = -self.linear_acc_x * self.com_height / self.gravity
+        
+        # Calculate error
+        error_x = desired_zmp_x - current_zmp_x
+        error_y = desired_zmp_y - current_zmp_y
+        
+        # Apply PID control
+        control_output_x = self.pid_control(error_x, self.previous_error)
+        control_output_y = self.pid_control(error_y, self.previous_error)
+        
+        # Generate joint commands to correct balance
+        joint_commands = self.calculate_joint_commands(control_output_x, control_output_y)
+        
+        # Publish joint commands
+        cmd_msg = Float64MultiArray()
+        cmd_msg.data = joint_commands
+        self.joint_cmd_pub.publish(cmd_msg)
+        
+        # Update previous error for derivative term
+        self.previous_error = error_x  # Simplified - in practice, you'd track separate errors for x and y
+
+    def pid_control(self, error, prev_error):
+        """
+        PID controller implementation
+        """
+        # Proportional term
+        p_term = self.kp * error
+        
+        # Integral term
+        self.integral_error += error * 0.01  # dt = 0.01s
+        i_term = self.ki * self.integral_error
+        
+        # Derivative term
+        derivative = (error - prev_error) / 0.01  # dt = 0.01s
+        d_term = self.kd * derivative
+        
+        return p_term + i_term + d_term
+
+    def calculate_joint_commands(self, control_x, control_y):
+        """
+        Calculate joint commands based on balance control outputs
+        This is a simplified implementation - real humanoid robots would have more complex mappings
+        """
+        # In a real implementation, this would use inverse kinematics
+        # to calculate the necessary joint angles to restore balance
+        
+        # For this example, we'll return dummy values
+        # In practice, this would adjust hip, ankle, and torso joints
+        joint_commands = [
+            0.0 + control_x * 0.1,  # Left hip adjustment
+            0.0 + control_y * 0.1,  # Right hip adjustment
+            0.0 - control_x * 0.1,  # Left ankle adjustment
+            0.0 - control_y * 0.1,  # Right ankle adjustment
+            0.0 + control_x * 0.05, # Torso adjustment
+        ]
+        
+        return joint_commands
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    
+    balance_controller = HumanoidBalanceController()
+    
+    try:
+        rclpy.spin(balance_controller)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        balance_controller.destroy_node()
+        rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+## Step 4: Create a Walking Pattern Generator
+
+Create the file `humanoid_robot_control/walking_pattern_generator.py`:
+
+```python
+#!/usr/bin/env python3
+
+"""
+Walking pattern generator for humanoid robots
+Implements ZMP-based walking pattern generation
+"""
+
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import Float64MultiArray
+from geometry_msgs.msg import Pose, Twist
+import numpy as np
+from math import sin, cos, pi
+
+
+class WalkingPatternGenerator(Node):
+    """
+    Generates walking patterns for humanoid robots using inverted pendulum model
+    """
+    
+    def __init__(self):
+        super().__init__('walking_pattern_generator')
+        
+        # Publishers for left and right feet trajectories
+        self.left_foot_traj_pub = self.create_publisher(
+            Pose,
+            '/humanoid/left_foot_trajectory',
+            10
+        )
+        
+        self.right_foot_traj_pub = self.create_publisher(
+            Pose,
+            '/humanoid/right_foot_trajectory',
+            10
+        )
+        
+        # Publisher for joint commands
+        self.joint_cmd_pub = self.create_publisher(
+            Float64MultiArray,
+            '/humanoid/position_controller/commands',
+            10
+        )
+        
+        # Subscriber for walking commands
+        self.walk_cmd_sub = self.create_subscription(
+            Twist,
+            '/humanoid/walk_command',
+            self.walk_command_callback,
+            10
+        )
+        
+        # Timer for walking pattern generation
+        self.pattern_timer = self.create_timer(0.02, self.generate_walking_pattern)  # 50Hz
+        
+        # Walking parameters
+        self.step_length = 0.3  # meters
+        self.step_height = 0.05  # meters
+        self.step_duration = 1.0  # seconds
+        self.walk_freq = 1.0 / self.step_duration
+        self.time = 0.0
+        
+        # Walking state
+        self.is_walking = False
+        self.walk_velocity_x = 0.0
+        self.walk_velocity_y = 0.0
+        self.walk_omega = 0.0
+        
+        self.get_logger().info('Walking Pattern Generator initialized')
+
+    def walk_command_callback(self, msg):
+        """
+        Handle walking commands
+        """
+        self.walk_velocity_x = msg.linear.x
+        self.walk_velocity_y = msg.linear.y
+        self.walk_omega = msg.angular.z
+        
+        # Start walking if not already walking
+        if abs(self.walk_velocity_x) > 0.01 or abs(self.walk_velocity_y) > 0.01 or abs(self.walk_omega) > 0.01:
+            self.is_walking = True
+        else:
+            self.is_walking = False
+
+    def generate_walking_pattern(self):
+        """
+        Generate walking pattern based on current walking command
+        """
+        if not self.is_walking:
+            return
+            
+        # Update time
+        self.time += 0.02  # dt = 0.02s
+        
+        # Calculate foot trajectories
+        left_foot_pose = self.calculate_foot_trajectory('left', self.time)
+        right_foot_pose = self.calculate_foot_trajectory('right', self.time - self.step_duration/2)  # Phase shifted
+        
+        # Publish foot trajectories
+        self.left_foot_traj_pub.publish(left_foot_pose)
+        self.right_foot_traj_pub.publish(right_foot_pose)
+        
+        # Calculate joint commands from foot trajectories
+        joint_commands = self.inverse_kinematics(left_foot_pose, right_foot_pose)
+        
+        # Publish joint commands
+        cmd_msg = Float64MultiArray()
+        cmd_msg.data = joint_commands
+        self.joint_cmd_pub.publish(cmd_msg)
+
+    def calculate_foot_trajectory(self, foot_side, t):
+        """
+        Calculate foot trajectory for walking
+        """
+        pose = Pose()
+        
+        # Determine if this is a swing phase or stance phase
+        phase = (t * self.walk_freq) % 1.0
+        
+        # Calculate step parameters based on walking command
+        step_x = self.step_length * self.walk_velocity_x * 0.5
+        step_y = 0.1 if foot_side == 'left' else -0.1  # Lateral offset
+        
+        # Swing foot trajectory (sinusoidal lift and forward movement)
+        if phase < 0.5:  # Swing phase
+            # Forward movement
+            pose.position.x = step_x * sin(pi * phase * 2)
+            
+            # Lateral movement
+            if foot_side == 'left':
+                pose.position.y = 0.1 * (1 - cos(pi * phase * 2))  # Move to center then back to left
+            else:
+                pose.position.y = -0.1 * (1 - cos(pi * phase * 2))  # Move to center then back to right
+            
+            # Vertical movement (foot lift)
+            pose.position.z = self.step_height * sin(pi * phase * 2)
+        else:  # Stance phase
+            # Hold position during stance
+            pose.position.x = step_x
+            pose.position.y = 0.1 if foot_side == 'left' else -0.1
+            pose.position.z = 0.0
+        
+        return pose
+
+    def inverse_kinematics(self, left_foot_pose, right_foot_pose):
+        """
+        Simplified inverse kinematics for leg joints
+        In a real implementation, this would be much more complex
+        """
+        # This is a simplified implementation
+        # Real humanoid robots would use complex IK solvers
+        
+        # Calculate joint angles based on desired foot positions
+        # This is a placeholder implementation
+        joint_angles = [
+            0.0,  # Left hip yaw
+            0.0,  # Left hip roll
+            0.0,  # Left hip pitch
+            0.0,  # Left knee
+            0.0,  # Left ankle pitch
+            0.0,  # Left ankle roll
+            0.0,  # Right hip yaw
+            0.0,  # Right hip roll
+            0.0,  # Right hip pitch
+            0.0,  # Right knee
+            0.0,  # Right ankle pitch
+            0.0,  # Right ankle roll
+        ]
+        
+        return joint_angles
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    
+    walking_generator = WalkingPatternGenerator()
+    
+    try:
+        rclpy.spin(walking_generator)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        walking_generator.destroy_node()
+        rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+## Step 5: Create a Launch File
+
+Create a launch file to start the humanoid robot simulation and controllers. Create the directory and file:
+
+```bash
+mkdir -p humanoid_robot_control/launch
+```
+
+Create `humanoid_robot_control/launch/humanoid_demo.launch.py`:
+
+```python
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch_ros.actions import Node
+from launch_ros.substitutions import FindPackageShare
+
+
+def generate_launch_description():
+    # Arguments
+    use_sim_time = LaunchConfiguration('use_sim_time', default='true')
+    
+    return LaunchDescription([
+        # Declare launch arguments
+        DeclareLaunchArgument(
+            'use_sim_time',
+            default_value='true',
+            description='Use simulation (Gazebo) clock if true'
+        ),
+        
+        # Launch Gazebo
+        IncludeLaunchDescription(
+            PythonLaunchDescriptionSource([
+                PathJoinSubstitution([
+                    FindPackageShare('gazebo_ros'),
+                    'launch',
+                    'gazebo.launch.py'
+                ])
+            ]),
+            launch_arguments={
+                'verbose': 'false',
+                'pause_on_start': 'false',
+            }.items()
+        ),
+        
+        # Spawn the humanoid robot
+        Node(
+            package='gazebo_ros',
+            executable='spawn_entity.py',
+            arguments=[
+                '-topic', 'robot_description',
+                '-entity', 'humanoid_robot',
+                '-x', '0.0',
+                '-y', '0.0',
+                '-z', '0.8',
+            ],
+            output='screen',
+        ),
+        
+        # Robot State Publisher
+        Node(
+            package='robot_state_publisher',
+            executable='robot_state_publisher',
+            name='robot_state_publisher',
+            output='screen',
+            parameters=[{
+                'use_sim_time': use_sim_time,
+                'robot_description': Command(['xacro ', PathJoinSubstitution([
+                    FindPackageShare('humanoid_robot_control'),
+                    'urdf',
+                    'humanoid_robot.urdf.xacro'
+                ])])
+            }],
+        ),
+        
+        # Joint State Publisher
+        Node(
+            package='joint_state_publisher',
+            executable='joint_state_publisher',
+            name='joint_state_publisher',
+            parameters=[{
+                'use_sim_time': use_sim_time,
+            }],
+        ),
+        
+        # Balance Controller
+        Node(
+            package='humanoid_robot_control',
+            executable='balance_controller',
+            name='balance_controller',
+            parameters=[{
+                'use_sim_time': use_sim_time,
+            }],
+            output='screen',
+        ),
+        
+        # Walking Pattern Generator
+        Node(
+            package='humanoid_robot_control',
+            executable='walking_pattern_generator',
+            name='walking_pattern_generator',
+            parameters=[{
+                'use_sim_time': use_sim_time,
+            }],
+            output='screen',
+        ),
+    ])
+```
+
+## Step 6: Create a Simple Demo Node
+
+Create a simple demo node to test the humanoid robot. Create the file `humanoid_robot_control/demo_node.py`:
+
+```python
+#!/usr/bin/env python3
+
+"""
+Demo node for humanoid robot
+Demonstrates basic movement and control
+"""
+
+import rclpy
+from rclpy.node import Node
+from geometry_msgs.msg import Twist
+from std_msgs.msg import String
+import time
+
+
+class HumanoidDemoNode(Node):
+    """
+    Demonstrates basic humanoid robot capabilities
+    """
+    
+    def __init__(self):
+        super().__init__('humanoid_demo_node')
+        
+        # Publisher for walking commands
+        self.walk_cmd_pub = self.create_publisher(
+            Twist,
+            '/humanoid/walk_command',
+            10
+        )
+        
+        # Timer for demo sequence
+        self.demo_timer = self.create_timer(0.1, self.demo_sequence)
+        
+        self.demo_step = 0
+        self.demo_start_time = self.get_clock().now()
+        
+        self.get_logger().info('Humanoid Demo Node initialized')
+
+    def demo_sequence(self):
+        """
+        Execute a sequence of demo movements
+        """
+        current_time = (self.get_clock().now() - self.demo_start_time).nanoseconds / 1e9
+        
+        # Demo sequence
+        cmd = Twist()
+        
+        if current_time < 5.0:
+            # Stand still for 5 seconds
+            pass
+        elif current_time < 10.0:
+            # Move forward
+            cmd.linear.x = 0.2
+        elif current_time < 15.0:
+            # Turn left
+            cmd.angular.z = 0.2
+        elif current_time < 20.0:
+            # Move backward
+            cmd.linear.x = -0.2
+        elif current_time < 25.0:
+            # Turn right
+            cmd.angular.z = -0.2
+        else:
+            # Stop and reset
+            self.demo_start_time = self.get_clock().now()
+        
+        self.walk_cmd_pub.publish(cmd)
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    
+    demo_node = HumanoidDemoNode()
+    
+    try:
+        rclpy.spin(demo_node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        demo_node.destroy_node()
+        rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+## Step 7: Build and Run the Simulation
+
+To run the complete simulation:
+
+1. **Build the package**:
+```bash
+cd ~/ros2_ws
+colcon build --packages-select humanoid_robot_control
+source install/setup.bash
+```
+
+2. **Launch the simulation**:
+```bash
+ros2 launch humanoid_robot_control humanoid_demo.launch.py
+```
+
+3. **In another terminal, run the demo**:
+```bash
+ros2 run humanoid_robot_control demo_node
+```
+
+## Summary
+
+In this tutorial, you've learned to:
+1. Create a basic humanoid robot model with URDF
+2. Implement balance control using ZMP principles
+3. Generate walking patterns for bipedal locomotion
+4. Integrate the robot with ROS 2 for control and simulation
+
+This forms the foundation for more advanced humanoid robotics applications. The next steps would involve more sophisticated control algorithms, perception systems, and interaction capabilities.

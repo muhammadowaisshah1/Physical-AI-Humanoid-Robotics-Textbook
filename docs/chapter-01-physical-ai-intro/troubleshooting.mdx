@@ -1,0 +1,250 @@
+---
+sidebar_position: 11
+description: Troubleshooting guide for Chapter 1 - Physical AI Introduction
+---
+
+# Troubleshooting
+
+This section addresses common issues you may encounter while working through Chapter 1. If you encounter problems not listed here, please check the community forums or submit an issue in the textbook's repository.
+
+## ROS 2 Installation Issues
+
+### Problem: Unable to install ROS 2 packages
+**Symptoms**: `apt install` fails with "Unable to locate package" errors.
+
+**Solutions**:
+1. Verify your Ubuntu version matches the ROS 2 distribution:
+   ```bash
+   lsb_release -a
+   ```
+   ROS 2 Humble Hawksbill requires Ubuntu 22.04.
+
+2. Check that the ROS 2 repository is properly added:
+   ```bash
+   curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros-humble.repos | tee /etc/apt/sources.list.d/ros2.list
+   ```
+
+3. Update your package list:
+   ```bash
+   sudo apt update
+   ```
+
+### Problem: ROS 2 environment not sourced
+**Symptoms**: Commands like `ros2` or `colcon` not found.
+
+**Solutions**:
+1. Manually source the ROS 2 environment:
+   ```bash
+   source /opt/ros/humble/setup.bash
+   ```
+
+2. Add the source command to your bash profile:
+   ```bash
+   echo "source /opt/ros/humble/setup.bash" >> ~/.bashrc
+   source ~/.bashrc
+   ```
+
+## Workspace and Package Issues
+
+### Problem: Package not found when building
+**Symptoms**: `colcon build` fails with "package not found" errors.
+
+**Solutions**:
+1. Verify the package is in the correct location:
+   ```bash
+   ls -la ~/physical_ai_ws/src/
+   ```
+
+2. Ensure the package has the correct structure with `package.xml` and `setup.py`/`CMakeLists.txt`.
+
+3. Check that dependencies are properly declared in `package.xml`.
+
+### Problem: Permission denied when building
+**Symptoms**: Build fails with permission errors.
+
+**Solutions**:
+1. Ensure you're not running as root (avoid using `sudo` with colcon).
+
+2. Check file permissions in your workspace:
+   ```bash
+   ls -la ~/physical_ai_ws/src/
+   ```
+
+3. Change ownership if needed:
+   ```bash
+   sudo chown -R $USER:$USER ~/physical_ai_ws/
+   ```
+
+## Python and Dependency Issues
+
+### Problem: Python packages not found
+**Symptoms**: Import errors when running ROS 2 nodes.
+
+**Solutions**:
+1. Ensure you're using the correct Python version (3.8+):
+   ```bash
+   python3 --version
+   ```
+
+2. Install missing packages using pip:
+   ```bash
+   pip3 install package_name
+   ```
+
+3. Make sure you've built your workspace after adding dependencies:
+   ```bash
+   cd ~/physical_ai_ws
+   colcon build --packages-select your_package_name
+   source install/setup.bash
+   ```
+
+### Problem: Virtual environment conflicts
+**Symptoms**: Mixed package versions or import errors.
+
+**Solutions**:
+1. Use the system Python for ROS 2 development (ROS 2 packages expect system packages).
+
+2. If using virtual environments, ensure ROS 2 packages are installed in the virtual environment:
+   ```bash
+   pip install ros-humble-std-msgs
+   ```
+
+## Network and Communication Issues
+
+### Problem: Nodes cannot communicate
+**Symptoms**: Publishers and subscribers not connecting.
+
+**Solutions**:
+1. Check that both nodes are on the same ROS domain:
+   ```bash
+   echo $ROS_DOMAIN_ID
+   ```
+   Set if needed: `export ROS_DOMAIN_ID=0`
+
+2. Verify network configuration:
+   ```bash
+   echo $ROS_LOCALHOST_ONLY
+   ```
+   For single-machine setup: `export ROS_LOCALHOST_ONLY=1`
+
+3. Check firewall settings that might block DDS communication.
+
+## Gazebo Installation Issues
+
+### Problem: Gazebo fails to launch
+**Symptoms**: `gz sim` command fails or GUI doesn't appear.
+
+**Solutions**:
+1. Check system requirements and graphics drivers.
+
+2. Try running with software rendering:
+   ```bash
+   export MESA_GL_VERSION_OVERRIDE=3.3
+   gz sim
+   ```
+
+3. Verify installation:
+   ```bash
+   dpkg -l | grep gz
+   ```
+
+### Problem: Gazebo models not loading
+**Symptoms**: Empty world or missing objects.
+
+**Solutions**:
+1. Check Gazebo model paths:
+   ```bash
+   echo $GAZEBO_MODEL_PATH
+   ```
+
+2. Install additional models:
+   ```bash
+   sudo apt install gz-harmonic-edifice
+   ```
+
+## URDF and Robot Model Issues
+
+### Problem: URDF validation errors
+**Symptoms**: Robot model doesn't load or errors in RViz2.
+
+**Solutions**:
+1. Validate your URDF file:
+   ```bash
+   check_urdf /path/to/your/robot.urdf
+   ```
+
+2. Ensure all mesh files and textures are accessible.
+
+3. Check for proper joint limits and safety controllers.
+
+### Problem: Robot falls through the ground
+**Symptoms**: Physics simulation issues in Gazebo.
+
+**Solutions**:
+1. Verify inertial properties are properly defined.
+
+2. Check that collision geometries are properly specified.
+
+3. Adjust physics parameters in Gazebo world file if needed.
+
+## Docker and Container Issues
+
+### Problem: Docker build fails
+**Symptoms**: `docker build` command fails with various errors.
+
+**Solutions**:
+1. Ensure Docker is properly installed and running:
+   ```bash
+   sudo systemctl status docker
+   sudo usermod -aG docker $USER
+   ```
+
+2. Check Dockerfile syntax and paths.
+
+3. Increase Docker's memory allocation if building large projects.
+
+### Problem: Container cannot access display
+**Symptoms**: GUI applications don't appear when running in container.
+
+**Solutions**:
+1. Run container with proper display access:
+   ```bash
+   xhost +local:docker
+   docker run -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix your_image
+   ```
+
+2. For WSL2, configure X11 forwarding properly.
+
+## Performance Issues
+
+### Problem: Slow simulation or execution
+**Symptoms**: Laggy simulation or slow node response.
+
+**Solutions**:
+1. Close unnecessary applications to free up resources.
+
+2. Check CPU and memory usage:
+   ```bash
+   htop
+   ```
+
+3. Adjust simulation parameters for better performance.
+
+## Getting Help
+
+If you encounter issues not covered here:
+
+1. **Check the documentation**: Visit the official ROS 2 and Gazebo documentation.
+
+2. **Search the community**: Look for similar issues on ROS Answers or Gazebo Answers.
+
+3. **Ask for help**: Post your question on the textbook's community forum with:
+   - Your Ubuntu and ROS 2 versions
+   - The exact command you ran
+   - The complete error message
+   - Steps you've already tried
+
+4. **Submit an issue**: If you believe there's an error in the textbook, submit an issue on the GitHub repository with:
+   - A clear description of the problem
+   - Expected vs. actual behavior
+   - Your environment details

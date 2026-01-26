@@ -1,0 +1,8 @@
+# Python requirements for Chapter 1 Physical AI examples
+rclpy>=3.0.0
+std-msgs
+sensor-msgs
+geometry-msgs
+numpy>=1.19.0
+matplotlib>=3.3.0
+opencv-python>=4.5.0

@@ -1,0 +1,1033 @@
+---
+sidebar_position: 5
+description: Hands-on tutorial with code examples for Chapter 7 - Conversational Robotics
+---
+
+# Hands-On Tutorial: Voice-Controlled Robot Systems
+
+In this tutorial, we'll implement a complete voice-controlled robot system. You'll learn to integrate speech recognition, natural language understanding, and robot control into a cohesive system.
+
+## Prerequisites
+
+Before starting this tutorial, ensure you have:
+- Completed the previous chapters of this textbook
+- ROS 2 Humble with Gazebo installed
+- Audio input/output devices configured
+- Python 3.8+ with required packages installed
+
+## Step 1: Setting Up the Voice Control Package
+
+First, let's create a ROS 2 package for our voice control system:
+
+```bash
+cd ~/ros2_ws/src
+ros2 pkg create --build-type ament_python voice_control_system
+cd voice_control_system
+```
+
+Create the directory structure:
+
+```bash
+mkdir -p voice_control_system
+touch voice_control_system/__init__.py
+```
+
+## Step 2: Create the Speech Recognition Node
+
+Create a speech recognition node that listens to audio input and converts it to text. Create the file `voice_control_system/speech_recognizer.py`:
+
+```python
+#!/usr/bin/env python3
+
+"""
+Speech recognition node for voice-controlled robot system
+"""
+
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String
+import speech_recognition as sr
+import threading
+import queue
+
+
+class SpeechRecognizer(Node):
+    """
+    Node that performs speech recognition using microphone input
+    """
+    
+    def __init__(self):
+        super().__init__('speech_recognizer')
+        
+        # Publisher for recognized text
+        self.text_pub = self.create_publisher(
+            String,
+            '/voice_commands',
+            10
+        )
+        
+        # Initialize speech recognizer
+        self.recognizer = sr.Recognizer()
+        self.microphone = sr.Microphone()
+        
+        # Adjust for ambient noise
+        with self.microphone as source:
+            self.get_logger().info("Adjusting for ambient noise...")
+            self.recognizer.adjust_for_ambient_noise(source)
+        
+        # Set up audio queue
+        self.audio_queue = queue.Queue()
+        
+        # Start listening thread
+        self.listening_thread = threading.Thread(target=self.listen_continuously)
+        self.listening_thread.daemon = True
+        self.listening_thread.start()
+        
+        self.get_logger().info('Speech Recognizer node initialized')
+
+    def listen_continuously(self):
+        """
+        Continuously listen for speech and put audio data in queue
+        """
+        def callback(recognizer, audio):
+            self.audio_queue.put(audio)
+        
+        # Start continuous listening
+        self.stop_listening = self.recognizer.listen_in_background(
+            self.microphone, 
+            callback
+        )
+        
+        # Process audio from queue
+        while rclpy.ok():
+            try:
+                # Get audio from queue with timeout
+                audio = self.audio_queue.get(timeout=1)
+                
+                # Recognize speech
+                try:
+                    # Using Google's speech recognition service
+                    text = self.recognizer.recognize_google(audio)
+                    self.get_logger().info(f"Recognized: {text}")
+                    
+                    # Publish recognized text
+                    msg = String()
+                    msg.data = text
+                    self.text_pub.publish(msg)
+                    
+                except sr.UnknownValueError:
+                    self.get_logger().warn("Could not understand audio")
+                except sr.RequestError as e:
+                    self.get_logger().error(f"Could not request results; {e}")
+                    
+            except queue.Empty:
+                continue
+
+    def destroy_node(self):
+        """
+        Clean up resources when node is destroyed
+        """
+        self.stop_listening(wait_for_stop=False)
+        super().destroy_node()
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    
+    speech_recognizer = SpeechRecognizer()
+    
+    try:
+        rclpy.spin(speech_recognizer)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        speech_recognizer.destroy_node()
+        rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+## Step 3: Create the Natural Language Understanding Node
+
+Create the file `voice_control_system/nlu_processor.py`:
+
+```python
+#!/usr/bin/env python3
+
+"""
+Natural Language Understanding processor for voice-controlled robot system
+"""
+
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String
+from geometry_msgs.msg import Twist
+from builtin_interfaces.msg import Duration
+import re
+import json
+
+
+class NLUProcessor(Node):
+    """
+    Node that processes natural language commands and converts them to robot actions
+    """
+    
+    def __init__(self):
+        super().__init__('nlu_processor')
+        
+        # Subscriber for voice commands
+        self.voice_sub = self.create_subscription(
+            String,
+            '/voice_commands',
+            self.voice_callback,
+            10
+        )
+        
+        # Publisher for robot commands
+        self.cmd_pub = self.create_publisher(
+            Twist,
+            '/cmd_vel',
+            10
+        )
+        
+        # Publisher for parsed commands
+        self.parsed_pub = self.create_publisher(
+            String,
+            '/parsed_commands',
+            10
+        )
+        
+        # Define command patterns
+        self.command_patterns = {
+            'move_forward': [
+                r'go forward',
+                r'move forward',
+                r'go ahead',
+                r'forward',
+                r'straight',
+                r'go straight'
+            ],
+            'move_backward': [
+                r'go backward',
+                r'move backward',
+                r'go back',
+                r'backward',
+                r'back',
+                r'reverse'
+            ],
+            'turn_left': [
+                r'turn left',
+                r'go left',
+                r'left',
+                r'pivot left'
+            ],
+            'turn_right': [
+                r'turn right',
+                r'go right',
+                r'right',
+                r'pivot right'
+            ],
+            'stop': [
+                r'stop',
+                r'hold',
+                r'wait',
+                r'pause'
+            ],
+            'move_to_location': [
+                r'go to (the )?(?P<location>\w+)',
+                r'move to (the )?(?P<location>\w+)',
+                r'go to (?P<location>\w+) room',
+                r'go to (?P<location>\w+) area'
+            ],
+            'pick_up_object': [
+                r'pick up (the )?(?P<object>\w+)',
+                r'grab (the )?(?P<object>\w+)',
+                r'take (the )?(?P<object>\w+)',
+                r'get (the )?(?P<object>\w+)'
+            ]
+        }
+        
+        self.get_logger().info('NLU Processor node initialized')
+
+    def voice_callback(self, msg):
+        """
+        Process incoming voice command
+        """
+        command_text = msg.data.lower()
+        self.get_logger().info(f"Processing command: {command_text}")
+        
+        # Parse the command
+        intent, entities = self.parse_command(command_text)
+        
+        if intent:
+            self.get_logger().info(f"Parsed intent: {intent}, entities: {entities}")
+            
+            # Generate robot command based on intent
+            robot_cmd = self.generate_robot_command(intent, entities)
+            
+            if robot_cmd:
+                self.cmd_pub.publish(robot_cmd)
+                self.get_logger().info(f"Published robot command for intent: {intent}")
+            
+            # Publish parsed command for other nodes
+            parsed_msg = String()
+            parsed_data = {
+                'intent': intent,
+                'entities': entities,
+                'original_command': command_text
+            }
+            parsed_msg.data = json.dumps(parsed_data)
+            self.parsed_pub.publish(parsed_msg)
+        else:
+            self.get_logger().warn(f"Could not parse command: {command_text}")
+
+    def parse_command(self, command_text):
+        """
+        Parse natural language command to extract intent and entities
+        """
+        for intent, patterns in self.command_patterns.items():
+            for pattern in patterns:
+                match = re.search(pattern, command_text, re.IGNORECASE)
+                if match:
+                    entities = match.groupdict()
+                    return intent, entities
+        
+        return None, {}
+
+    def generate_robot_command(self, intent, entities):
+        """
+        Generate robot command based on intent and entities
+        """
+        cmd = Twist()
+        
+        if intent == 'move_forward':
+            cmd.linear.x = 0.5  # Move forward at 0.5 m/s
+        elif intent == 'move_backward':
+            cmd.linear.x = -0.5  # Move backward at 0.5 m/s
+        elif intent == 'turn_left':
+            cmd.angular.z = 0.5  # Turn left at 0.5 rad/s
+        elif intent == 'turn_right':
+            cmd.angular.z = -0.5  # Turn right at 0.5 rad/s
+        elif intent == 'stop':
+            cmd.linear.x = 0.0
+            cmd.angular.z = 0.0
+        elif intent == 'move_to_location':
+            # For this example, we'll just move forward
+            # In a real implementation, this would use navigation
+            cmd.linear.x = 0.3
+        elif intent == 'pick_up_object':
+            # For this example, we'll just turn in place
+            # In a real implementation, this would trigger manipulation
+            cmd.angular.z = 0.2
+        
+        return cmd
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    
+    nlu_processor = NLUProcessor()
+    
+    try:
+        rclpy.spin(nlu_processor)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        nlu_processor.destroy_node()
+        rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+## Step 4: Create the Dialog Manager
+
+Create the file `voice_control_system/dialog_manager.py`:
+
+```python
+#!/usr/bin/env python3
+
+"""
+Dialog manager for voice-controlled robot system
+"""
+
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String
+from geometry_msgs.msg import Twist
+import json
+import time
+
+
+class DialogManager(Node):
+    """
+    Node that manages conversation flow and context
+    """
+    
+    def __init__(self):
+        super().__init__('dialog_manager')
+        
+        # Subscribers
+        self.parsed_sub = self.create_subscription(
+            String,
+            '/parsed_commands',
+            self.parsed_callback,
+            10
+        )
+        
+        self.response_sub = self.create_subscription(
+            String,
+            '/robot_responses',
+            self.response_callback,
+            10
+        )
+        
+        # Publishers
+        self.response_pub = self.create_publisher(
+            String,
+            '/speak_commands',
+            10
+        )
+        
+        self.cmd_pub = self.create_publisher(
+            Twist,
+            '/cmd_vel',
+            10
+        )
+        
+        # Conversation state
+        self.conversation_context = {}
+        self.last_command_time = time.time()
+        self.timeout_duration = 30  # seconds
+        
+        self.get_logger().info('Dialog Manager node initialized')
+
+    def parsed_callback(self, msg):
+        """
+        Handle parsed commands and manage dialog flow
+        """
+        try:
+            parsed_data = json.loads(msg.data)
+            intent = parsed_data.get('intent')
+            entities = parsed_data.get('entities', {})
+            original_command = parsed_data.get('original_command', '')
+            
+            # Generate response based on intent
+            response = self.generate_response(intent, entities, original_command)
+            
+            # Publish response for text-to-speech
+            response_msg = String()
+            response_msg.data = response
+            self.response_pub.publish(response_msg)
+            
+            # Update conversation context
+            self.conversation_context['last_intent'] = intent
+            self.conversation_context['last_entities'] = entities
+            self.last_command_time = time.time()
+            
+            self.get_logger().info(f"Generated response: {response}")
+            
+        except json.JSONDecodeError:
+            self.get_logger().error("Could not decode parsed command JSON")
+        except Exception as e:
+            self.get_logger().error(f"Error processing parsed command: {e}")
+
+    def response_callback(self, msg):
+        """
+        Handle responses from other nodes
+        """
+        # In a real implementation, this would handle responses from other systems
+        pass
+
+    def generate_response(self, intent, entities, original_command):
+        """
+        Generate appropriate response based on intent and context
+        """
+        responses = {
+            'move_forward': "Moving forward as requested.",
+            'move_backward': "Moving backward as requested.",
+            'turn_left': "Turning left as requested.",
+            'turn_right': "Turning right as requested.",
+            'stop': "Stopping as requested.",
+            'move_to_location': f"Moving to the {entities.get('location', 'specified location')}.",
+            'pick_up_object': f"Attempting to pick up the {entities.get('object', 'object')}."
+        }
+        
+        if intent in responses:
+            return responses[intent]
+        else:
+            return f"I understood your command '{original_command}' but I'm not sure how to respond to that."
+
+    def check_timeout(self):
+        """
+        Check if conversation has timed out
+        """
+        if time.time() - self.last_command_time > self.timeout_duration:
+            # Reset conversation context
+            self.conversation_context = {}
+            return True
+        return False
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    
+    dialog_manager = DialogManager()
+    
+    try:
+        rclpy.spin(dialog_manager)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        dialog_manager.destroy_node()
+        rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+## Step 5: Create the Text-to-Speech Node
+
+Create the file `voice_control_system/text_to_speech.py`:
+
+```python
+#!/usr/bin/env python3
+
+"""
+Text-to-speech node for voice-controlled robot system
+"""
+
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String
+import pyttsx3
+import threading
+
+
+class TextToSpeech(Node):
+    """
+    Node that converts text to speech using pyttsx3
+    """
+    
+    def __init__(self):
+        super().__init__('text_to_speech')
+        
+        # Subscriber for text to speak
+        self.text_sub = self.create_subscription(
+            String,
+            '/speak_commands',
+            self.text_callback,
+            10
+        )
+        
+        # Initialize text-to-speech engine
+        self.tts_engine = pyttsx3.init()
+        
+        # Configure voice properties
+        voices = self.tts_engine.getProperty('voices')
+        if voices:
+            self.tts_engine.setProperty('voice', voices[0].id)  # Use first available voice
+        self.tts_engine.setProperty('rate', 150)  # Words per minute
+        self.tts_engine.setProperty('volume', 0.8)  # Volume level (0.0 to 1.0)
+        
+        # Queue for speech requests
+        self.speech_queue = []
+        self.speech_lock = threading.Lock()
+        
+        # Start speech thread
+        self.speech_thread = threading.Thread(target=self.speech_worker)
+        self.speech_thread.daemon = True
+        self.speech_thread.start()
+        
+        self.get_logger().info('Text-to-Speech node initialized')
+
+    def text_callback(self, msg):
+        """
+        Handle incoming text to speak
+        """
+        text = msg.data
+        self.get_logger().info(f"Received text to speak: {text}")
+        
+        # Add to speech queue
+        with self.speech_lock:
+            self.speech_queue.append(text)
+        
+        # Interrupt current speech if needed
+        self.tts_engine.stop()
+
+    def speech_worker(self):
+        """
+        Worker thread to handle speech synthesis
+        """
+        while rclpy.ok():
+            # Check for new speech requests
+            with self.speech_lock:
+                if self.speech_queue:
+                    text = self.speech_queue.pop(0)
+                else:
+                    text = None
+            
+            if text:
+                self.get_logger().info(f"Speaking: {text}")
+                self.tts_engine.say(text)
+                self.tts_engine.runAndWait()
+            else:
+                # Small delay to prevent busy waiting
+                time.sleep(0.1)
+
+    def destroy_node(self):
+        """
+        Clean up resources when node is destroyed
+        """
+        self.tts_engine.stop()
+        super().destroy_node()
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    
+    tts_node = TextToSpeech()
+    
+    try:
+        rclpy.spin(tts_node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        tts_node.destroy_node()
+        rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+## Step 6: Create a Launch File
+
+Create the directory for launch files:
+
+```bash
+mkdir -p voice_control_system/launch
+```
+
+Create `voice_control_system/launch/voice_robot.launch.py`:
+
+```python
+from launch import LaunchDescription
+from launch_ros.actions import Node
+from ament_index_python.packages import get_package_share_directory
+import os
+
+
+def generate_launch_description():
+    return LaunchDescription([
+        # Speech recognition node
+        Node(
+            package='voice_control_system',
+            executable='speech_recognizer',
+            name='speech_recognizer',
+            output='screen',
+            parameters=[
+                {'use_sim_time': True}
+            ]
+        ),
+        
+        # Natural language understanding processor
+        Node(
+            package='voice_control_system',
+            executable='nlu_processor',
+            name='nlu_processor',
+            output='screen',
+            parameters=[
+                {'use_sim_time': True}
+            ]
+        ),
+        
+        # Dialog manager
+        Node(
+            package='voice_control_system',
+            executable='dialog_manager',
+            name='dialog_manager',
+            output='screen',
+            parameters=[
+                {'use_sim_time': True}
+            ]
+        ),
+        
+        # Text-to-speech node
+        Node(
+            package='voice_control_system',
+            executable='text_to_speech',
+            name='text_to_speech',
+            output='screen',
+            parameters=[
+                {'use_sim_time': True}
+            ]
+        ),
+        
+        # Robot controller (if using simulation)
+        Node(
+            package='gazebo_ros',
+            executable='spawn_entity.py',
+            arguments=[
+                '-entity', 'voice_controlled_robot',
+                '-file', os.path.join(
+                    get_package_share_directory('voice_control_system'),
+                    'models',
+                    'simple_robot.urdf'
+                )
+            ],
+            output='screen'
+        )
+    ])
+```
+
+## Step 7: Create a Simple Robot Model for Testing
+
+Create the directory for robot models:
+
+```bash
+mkdir -p voice_control_system/models
+```
+
+Create `voice_control_system/models/simple_robot.urdf`:
+
+```xml
+<?xml version="1.0"?>
+<robot name="simple_voice_robot">
+  <link name="base_link">
+    <visual>
+      <geometry>
+        <cylinder length="0.2" radius="0.15"/>
+      </geometry>
+      <material name="blue">
+        <color rgba="0 0 1 0.8"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder length="0.2" radius="0.15"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="10.0"/>
+      <inertia ixx="0.4" ixy="0.0" ixz="0.0" iyy="0.4" iyz="0.0" izz="0.8"/>
+    </inertial>
+  </link>
+
+  <link name="wheel_left">
+    <visual>
+      <geometry>
+        <cylinder length="0.05" radius="0.1"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0 0 0 1"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder length="0.05" radius="0.1"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="1.0"/>
+      <inertia ixx="0.01" ixy="0.0" ixz="0.0" iyy="0.01" iyz="0.0" izz="0.02"/>
+    </inertial>
+  </link>
+
+  <link name="wheel_right">
+    <visual>
+      <geometry>
+        <cylinder length="0.05" radius="0.1"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0 0 0 1"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder length="0.05" radius="0.1"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="1.0"/>
+      <inertia ixx="0.01" ixy="0.0" ixz="0.0" iyy="0.01" iyz="0.0" izz="0.02"/>
+    </inertial>
+  </link>
+
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="wheel_left"/>
+    <origin xyz="0 0.15 -0.1" rpy="1.570796 0 0"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="wheel_right"/>
+    <origin xyz="0 -0.15 -0.1" rpy="1.570796 0 0"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+
+  <!-- Differential drive controller -->
+  <gazebo>
+    <plugin name="diff_drive" filename="libgazebo_ros_diff_drive.so">
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>0.3</wheel_separation>
+      <wheel_diameter>0.2</wheel_diameter>
+      <max_wheel_torque>20</max_wheel_torque>
+      <max_wheel_acceleration>1.0</max_wheel_acceleration>
+      <command_topic>cmd_vel</command_topic>
+      <odometry_topic>odom</odometry_topic>
+      <odometry_frame>odom</odometry_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <publish_odom>true</publish_odom>
+      <publish_wheel_tf>true</publish_wheel_tf>
+      <publish_odom_tf>true</publish_odom_tf>
+    </plugin>
+  </gazebo>
+</robot>
+```
+
+## Step 8: Create the Package Configuration
+
+Create `setup.py` for the package:
+
+```python
+from setuptools import setup
+from glob import glob
+import os
+
+package_name = 'voice_control_system'
+
+setup(
+    name=package_name,
+    version='0.0.0',
+    packages=[package_name],
+    data_files=[
+        ('share/ament_index/resource_index/packages',
+            ['resource/' + package_name]),
+        ('share/' + package_name, ['package.xml']),
+        # Include all launch files
+        (os.path.join('share', package_name, 'launch'), glob('launch/*.py')),
+        # Include all model files
+        (os.path.join('share', package_name, 'models'), glob('models/*.urdf')),
+    ],
+    install_requires=['setuptools'],
+    zip_safe=True,
+    maintainer='Your Name',
+    maintainer_email='your.email@example.com',
+    description='Voice control system for humanoid robots',
+    license='Apache License 2.0',
+    tests_require=['pytest'],
+    entry_points={
+        'console_scripts': [
+            'speech_recognizer = voice_control_system.speech_recognizer:main',
+            'nlu_processor = voice_control_system.nlu_processor:main',
+            'dialog_manager = voice_control_system.dialog_manager:main',
+            'text_to_speech = voice_control_system.text_to_speech:main',
+        ],
+    },
+)
+```
+
+Create `package.xml`:
+
+```xml
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>voice_control_system</name>
+  <version>0.0.0</version>
+  <description>Voice control system for humanoid robots</description>
+  <maintainer email="you@example.com">Your Name</maintainer>
+  <license>Apache License 2.0</license>
+
+  <depend>rclpy</depend>
+  <depend>std_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>builtin_interfaces</depend>
+
+  <exec_depend>gazebo_ros</exec_depend>
+  <exec_depend>gazebo_plugins</exec_depend>
+
+  <test_depend>ament_copyright</test_depend>
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
+```
+
+## Step 9: Install Required Python Dependencies
+
+Create `requirements.txt`:
+
+```txt
+SpeechRecognition>=3.8.1
+pyttsx3>=2.90
+numpy>=1.19.0
+scipy>=1.7.0
+regex>=2021.0
+```
+
+## Step 10: Running the Voice-Controlled Robot System
+
+To run the complete voice-controlled robot system:
+
+1. **Install dependencies**:
+```bash
+pip3 install -r requirements.txt
+```
+
+2. **Build the package**:
+```bash
+cd ~/ros2_ws
+colcon build --packages-select voice_control_system
+source install/setup.bash
+```
+
+3. **Launch the system**:
+```bash
+# In one terminal, start Gazebo simulation
+ros2 launch gazebo_ros empty_world.launch.py
+
+# In another terminal, launch the voice control system
+ros2 launch voice_control_system voice_robot.launch.py
+```
+
+4. **Speak commands to the robot**:
+- "Go forward" - Robot moves forward
+- "Turn left" - Robot turns left
+- "Stop" - Robot stops
+- "Go to kitchen" - Robot moves to kitchen area (if navigation is implemented)
+
+## Step 11: Testing the System
+
+Create a simple test script to verify the system works:
+
+```python
+#!/usr/bin/env python3
+
+"""
+Test script for voice-controlled robot system
+"""
+
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String
+from geometry_msgs.msg import Twist
+import time
+
+
+class VoiceTestNode(Node):
+    """
+    Test node to verify voice control system
+    """
+    
+    def __init__(self):
+        super().__init__('voice_test_node')
+        
+        # Publisher for simulated voice commands
+        self.voice_pub = self.create_publisher(
+            String,
+            '/voice_commands',
+            10
+        )
+        
+        # Publisher for robot commands (for verification)
+        self.cmd_sub = self.create_subscription(
+            Twist,
+            '/cmd_vel',
+            self.cmd_callback,
+            10
+        )
+        
+        self.cmd_received = False
+        self.test_completed = False
+        
+    def cmd_callback(self, msg):
+        """
+        Callback to verify robot commands are received
+        """
+        self.cmd_received = True
+        self.get_logger().info(f"Received robot command: linear.x={msg.linear.x}, angular.z={msg.angular.z}")
+    
+    def run_test(self):
+        """
+        Run the test sequence
+        """
+        self.get_logger().info("Starting voice control test...")
+        
+        # Test 1: Move forward command
+        self.get_logger().info("Testing 'move forward' command...")
+        cmd_msg = String()
+        cmd_msg.data = "go forward"
+        self.voice_pub.publish(cmd_msg)
+        
+        # Wait for command to be processed
+        time.sleep(2)
+        
+        if self.cmd_received:
+            self.get_logger().info("✓ Move forward command processed successfully")
+        else:
+            self.get_logger().error("✗ Move forward command not processed")
+        
+        # Reset flag
+        self.cmd_received = False
+        
+        # Test 2: Turn left command
+        self.get_logger().info("Testing 'turn left' command...")
+        cmd_msg.data = "turn left"
+        self.voice_pub.publish(cmd_msg)
+        
+        # Wait for command to be processed
+        time.sleep(2)
+        
+        if self.cmd_received:
+            self.get_logger().info("✓ Turn left command processed successfully")
+        else:
+            self.get_logger().error("✗ Turn left command not processed")
+        
+        self.get_logger().info("Voice control test completed")
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    
+    test_node = VoiceTestNode()
+    
+    # Run test after a short delay to allow system to initialize
+    timer = test_node.create_timer(5.0, test_node.run_test)
+    
+    try:
+        rclpy.spin(test_node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        test_node.destroy_node()
+        rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+## Summary
+
+In this tutorial, you've learned to:
+1. Create a complete voice control system with speech recognition
+2. Implement natural language understanding for robot commands
+3. Build a dialog manager to maintain conversation context
+4. Integrate text-to-speech for robot responses
+5. Connect the voice system to robot control
+6. Test the system with simulated voice commands
+
+This implementation provides a foundation for more sophisticated voice-controlled robotic systems. The modular design allows for easy extension and improvement of individual components.

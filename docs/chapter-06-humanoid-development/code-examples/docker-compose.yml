@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  humanoid-sim:
+    build:
+      context: .
+      dockerfile: docs/chapter-06-humanoid-development/code-examples/Dockerfile
+    container_name: physical-ai-chapter6
+    privileged: true  # Needed for Gazebo and hardware access
+    environment:
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=graphics,utility,compute
+    volumes:
+      # Mount the workspace for development
+      - ./docs/chapter-06-humanoid-development/code-examples:/workspace/src/chapter6_examples
+      # Mount X11 for GUI applications (Linux)
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      # For Windows/WSL2, you might need to adjust this
+    network_mode: host  # Use host network for ROS communication
+    stdin_open: true
+    tty: true
+    command: >
+      bash -c "
+        source /opt/ros/humble/setup.bash &&
+        source /workspace/install/setup.bash &&
+        bash
+      "
+
+  # Gazebo server container
+  gazebo-server:
+    image: osrf/gazebo:harmonic
+    container_name: gazebo-harmonic-chapter6
+    environment:
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=graphics,utility,compute
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    network_mode: host
+    stdin_open: true
+    tty: true
+    command: gz sim

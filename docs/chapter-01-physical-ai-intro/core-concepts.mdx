@@ -1,0 +1,145 @@
+---
+sidebar_position: 4
+description: Core concepts of Physical AI and Humanoid Robotics
+---
+
+# Core Concepts
+
+This section introduces the fundamental concepts that form the foundation of Physical AI and Humanoid Robotics.
+
+## Embodied Cognition
+
+Embodied cognition is a central principle in Physical AI. It suggests that intelligence emerges from the interaction between an agent and its environment. Rather than processing abstract symbols, embodied systems learn through physical interaction with the world.
+
+```mermaid
+graph TD
+    A[Environment] --> B(Sensory Input)
+    B --> C(Intelligent Agent)
+    C --> D(Motor Output)
+    D --> A
+    style C fill:#4285f4,stroke:#333,stroke-width:2px,color:#fff
+```
+
+The continuous loop of sensing, processing, and acting forms the basis of embodied intelligence. This contrasts with traditional AI systems that operate on pre-processed datasets.
+
+## Perception-Action Loop
+
+The perception-action loop is the fundamental cycle that enables robots to interact with the physical world:
+
+1. **Perceive**: Sense the environment using cameras, lidars, tactile sensors, etc.
+2. **Process**: Interpret sensory data to understand the state of the world
+3. **Plan**: Decide on appropriate actions to achieve goals
+4. **Act**: Execute motor commands to affect the environment
+5. **Repeat**: Continuously cycle through these steps
+
+## Key Components of Physical AI Systems
+
+### 1. Sensing Systems
+Physical AI systems rely on diverse sensors to perceive their environment:
+
+- **Vision Systems**: Cameras for visual perception
+- **Range Sensors**: LIDAR, sonar, and depth sensors
+- **Proprioceptive Sensors**: Joint encoders, IMUs for self-awareness
+- **Tactile Sensors**: Force/torque sensors, touch sensors
+
+### 2. Control Systems
+Control systems translate high-level goals into low-level motor commands:
+
+- **Motion Planning**: Pathfinding and trajectory generation
+- **Low-Level Control**: Motor control and feedback loops
+- **Adaptive Control**: Adjusting to environmental changes
+
+### 3. Cognitive Systems
+Cognitive systems provide higher-level reasoning:
+
+- **State Estimation**: Understanding the current situation
+- **Decision Making**: Choosing appropriate actions
+- **Learning Mechanisms**: Adapting to new situations
+
+## Humanoid Design Principles
+
+Humanoid robots are designed with specific principles in mind:
+
+### Morphological Appropriateness
+Humanoid robots have human-like body plans to operate in human-designed environments:
+
+- Two arms with dexterous hands
+- Two legs for bipedal locomotion
+- Head with sensors positioned for human-like perception
+- Anthropomorphic proportions for interacting with human tools
+
+### Social Affordances
+Human-like appearance facilitates natural human-robot interaction:
+
+- Facial expressions for communication
+- Gestures that humans understand
+- Eye contact for attention and engagement
+
+## Physical AI vs. Traditional AI
+
+| Traditional AI | Physical AI |
+|----------------|-------------|
+| Operates on digital data | Interacts with physical world |
+| Offline processing | Real-time interaction |
+| Symbol manipulation | Embodied learning |
+| Predictable environments | Dynamic environments |
+| Batch processing | Continuous operation |
+
+## The ROS 2 Framework
+
+Robot Operating System 2 (ROS 2) provides the middleware for building Physical AI systems:
+
+- **Communication**: Message passing between distributed components
+- **Device Abstraction**: Unified interfaces for diverse hardware
+- **Tooling**: Visualization, debugging, and profiling tools
+- **Package Management**: Reusable components and libraries
+
+```mermaid
+graph LR
+    subgraph "Robot Hardware"
+        A[Sensors] --> B[Actuators]
+    end
+    
+    subgraph "ROS 2 Middleware"
+        C[Nodes] --> D[TOPICS]
+        E[SERVICES] --> F[ACTIONS]
+    end
+    
+    subgraph "Application Layer"
+        G[Perception] --> H[Planning]
+        H --> I[Control]
+    end
+    
+    A --> C
+    B --> C
+    G --> A
+    I --> B
+    
+    style C fill:#34a853,stroke:#333,stroke-width:2px,color:#fff
+    style D fill:#ea4335,stroke:#333,stroke-width:2px,color:#fff
+    style E fill:#ea4335,stroke:#333,stroke-width:2px,color:#fff
+    style F fill:#ea4335,stroke:#333,stroke-width:2px,color:#fff
+```
+
+## Simulation in Physical AI Development
+
+Simulation plays a crucial role in developing Physical AI systems:
+
+- **Safety**: Test algorithms without physical risk
+- **Cost-Effectiveness**: Reduce hardware requirements
+- **Repeatability**: Controlled experimental conditions
+- **Speed**: Accelerated learning through simulation
+
+Popular simulation environments include Gazebo, NVIDIA Isaac Sim, and Unity Robotics.
+
+## Challenges in Physical AI
+
+Developing Physical AI systems presents unique challenges:
+
+1. **Real-Time Constraints**: Systems must respond within strict timing requirements
+2. **Uncertainty Management**: Dealing with noisy sensors and unpredictable environments
+3. **Safety**: Ensuring safe operation around humans and property
+4. **Scalability**: Moving from simulation to real-world deployment
+5. **Energy Efficiency**: Managing power consumption for mobile robots
+
+Understanding these core concepts provides the foundation for the hands-on work ahead. In the next section, we'll begin implementing these concepts through practical exercises.

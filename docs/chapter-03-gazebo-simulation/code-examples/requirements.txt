@@ -1,0 +1,12 @@
+# Python requirements for Chapter 3 Gazebo simulation examples
+rclpy>=3.0.0
+std-msgs
+builtin-interfaces
+example-interfaces
+geometry-msgs
+sensor-msgs
+ros2cli
+setuptools
+gazebo_msgs
+tf2_ros
+nav_msgs

@@ -1,0 +1,111 @@
+<svg width="400" height="300" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGradient4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1a1a1a"/>
+      <stop offset="50%" stop-color="#2d2d2d"/>
+      <stop offset="100%" stop-color="#404040"/>
+    </linearGradient>
+    <linearGradient id="nvidiaGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#76b900"/>
+      <stop offset="100%" stop-color="#a3d977"/>
+    </linearGradient>
+    <filter id="glow4">
+      <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <radialGradient id="chipGlow">
+      <stop offset="0%" stop-color="#76b900" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#76b900" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="400" height="300" fill="url(#bgGradient4)"/>
+
+  <!-- Glowing background effect -->
+  <circle cx="200" cy="150" r="120" fill="url(#chipGlow)" opacity="0.3"/>
+
+  <!-- AI Chip/Processor -->
+  <g transform="translate(200, 150)">
+    <!-- Main chip body -->
+    <rect x="-60" y="-60" width="120" height="120" rx="8" fill="#1a1a1a" stroke="url(#nvidiaGreen)" stroke-width="3" filter="url(#glow4)"/>
+
+    <!-- Circuit patterns -->
+    <g stroke="#76b900" stroke-width="2" opacity="0.8">
+      <line x1="-40" y1="-40" x2="40" y2="-40"/>
+      <line x1="-40" y1="-20" x2="40" y2="-20"/>
+      <line x1="-40" y1="0" x2="40" y2="0"/>
+      <line x1="-40" y1="20" x2="40" y2="20"/>
+      <line x1="-40" y1="40" x2="40" y2="40"/>
+
+      <line x1="-40" y1="-40" x2="-40" y2="40"/>
+      <line x1="-20" y1="-40" x2="-20" y2="40"/>
+      <line x1="0" y1="-40" x2="0" y2="40"/>
+      <line x1="20" y1="-40" x2="20" y2="40"/>
+      <line x1="40" y1="-40" x2="40" y2="40"/>
+    </g>
+
+    <!-- Circuit nodes -->
+    <g fill="#76b900">
+      <circle cx="-30" cy="-30" r="3"/>
+      <circle cx="0" cy="-30" r="3"/>
+      <circle cx="30" cy="-30" r="3"/>
+      <circle cx="-30" cy="0" r="3"/>
+      <circle cx="0" cy="0" r="4" filter="url(#glow4)"/>
+      <circle cx="30" cy="0" r="3"/>
+      <circle cx="-30" cy="30" r="3"/>
+      <circle cx="0" cy="30" r="3"/>
+      <circle cx="30" cy="30" r="3"/>
+    </g>
+
+    <!-- NVIDIA text -->
+    <text x="0" y="5" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#76b900" text-anchor="middle">NVIDIA</text>
+
+    <!-- Chip pins -->
+    <g fill="#76b900">
+      <rect x="-70" y="-50" width="8" height="4" rx="1"/>
+      <rect x="-70" y="-30" width="8" height="4" rx="1"/>
+      <rect x="-70" y="-10" width="8" height="4" rx="1"/>
+      <rect x="-70" y="10" width="8" height="4" rx="1"/>
+      <rect x="-70" y="30" width="8" height="4" rx="1"/>
+      <rect x="-70" y="50" width="8" height="4" rx="1"/>
+
+      <rect x="62" y="-50" width="8" height="4" rx="1"/>
+      <rect x="62" y="-30" width="8" height="4" rx="1"/>
+      <rect x="62" y="-10" width="8" height="4" rx="1"/>
+      <rect x="62" y="10" width="8" height="4" rx="1"/>
+      <rect x="62" y="30" width="8" height="4" rx="1"/>
+      <rect x="62" y="50" width="8" height="4" rx="1"/>
+    </g>
+  </g>
+
+  <!-- Robot silhouette -->
+  <g transform="translate(80, 200)" opacity="0.6">
+    <rect x="-15" y="-30" width="30" height="40" rx="5" fill="url(#nvidiaGreen)"/>
+    <circle cx="0" cy="-45" r="12" fill="url(#nvidiaGreen)"/>
+    <circle cx="-5" cy="-47" r="2" fill="#1a1a1a"/>
+    <circle cx="5" cy="-47" r="2" fill="#1a1a1a"/>
+  </g>
+
+  <g transform="translate(320, 200)" opacity="0.6">
+    <rect x="-15" y="-30" width="30" height="40" rx="5" fill="url(#nvidiaGreen)"/>
+    <circle cx="0" cy="-45" r="12" fill="url(#nvidiaGreen)"/>
+    <circle cx="-5" cy="-47" r="2" fill="#1a1a1a"/>
+    <circle cx="5" cy="-47" r="2" fill="#1a1a1a"/>
+  </g>
+
+  <!-- Data streams -->
+  <g opacity="0.4">
+    <path d="M 100 180 Q 150 150, 140 150" stroke="#76b900" stroke-width="2" fill="none"/>
+    <path d="M 300 180 Q 250 150, 260 150" stroke="#76b900" stroke-width="2" fill="none"/>
+  </g>
+
+  <!-- Decorative particles -->
+  <circle cx="50" cy="50" r="3" fill="#76b900" opacity="0.7"/>
+  <circle cx="350" cy="50" r="4" fill="#76b900" opacity="0.6"/>
+  <circle cx="100" cy="250" r="2" fill="#76b900" opacity="0.8"/>
+  <circle cx="300" cy="250" r="3" fill="#76b900" opacity="0.7"/>
+</svg>

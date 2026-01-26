@@ -1,0 +1,81 @@
+<svg width="400" height="300" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGradient2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#065f46"/>
+      <stop offset="50%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="gearGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#6ee7b7"/>
+    </linearGradient>
+    <filter id="glow2">
+      <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="400" height="300" fill="url(#bgGradient2)"/>
+
+  <!-- Decorative elements -->
+  <circle cx="80" cy="80" r="35" fill="#10b981" opacity="0.2"/>
+  <circle cx="330" cy="220" r="45" fill="#34d399" opacity="0.2"/>
+
+  <!-- Main gear (center) -->
+  <g transform="translate(200, 150)">
+    <circle cx="0" cy="0" r="70" fill="url(#gearGradient)" filter="url(#glow2)"/>
+    <circle cx="0" cy="0" r="25" fill="#065f46"/>
+
+    <!-- Gear teeth -->
+    <g fill="#34d399">
+      <rect x="-8" y="-85" width="16" height="20" rx="3"/>
+      <rect x="-8" y="65" width="16" height="20" rx="3"/>
+      <rect x="-85" y="-8" width="20" height="16" rx="3"/>
+      <rect x="65" y="-8" width="20" height="16" rx="3"/>
+
+      <rect x="-60" y="-60" width="16" height="20" rx="3" transform="rotate(45 200 150)"/>
+      <rect x="44" y="-60" width="16" height="20" rx="3" transform="rotate(-45 200 150)"/>
+      <rect x="-60" y="40" width="16" height="20" rx="3" transform="rotate(-45 200 150)"/>
+      <rect x="44" y="40" width="16" height="20" rx="3" transform="rotate(45 200 150)"/>
+    </g>
+
+    <!-- Center ROS logo -->
+    <text x="0" y="8" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#fff" text-anchor="middle">ROS</text>
+  </g>
+
+  <!-- Connected nodes (representing ROS nodes) -->
+  <g opacity="0.9">
+    <circle cx="100" cy="100" r="20" fill="#34d399" filter="url(#glow2)"/>
+    <circle cx="300" cy="100" r="20" fill="#34d399" filter="url(#glow2)"/>
+    <circle cx="100" cy="200" r="20" fill="#34d399" filter="url(#glow2)"/>
+    <circle cx="300" cy="200" r="20" fill="#34d399" filter="url(#glow2)"/>
+
+    <!-- Connection lines -->
+    <line x1="120" y1="100" x2="130" y2="150" stroke="#6ee7b7" stroke-width="3" opacity="0.6"/>
+    <line x1="280" y1="100" x2="270" y2="150" stroke="#6ee7b7" stroke-width="3" opacity="0.6"/>
+    <line x1="120" y1="200" x2="130" y2="150" stroke="#6ee7b7" stroke-width="3" opacity="0.6"/>
+    <line x1="280" y1="200" x2="270" y2="150" stroke="#6ee7b7" stroke-width="3" opacity="0.6"/>
+
+    <!-- Node icons -->
+    <circle cx="100" cy="100" r="8" fill="#065f46"/>
+    <circle cx="300" cy="100" r="8" fill="#065f46"/>
+    <circle cx="100" cy="200" r="8" fill="#065f46"/>
+    <circle cx="300" cy="200" r="8" fill="#065f46"/>
+  </g>
+
+  <!-- Data flow arrows -->
+  <g opacity="0.5">
+    <path d="M 150 80 L 180 80" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arrowhead)"/>
+    <path d="M 250 220 L 220 220" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arrowhead)"/>
+  </g>
+
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <polygon points="0 0, 10 3, 0 6" fill="#6ee7b7"/>
+    </marker>
+  </defs>
+</svg>

@@ -1,0 +1,237 @@
+---
+sidebar_position: 10
+description: Diagrams for Chapter 2 - ROS 2 Fundamentals
+---
+
+# Diagrams and Visualizations
+
+This page contains diagrams referenced in Chapter 2, including Mermaid diagrams and other visualizations to aid understanding of ROS 2 fundamentals.
+
+## ROS 2 Architecture Overview
+
+The following diagram illustrates the architecture of a typical ROS 2 system:
+
+```mermaid
+graph TB
+    subgraph "Robot Hardware"
+        A[Cameras] 
+        B[LIDAR]
+        C[IMU]
+        D[Actuators]
+    end
+
+    subgraph "ROS 2 Nodes"
+        E[Sensor Drivers]
+        F[Perception]
+        G[Planning]
+        H[Control]
+        I[Actuator Commands]
+    end
+
+    subgraph "ROS 2 Middleware"
+        J[(DDS<br/>Data Distribution Service)]
+    end
+
+    subgraph "User Interface"
+        K[RViz2]
+        L[RQT]
+        M[Custom GUI]
+    end
+
+    A --> E
+    B --> E
+    C --> E
+    E --> J
+    J --> F
+    F --> G
+    G --> H
+    H --> I
+    I --> D
+    F --> K
+    G --> L
+    H --> M
+
+    style A fill:#e3f2fd
+    style B fill:#e3f2fd
+    style C fill:#e3f2fd
+    style D fill:#e3f2fd
+    style E fill:#e8f5e8
+    style F fill:#fff3e0
+    style G fill:#f3e5f5
+    style H fill:#e1f5fe
+    style I fill:#e8f5e8
+    style J fill:#fafafa
+    style K fill:#fff3e0
+    style L fill:#f3e5f5
+    style M fill:#e1f5fe
+```
+
+## Publisher-Subscriber Pattern
+
+This diagram shows the publisher-subscriber communication pattern in ROS 2:
+
+```mermaid
+graph LR
+    subgraph "Publisher Node"
+        A[Publisher]
+    end
+    
+    subgraph "Message Bus"
+        B[(Topic: /sensor_data)]
+    end
+    
+    subgraph "Subscriber Nodes"
+        C[Subscriber 1]
+        D[Subscriber 2]
+        E[Subscriber 3]
+    end
+
+    A --> B
+    B --> C
+    B --> D
+    B --> E
+
+    style A fill:#e3f2fd
+    style B fill:#fff3e0
+    style C fill:#e8f5e8
+    style D fill:#e8f5e8
+    style E fill:#e8f5e8
+```
+
+## Service Request-Response Pattern
+
+The synchronous communication pattern in ROS 2:
+
+```mermaid
+sequenceDiagram
+    participant Client as Service Client
+    participant Server as Service Server
+    
+    Client->>Server: Request
+    Server->>Client: Response
+```
+
+## Action Communication Pattern
+
+The pattern for long-running tasks with feedback:
+
+```mermaid
+sequenceDiagram
+    participant Client as Action Client
+    participant Server as Action Server
+    
+    Client->>Server: Goal Request
+    loop Execution
+        Server->>Client: Feedback
+    end
+    Server->>Client: Result
+```
+
+## Node Lifecycle States
+
+The state machine for lifecycle nodes:
+
+```mermaid
+stateDiagram-v2
+    [*] --> Unconfigured
+    Unconfigured --> Inactive : configure()
+    Inactive --> Active : activate()
+    Active --> Inactive : deactivate()
+    Inactive --> Unconfigured : cleanup()
+    Unconfigured --> Finalized : shutdown()
+    Active --> Finalized : shutdown()
+    Inactive --> Finalized : shutdown()
+    
+    note right of Active
+        Operational state
+        where main
+        functionality runs
+    end
+```
+
+## Topic Communication with QoS
+
+Different QoS policies affecting topic communication:
+
+```mermaid
+graph LR
+    subgraph "Publisher with QoS"
+        A[Publisher<br/>Reliability: RELIABLE<br/>Durability: TRANSIENT_LOCAL]
+    end
+    
+    subgraph "DDS Middleware"
+        B[(Topic with QoS<br/>matching rules)]
+    end
+    
+    subgraph "Subscriber with QoS"
+        C[Subscriber<br/>Reliability: BEST_EFFORT<br/>Durability: VOLATILE]
+    end
+    
+    A --> B
+    B --> C
+    
+    style A fill:#e3f2fd
+    style B fill:#fafafa
+    style C fill:#e8f5e8
+```
+
+## ROS 2 Package Structure
+
+The organization of a typical ROS 2 package:
+
+```mermaid
+mindmap
+  root((ROS 2 Package))
+    Source Code
+      Nodes
+      Libraries
+      Interfaces
+    Configuration
+      Launch files
+      Parameter files
+      URDF models
+    Dependencies
+      package.xml
+      CMakeLists.txt
+      setup.py
+    Tests
+      Unit tests
+      Integration tests
+```
+
+## Parameter Server Architecture
+
+How parameters are managed in ROS 2:
+
+```mermaid
+graph TB
+    subgraph "Parameter Server"
+        A[Parameter Server]
+    end
+    
+    subgraph "Nodes"
+        B[Node 1]
+        C[Node 2]
+        D[Node 3]
+    end
+    
+    subgraph "External Tools"
+        E[rqt_reconfigure]
+        F[Command Line]
+    end
+
+    A <--> B
+    A <--> C
+    A <--> D
+    E <--> A
+    F <--> A
+
+    style A fill:#fff3e0
+    style B fill:#e3f2fd
+    style C fill:#e3f2fd
+    style D fill:#e3f2fd
+    style E fill:#f3e5f5
+    style F fill:#e1f5fe
+```
+
+These diagrams illustrate the key concepts discussed in Chapter 2. Use them to visualize the relationships between different components and communication patterns in ROS 2 systems.

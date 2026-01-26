@@ -1,0 +1,346 @@
+---
+sidebar_position: 10
+description: Diagrams and visualizations for Chapter 7 - Conversational Robotics
+---
+
+# Diagrams and Visualizations
+
+This page contains diagrams referenced in Chapter 7, including Mermaid diagrams and other visualizations to aid understanding of conversational robotics and voice-controlled systems.
+
+## Voice Control Architecture
+
+The following diagram illustrates the architecture of a voice-controlled robot system:
+
+```mermaid
+graph TB
+    subgraph "User Input"
+        A[Human Speaks Command]
+    end
+    
+    subgraph "Audio Processing"
+        B[Microphone Array]
+        C[Audio Preprocessing]
+        D[Voice Activity Detection]
+    end
+    
+    subgraph "Speech Recognition"
+        E[Speech-to-Text Engine]
+        F[Text Output]
+    end
+    
+    subgraph "Natural Language Understanding"
+        G[NLU Processor]
+        H[Intent Classification]
+        I[Entity Extraction]
+    end
+    
+    subgraph "Dialog Management"
+        J[Dialog State Tracker]
+        K[Context Manager]
+        L[Coreference Resolver]
+    end
+    
+    subgraph "Action Execution"
+        M[Action Planner]
+        N[Robot Controller]
+        O[Physical Robot]
+    end
+    
+    subgraph "Response Generation"
+        P[Response Generator]
+        Q[Text-to-Speech]
+        R[Audio Output]
+    end
+    
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    G --> I
+    H --> J
+    I --> K
+    J --> L
+    L --> M
+    M --> N
+    N --> O
+    L --> P
+    P --> Q
+    Q --> R
+    
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+    style D fill:#f3e5f5
+    style E fill:#e1f5fe
+    style F fill:#f1f8e9
+    style G fill:#e0f2f1
+    style H fill:#ede7f6
+    style I fill:#c8e6c9
+    style J fill:#dcedc8
+    style K fill:#f8bbd0
+    style L fill:#e7e9fd
+    style M fill:#d1c4e9
+    style N fill:#b39ddb
+    style O fill:#ce93d8
+    style P fill:#a5d6a7
+    style Q fill:#80deea
+    style R fill:#ffccbc
+```
+
+## Multi-Modal Interaction Flow
+
+This diagram shows how voice, vision, and gesture inputs are integrated:
+
+```mermaid
+graph LR
+    subgraph "Input Modalities"
+        A[Voice Input<br/>Natural Language]
+        B[Visual Input<br/>Camera Data]
+        C[Gesture Input<br/>Hand Movements]
+    end
+    
+    subgraph "Fusion Engine"
+        D[Multi-Modal<br/>Fusion]
+        E[Context<br/>Integration]
+        F[Intent<br/>Resolution]
+    end
+    
+    subgraph "Robot Action"
+        G[Action<br/>Selection]
+        H[Execution<br/>Planning]
+        I[Robot<br/>Response]
+    end
+    
+    A --> D
+    B --> D
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> I
+    
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+    style D fill:#f3e5f5
+    style E fill:#e1f5fe
+    style F fill:#f1f8e9
+    style G fill:#e0f2f1
+    style H fill:#ede7f6
+    style I fill:#c8e6c9
+```
+
+## Dialog State Management
+
+The state transitions in a conversational robot system:
+
+```mermaid
+stateDiagram-v2
+    [*] --> Idle: System Start
+    Idle --> Listening: Voice Activity Detected
+    Listening --> Processing: Command Received
+    Processing --> Confirming: Needs Clarification
+    Processing --> Executing: Command Validated
+    Confirming --> Executing: Confirmation Received
+    Executing --> Feedback: Action Completed
+    Feedback --> Idle: Conversation Ended
+    Processing --> Error: Invalid Command
+    Error --> Idle: Error Handled
+    Idle --> [*]: System Shutdown
+    
+    note right of Executing
+        Robot performs
+        requested action
+    end
+```
+
+## Voice Command Processing Pipeline
+
+The detailed flow of processing a voice command:
+
+```mermaid
+sequenceDiagram
+    participant User as Human User
+    participant Mic as Microphone
+    participant ASR as Automatic Speech Recognition
+    participant NLU as Natural Language Understanding
+    participant DM as Dialog Manager
+    participant Robot as Robot Controller
+    
+    User->>Mic: Speak command
+    Mic->>ASR: Audio stream
+    ASR->>NLU: Recognized text
+    NLU->>DM: Parsed intent and entities
+    DM->>Robot: Action command
+    Robot->>User: Robot action
+    
+    alt Command requires confirmation
+        DM->>User: Clarification request
+        User->>DM: Confirmation
+        DM->>Robot: Confirmed action
+        Robot->>User: Robot action
+    end
+```
+
+## Humanoid Robot Kinematic Structure
+
+The kinematic structure of a humanoid robot:
+
+```mermaid
+graph TD
+    A[Torso/Body] --> B[Head]
+    A --> C[Left Shoulder]
+    A --> D[Right Shoulder]
+    A --> E[Hips]
+    
+    C --> F[Left Upper Arm]
+    F --> G[Left Lower Arm]
+    G --> H[Left Hand]
+    
+    D --> I[Right Upper Arm]
+    I --> J[Right Lower Arm]
+    J --> K[Right Hand]
+    
+    E --> L[Left Thigh]
+    E --> M[Right Thigh]
+    
+    L --> N[Left Shin]
+    N --> O[Left Foot]
+    
+    M --> P[Right Shin]
+    P --> Q[Right Foot]
+    
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+    style D fill:#fff3e0
+    style E fill:#f3e5f5
+    style F fill:#e1f5fe
+    style G fill:#f1f8e9
+    style H fill:#e0f2f1
+    style I fill:#e1f5fe
+    style J fill:#f1f8e9
+    style K fill:#e0f2f1
+    style L fill:#ede7f6
+    style M fill:#ede7f6
+    style N fill:#c8e6c9
+    style O fill:#dcedc8
+    style P fill:#c8e6c9
+    style Q fill:#dcedc8
+```
+
+## Privacy-Preserving Architecture
+
+How to maintain privacy in voice-controlled systems:
+
+```mermaid
+graph LR
+    subgraph "User Device" 
+        A[Voice Input] --> B[Local Processing]
+        B --> C[Command Execution]
+        C --> D[Response Generation]
+    end
+    
+    subgraph "Secure Storage"
+        E[Encrypted Logs]
+        F[Voice Profiles]
+    end
+    
+    subgraph "Cloud Services [Optional]"
+        G[Offline Processing]
+        H[Model Updates]
+    end
+    
+    B --> E
+    B --> F
+    G --> B
+    H --> B
+    
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+    style D fill:#f3e5f5
+    style E fill:#e1f5fe
+    style F fill:#f1f8e9
+    style G fill:#e0f2f1
+    style H fill:#ede7f6
+```
+
+## Speech Recognition Accuracy Factors
+
+Factors affecting speech recognition accuracy in robotics:
+
+```mermaid
+mindmap
+  root((Speech Recognition Accuracy))
+    Environmental Factors
+      Ambient noise level
+      Room acoustics
+      Distance from microphone
+    Technical Factors
+      Microphone quality
+      Audio preprocessing
+      Model quality
+    Linguistic Factors
+      Speaker accent
+      Language model
+      Vocabulary size
+    Robot-Specific Factors
+      Robot noise interference
+      Movement-induced noise
+      Enclosure acoustics
+```
+
+## Integration with ROS 2 Ecosystem
+
+How voice control components integrate with ROS 2:
+
+```mermaid
+graph TB
+    subgraph "Voice Control System"
+        A[Voice Input Node]
+        B[Speech Recognition Node]
+        C[NLU Node]
+        D[Dialog Manager Node]
+    end
+    
+    subgraph "ROS 2 Core"
+        E[ROS 2 Middleware]
+        F[Parameter Server]
+        G[TF2 Transform System]
+    end
+    
+    subgraph "Robot Control"
+        H[Navigation Stack]
+        I[Manipulation Stack]
+        J[Perception Stack]
+    end
+    
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> H
+    E --> I
+    E --> J
+    F --> C
+    G --> H
+    G --> I
+    
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+    style D fill:#f3e5f5
+    style E fill:#e1f5fe
+    style F fill:#f1f8e9
+    style G fill:#e0f2f1
+    style H fill:#ede7f6
+    style I fill:#c8e6c9
+    style J fill:#dcedc8
+```
+
+These diagrams illustrate the key concepts discussed in Chapter 7. Use them to visualize the relationships between different components and processes in conversational robotics and voice-controlled systems.

@@ -1,0 +1,270 @@
+---
+sidebar_position: 11
+description: Troubleshooting guide for Chapter 2 - ROS 2 Fundamentals
+---
+
+# Troubleshooting
+
+This section addresses common issues you may encounter while working through Chapter 2. If you encounter problems not listed here, please check the community forums or submit an issue in the textbook's repository.
+
+## Node and Communication Issues
+
+### Problem: Nodes cannot communicate across topics
+**Symptoms**: Publishers and subscribers are not exchanging messages.
+
+**Solutions**:
+1. Verify topic names match exactly:
+   ```bash
+   ros2 topic list  # Check available topics
+   ros2 topic info /topic_name  # Check topic details
+   ```
+
+2. Check for typos in topic names in your code.
+
+3. Ensure both nodes are on the same ROS domain:
+   ```bash
+   export ROS_DOMAIN_ID=0
+   ```
+
+4. Check network configuration if nodes are on different machines.
+
+### Problem: Service client cannot reach server
+**Symptoms**: Service calls timeout or return errors.
+
+**Solutions**:
+1. Verify service name matches exactly:
+   ```bash
+   ros2 service list  # Check available services
+   ros2 service info /service_name  # Check service details
+   ```
+
+2. Ensure the service server is running before the client attempts to call it.
+
+3. Check that the service interface matches between client and server.
+
+### Problem: Node names conflict
+**Symptoms**: Nodes fail to start or behave unexpectedly.
+
+**Solutions**:
+1. Check for duplicate node names:
+   ```bash
+   ros2 node list
+   ```
+
+2. Use unique node names in your code.
+
+3. Use namespaces to organize nodes:
+   ```bash
+   ros2 run package_name node_name --ros-args --remap __ns:=/namespace
+   ```
+
+## Build and Package Issues
+
+### Problem: Package not found during build
+**Symptoms**: `colcon build` fails with "package not found" errors.
+
+**Solutions**:
+1. Verify the package is in the correct location:
+   ```bash
+   ls -la ~/ros2_ws/src/
+   ```
+
+2. Check that `package.xml` and `setup.py`/`CMakeLists.txt` are properly configured.
+
+3. Ensure dependencies are properly declared in `package.xml`.
+
+4. Run rosdep to install missing dependencies:
+   ```bash
+   rosdep install --from-paths src --ignore-src -r -y
+   ```
+
+### Problem: Import errors in Python nodes
+**Symptoms**: "Module not found" or import errors when running nodes.
+
+**Solutions**:
+1. Ensure the package is built:
+   ```bash
+   cd ~/ros2_ws
+   colcon build --packages-select your_package_name
+   source install/setup.bash
+   ```
+
+2. Check that the module is properly exported in `setup.py`.
+
+3. Verify the import statements in your Python code.
+
+## Parameter Issues
+
+### Problem: Parameters not updating at runtime
+**Symptoms**: Parameter changes via command line don't affect node behavior.
+
+**Solutions**:
+1. Ensure parameters are properly declared in the node:
+   ```python
+   self.declare_parameter('param_name', default_value)
+   ```
+
+2. Check that the parameter callback is properly implemented.
+
+3. Verify the parameter name matches exactly:
+   ```bash
+   ros2 param list /node_name
+   ros2 param get /node_name param_name
+   ```
+
+### Problem: Parameter type mismatch
+**Symptoms**: Parameter setting fails with type errors.
+
+**Solutions**:
+1. Check the expected parameter type in the node code.
+
+2. Ensure correct syntax when setting parameters:
+   ```bash
+   ros2 param set /node_name param_name string_value  # For strings
+   ros2 param set /node_name param_name 42  # For integers
+   ros2 param set /node_name param_name 3.14  # For floats
+   ```
+
+## Launch File Issues
+
+### Problem: Launch file fails to start
+**Symptoms**: `ros2 launch` command fails with errors.
+
+**Solutions**:
+1. Check Python syntax in the launch file.
+
+2. Verify package and executable names are correct.
+
+3. Ensure all referenced files exist.
+
+4. Check for proper import statements in the launch file.
+
+### Problem: Nodes in launch file don't start
+**Symptoms**: Launch file runs but nodes don't appear in `ros2 node list`.
+
+**Solutions**:
+1. Check the launch file for errors in the terminal output.
+
+2. Verify the executable has proper permissions:
+   ```bash
+   chmod +x ~/ros2_ws/src/package_name/package_name/executable_name.py
+   ```
+
+3. Ensure the executable is properly declared in `setup.py`.
+
+## QoS Policy Issues
+
+### Problem: Publishers and subscribers with different QoS settings
+**Symptoms**: Messages not being exchanged despite matching topic names.
+
+**Solutions**:
+1. Ensure QoS policies are compatible between publishers and subscribers.
+
+2. Check reliability and durability settings match your requirements.
+
+3. Use `ros2 topic info` to inspect QoS settings:
+   ```bash
+   ros2 topic info /topic_name -v
+   ```
+
+## Performance Issues
+
+### Problem: High latency in message transmission
+**Symptoms**: Noticeable delay between publishing and receiving messages.
+
+**Solutions**:
+1. Check network configuration if using multiple machines.
+
+2. Consider using different QoS settings optimized for performance.
+
+3. Profile your nodes to identify bottlenecks.
+
+4. Check system resources (CPU, memory usage).
+
+### Problem: Nodes consuming excessive resources
+**Symptoms**: High CPU or memory usage.
+
+**Solutions**:
+1. Review timer frequencies and message publishing rates.
+
+2. Check for infinite loops or inefficient algorithms.
+
+3. Use ROS 2 tools to profile your nodes:
+   ```bash
+   ros2 doctor  # Check system health
+   ```
+
+## Simulation and Visualization Issues
+
+### Problem: RViz2 fails to start or crashes
+**Symptoms**: RViz2 doesn't launch or crashes unexpectedly.
+
+**Solutions**:
+1. Check graphics drivers and OpenGL support.
+
+2. Try running with software rendering:
+   ```bash
+   export LIBGL_ALWAYS_SOFTWARE=1
+   rviz2
+   ```
+
+3. Check for conflicting packages or missing dependencies.
+
+### Problem: TF transforms not appearing
+**Symptoms**: Coordinate frames not showing in RViz2.
+
+**Solutions**:
+1. Verify tf broadcaster is running:
+   ```bash
+   ros2 run tf2_tools view_frames
+   ```
+
+2. Check that transforms are being published to the correct frame IDs.
+
+3. Ensure the TF display in RViz2 is properly configured.
+
+## Docker and Container Issues
+
+### Problem: ROS 2 commands not found in container
+**Symptoms**: ROS 2 commands return "command not found" in Docker container.
+
+**Solutions**:
+1. Ensure the container is built with ROS 2 properly installed.
+
+2. Check that the ROS 2 environment is sourced in the container:
+   ```bash
+   source /opt/ros/humble/setup.bash
+   ```
+
+3. Verify the Dockerfile properly sets up the ROS 2 environment.
+
+### Problem: GUI applications don't display in container
+**Symptoms**: RViz2 or other GUI tools don't show windows when running in container.
+
+**Solutions**:
+1. Configure X11 forwarding properly:
+   ```bash
+   xhost +local:docker
+   docker run -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix your_image
+   ```
+
+2. For Windows/WSL2, ensure X11 server is running and configured.
+
+## Getting Help
+
+If you encounter issues not covered here:
+
+1. **Check the documentation**: Visit the official ROS 2 documentation.
+
+2. **Search the community**: Look for similar issues on ROS Answers.
+
+3. **Ask for help**: Post your question on the textbook's community forum with:
+   - Your Ubuntu and ROS 2 versions
+   - The exact command you ran
+   - The complete error message
+   - Steps you've already tried
+
+4. **Submit an issue**: If you believe there's an error in the textbook, submit an issue on the GitHub repository with:
+   - A clear description of the problem
+   - Expected vs. actual behavior
+   - Your environment details

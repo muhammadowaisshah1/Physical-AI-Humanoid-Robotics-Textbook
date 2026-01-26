@@ -1,0 +1,305 @@
+---
+sidebar_position: 10
+description: Diagrams and visualizations for Chapter 4 - NVIDIA Isaac Sim and AI Perception
+---
+
+# Diagrams and Visualizations
+
+This page contains diagrams referenced in Chapter 4, including Mermaid diagrams and other visualizations to aid understanding of Isaac Sim and AI perception concepts.
+
+## Isaac Sim Architecture
+
+The following diagram illustrates the architecture of Isaac Sim:
+
+```mermaid
+graph TB
+    subgraph "Isaac Sim Core"
+        A[Physics Engine<br/>PhysX 4.1]
+        B[Rendering Engine<br/>RTX Real-time Ray Tracing]
+        C[Sensor System<br/>Cameras, LiDAR, IMU, etc.]
+        D[Scene Graph<br/>USD-based]
+    end
+
+    subgraph "Isaac ROS Integration"
+        E[Isaac ROS Bridge]
+        F[ROS 2 Nodes<br/>Perception, Navigation, Control]
+    end
+
+    subgraph "Simulation Components"
+        G[World Files<br/>.usd, .sdf]
+        H[Robot Models<br/>URDF/SDF]
+        I[Plugins<br/>Custom Logic]
+    end
+
+    subgraph "User Interface"
+        J[Gz GUI<br/>Simulation Control]
+        K[RViz2<br/>Visualization]
+    end
+
+    A --> D
+    B --> D
+    C --> D
+    D --> E
+    E --> F
+    G --> A
+    G --> B
+    H --> C
+    I --> E
+    F --> K
+    E --> J
+
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+    style D fill:#f3e5f5
+    style E fill:#e1f5fe
+    style F fill:#f1f8e9
+    style G fill:#e0f2f1
+    style H fill:#ede7f6
+    style I fill:#fbe9e7
+    style J fill:#ffccbc
+    style K fill:#e0f2f1
+```
+
+## USD Scene Structure
+
+This diagram shows the hierarchical structure of USD scenes in Isaac Sim:
+
+```mermaid
+mindmap
+  root((USD Scene Structure))
+    World
+      Physics Properties
+      Lighting
+      Environment
+      Models
+        Robot 1
+          Links
+          Joints
+          Sensors
+          Plugins
+        Robot 2
+          Links
+          Joints
+          Sensors
+          Plugins
+        Static Objects
+          Visuals
+          Collisions
+          Materials
+```
+
+## Sensor Data Pipeline
+
+The flow of sensor data from simulation to processing:
+
+```mermaid
+graph LR
+    A[Physical World] --> B[Simulated Sensor]
+    B --> C[Raw Sensor Data]
+    C --> D[Noise Addition]
+    D --> E[ROS 2 Topic]
+    E --> F[Perception Node]
+    F --> G[Processed Data]
+    G --> H[AI Model]
+    H --> I[Action/Decision]
+    
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+    style D fill:#f3e5f5
+    style E fill:#e1f5fe
+    style F fill:#f1f8e9
+    style G fill:#e0f2f1
+    style H fill:#ede7f6
+    style I fill:#ffccbc
+```
+
+## Multi-Sensor Fusion Architecture
+
+How different sensors integrate in Isaac Sim:
+
+```mermaid
+graph TB
+    subgraph "Robot Platform"
+        A[Camera] 
+        B[LiDAR]
+        C[IMU]
+        D[Other Sensors]
+    end
+
+    subgraph "Isaac Sim Processing"
+        E[Image Processing]
+        F[Point Cloud Processing]
+        G[Inertial Processing]
+        H[Sensor Fusion]
+    end
+
+    subgraph "AI Perception Pipeline"
+        I[Object Detection]
+        J[Depth Estimation]
+        K[Localization]
+        L[Scene Understanding]
+    end
+
+    A --> E
+    B --> F
+    C --> G
+    D --> E
+    D --> F
+    E --> H
+    F --> H
+    G --> H
+    H --> I
+    H --> J
+    H --> K
+    H --> L
+
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+    style D fill:#f3e5f5
+    style E fill:#e1f5fe
+    style F fill:#f1f8e9
+    style G fill:#e0f2f1
+    style H fill:#ede7f6
+    style I fill:#c8e6c9
+    style J fill:#d1c4e9
+    style K fill:#b39ddb
+    style L fill:#ce93d8
+```
+
+## Domain Randomization Process
+
+The process of domain randomization for improving sim-to-real transfer:
+
+```mermaid
+flowchart LR
+    A[Base Environment] --> B[Randomize Lighting]
+    A --> C[Randomize Textures]
+    A --> D[Randomize Physics]
+    A --> E[Randomize Objects]
+    
+    B --> F[Synthetic Dataset]
+    C --> F
+    D --> F
+    E --> F
+    
+    F --> G[Train AI Model]
+    G --> H[Validate in Simulation]
+    H --> I{Transfer to Real?}
+    
+    I -->|Yes| J[Test on Real Robot]
+    I -->|No| B
+    
+    J --> K[Refine Model]
+    K --> G
+    
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+    style D fill:#f3e5f5
+    style E fill:#e1f5fe
+    style F fill:#f1f8e9
+    style G fill:#e0f2f1
+    style H fill:#c8e6c9
+    style I fill:#ffccbc
+    style J fill:#ffab91
+    style K fill:#ffccbc
+    style L fill:#f5f5f5
+```
+
+## Isaac ROS Package Integration
+
+How Isaac ROS packages connect simulation to ROS 2:
+
+```mermaid
+graph LR
+    subgraph "Isaac Sim"
+        A[Robot Model<br/>SDF/USD]
+        B[Physics Engine]
+        C[Sensors<br/>Cameras, LiDAR, etc.]
+    end
+    
+    subgraph "Isaac ROS Bridge"
+        D[gz-ros bridge]
+        E[Isaac ROS Packages]
+        F[Message Conversion]
+    end
+    
+    subgraph "ROS 2 Ecosystem"
+        G[Perception Nodes]
+        H[Navigation Nodes]
+        I[Control Nodes]
+        J[RViz2]
+    end
+    
+    A --> D
+    B --> D
+    C --> E
+    D --> E
+    E --> F
+    F --> G
+    F --> H
+    F --> I
+    G --> J
+    H --> J
+    I --> J
+    
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+    style D fill:#f3e5f5
+    style E fill:#e1f5fe
+    style F fill:#f1f8e9
+    style G fill:#e0f2f1
+    style H fill:#c8e6c9
+    style I fill:#b39ddb
+    style J fill:#d1c4e9
+```
+
+## Simulation Performance Optimization
+
+Factors affecting Isaac Sim performance:
+
+```mermaid
+graph TD
+    A[Performance Factors] --> B[Physics Complexity]
+    A --> C[Rendering Quality]
+    A --> D[Sensor Count/Frequency]
+    A --> E[Scene Complexity]
+    
+    B --> F[Step Size]
+    B --> G[Solver Iterations]
+    B --> H[Contact Models]
+    
+    C --> I[Resolution]
+    C --> J[Shadows]
+    C --> K[Reflections]
+    
+    D --> L[Update Rates]
+    D --> M[Noise Models]
+    
+    E --> N[Object Count]
+    E --> O[Texture Resolution]
+    E --> P[Light Count]
+    
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+    style D fill:#f3e5f5
+    style E fill:#e1f5fe
+    style F fill:#f1f8e9
+    style G fill:#e0f2f1
+    style H fill:#c8e6c9
+    style I fill:#b39ddb
+    style J fill:#d1c4e9
+    style K fill:#ce93d8
+    style L fill:#f48fb1
+    style M fill:#ffab91
+    style N fill:#a5d6a7
+    style O fill:#90a4ae
+    style P fill:#ffcc80
+```
+
+These diagrams illustrate the key concepts discussed in Chapter 4. Use them to visualize the relationships between different components and processes in Isaac Sim and AI perception systems.

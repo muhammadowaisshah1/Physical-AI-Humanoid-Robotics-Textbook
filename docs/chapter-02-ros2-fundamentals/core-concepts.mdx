@@ -1,0 +1,183 @@
+---
+sidebar_position: 4
+description: Core concepts of ROS 2 and robot control
+---
+
+# Core Concepts of ROS 2
+
+This section introduces the fundamental concepts that form the foundation of ROS 2. Understanding these concepts is essential for building robust robotic applications.
+
+## Nodes
+
+A **node** is a process that performs computation. Nodes are the fundamental building blocks of ROS 2 programs. Each node is designed to perform a specific task, such as sensor data processing, motion planning, or robot control.
+
+```mermaid
+graph TD
+    A[Node A: Sensor Driver] --> B[Node B: Data Processor]
+    B --> C[Node C: Controller]
+    C --> D[Node D: Actuator Interface]
+    
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+    style D fill:#f3e5f5
+```
+
+## Topics and Messages
+
+**Topics** are named buses over which nodes exchange messages. Messages are the data packets sent between nodes. The pub/sub (publisher/subscriber) pattern allows for asynchronous communication.
+
+```mermaid
+graph LR
+    subgraph "Publisher Node"
+        A[Publisher]
+    end
+    
+    subgraph "Message Bus"
+        B[(Topic: /sensor_data)]
+    end
+    
+    subgraph "Subscriber Nodes"
+        C[Subscriber 1]
+        D[Subscriber 2]
+    end
+    
+    A --> B
+    B --> C
+    B --> D
+    
+    style A fill:#e3f2fd
+    style B fill:#fff3e0
+    style C fill:#e8f5e8
+    style D fill:#f3e5f5
+```
+
+## Services
+
+**Services** provide synchronous request/response communication between nodes. A service client sends a request to a service server, which processes the request and returns a response.
+
+```mermaid
+sequenceDiagram
+    participant Client as Service Client
+    participant Server as Service Server
+    
+    Client->>Server: Request
+    Server->>Client: Response
+```
+
+## Actions
+
+**Actions** are used for long-running tasks that may take a significant amount of time to complete. Actions provide feedback during execution and can be preempted.
+
+```mermaid
+sequenceDiagram
+    participant Client as Action Client
+    participant Server as Action Server
+    
+    Client->>Server: Goal Request
+    Server->>Client: Feedback (repeatedly)
+    Server->>Client: Result
+```
+
+## Parameters
+
+**Parameters** are configuration values that can be changed dynamically while a node is running. They provide a way to configure nodes without restarting them.
+
+## Launch Files
+
+**Launch files** allow you to start multiple nodes with a single command, along with their configurations and parameters. They are typically written in Python or XML.
+
+## TF (Transforms)
+
+**TF (Transform Library)** manages coordinate frame transformations in a robot system. It allows you to keep track of the position and orientation of different parts of your robot relative to each other.
+
+```mermaid
+graph TD
+    A[Base Frame] --> B[Link 1]
+    A --> C[Link 2]
+    B --> D[End Effector]
+    C --> E[Sensor Mount]
+    
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#e8f5e8
+    style D fill:#fff3e0
+    style E fill:#f3e5f5
+```
+
+## Packages
+
+A **package** is the basic building unit of ROS 2. It contains nodes, libraries, and other resources. Packages are organized in a workspace and can be built using the colcon build system.
+
+## Workspaces
+
+A **workspace** is a directory containing ROS 2 packages. The standard structure includes:
+- `src/` - Source code
+- `build/` - Build artifacts
+- `install/` - Installation directory
+- `log/` - Log files
+
+## Quality of Service (QoS)
+
+**QoS** settings allow you to configure how messages are delivered between nodes, including reliability, durability, and liveliness policies.
+
+## Composition
+
+**Composition** allows you to run multiple nodes within a single process, reducing overhead and improving performance.
+
+## Lifecycle Nodes
+
+**Lifecycle nodes** have a well-defined state machine that allows for more sophisticated management of node states (unconfigured, inactive, active, finalized).
+
+## Understanding the Architecture
+
+The ROS 2 architecture is designed to be distributed and scalable:
+
+```mermaid
+graph TB
+    subgraph "Robot Hardware"
+        A[Sensors]
+        B[Actuators]
+    end
+    
+    subgraph "ROS 2 Nodes"
+        C[Sensor Drivers]
+        D[Perception]
+        E[Planning]
+        F[Control]
+        G[Actuator Commands]
+    end
+    
+    subgraph "User Interface"
+        H[RViz2]
+        I[RQT]
+        J[Custom GUI]
+    end
+    
+    A --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> B
+    
+    D --> H
+    E --> I
+    F --> J
+    
+    style C fill:#e3f2fd
+    style D fill:#e8f5e8
+    style E fill:#fff3e0
+    style F fill:#f3e5f5
+    style G fill:#e1f5fe
+```
+
+## Communication Patterns
+
+ROS 2 supports several communication patterns:
+
+1. **Point-to-Point**: Direct communication between two nodes
+2. **Star Topology**: One node communicating with multiple others
+3. **Mesh Topology**: All nodes communicating with each other
+
+Understanding these core concepts provides the foundation for building more complex robotic systems. In the next section, we'll apply these concepts through practical examples.

@@ -1,0 +1,272 @@
+---
+sidebar_position: 10
+description: Diagrams and visualizations for Chapter 6 - Humanoid Development
+---
+
+# Diagrams and Visualizations
+
+This page contains diagrams referenced in Chapter 6, including Mermaid diagrams and other visualizations to aid understanding of humanoid robot development concepts.
+
+## Humanoid Robot Architecture
+
+The following diagram illustrates the architecture of a humanoid robot:
+
+```mermaid
+graph TB
+    subgraph "Humanoid Robot"
+        A[Torso<br/>Main Body]
+        B[Head<br/>Sensors & Processing]
+        C[Left Arm<br/>Upper & Lower]
+        D[Right Arm<br/>Upper & Lower]
+        E[Left Leg<br/>Hip, Knee, Ankle]
+        F[Right Leg<br/>Hip, Knee, Ankle]
+    end
+
+    subgraph "Control System"
+        G[High-Level Planner]
+        H[Motion Planner]
+        I[Balance Controller]
+        J[Joint Controllers]
+    end
+
+    subgraph "Sensors"
+        K[IMU<br/>Inertial Measurement]
+        L[Force/Torque<br/>Feet & Hands]
+        M[Cameras<br/>Stereo Vision]
+        N[LIDAR<br/>Environment Mapping]
+    end
+
+    A --> G
+    B --> G
+    C --> H
+    D --> H
+    E --> I
+    F --> I
+    G --> H
+    H --> I
+    I --> J
+    J --> A
+    J --> B
+    J --> C
+    J --> D
+    J --> E
+    J --> F
+    K --> I
+    L --> I
+    M --> G
+    N --> G
+
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+    style D fill:#f3e5f5
+    style E fill:#e1f5fe
+    style F fill:#f1f8e9
+    style G fill:#e0f2f1
+    style H fill:#ede7f6
+    style I fill:#c8e6c9
+    style J fill:#d1c4e9
+    style K fill:#ffccbc
+    style L fill:#b39ddb
+    style M fill:#ffab91
+    style N fill:#a5d6a7
+```
+
+## Degrees of Freedom in Humanoid Robots
+
+This diagram shows the typical degrees of freedom in a humanoid robot:
+
+```mermaid
+graph LR
+    A[Humanoid Robot] --> B[Head: 2-3 DOF<br/>Pitch, Yaw, Roll]
+    A --> C[Arms: 6-7 DOF each<br/>Shoulder, Elbow, Wrist]
+    A --> D[Hands: 10-20 DOF<br/>Finger articulation]
+    A --> E[Torso: 0-3 DOF<br/>Waist rotation, bending]
+    A --> F[Legs: 6 DOF each<br/>Hip, Knee, Ankle]
+    
+    B --> B1[Neck Joint]
+    C --> C1[Shoulder: 3 DOF]
+    C --> C2[Elbow: 1 DOF]
+    C --> C3[Wrist: 2-3 DOF]
+    F --> F1[Hip: 3 DOF]
+    F --> F2[Knee: 1 DOF]
+    F --> F3[Ankle: 2 DOF]
+    
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+    style D fill:#f3e5f5
+    style E fill:#e1f5fe
+    style F fill:#f1f8e9
+    style B1 fill:#c8e6c9
+    style C1 fill:#dcedc8
+    style C2 fill:#dcedc8
+    style C3 fill:#dcedc8
+    style F1 fill:#c8e6c9
+    style F2 fill:#c8e6c9
+    style F3 fill:#c8e6c9
+```
+
+## Inverted Pendulum Model for Balance
+
+The inverted pendulum model used for humanoid balance control:
+
+```mermaid
+graph TD
+    A[Center of Mass<br/>(CoM)] --> B[Support Polygon<br/>(Feet Area)]
+    A --> C[ZMP<br/>Zero Moment Point]
+    B --> C
+    C --> D[Desired ZMP<br/>Trajectory]
+    D --> E[Corrective Forces<br/>Applied to Joints]
+    E --> A
+    
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+    style D fill:#f3e5f5
+    style E fill:#e1f5fe
+```
+
+## Kinematic Chain Structure
+
+The kinematic chain structure of a humanoid limb:
+
+```mermaid
+flowchart LR
+    A[Base Joint] --> B[Link 1]
+    B --> C[Joint 1]
+    C --> D[Link 2]
+    D --> E[Joint 2]
+    E --> F[Link 3]
+    F --> G[End Effector]
+    
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+    style D fill:#f3e5f5
+    style E fill:#e1f5fe
+    style F fill:#f1f8e9
+    style G fill:#c8e6c9
+```
+
+## Control Hierarchy
+
+The hierarchical control structure for humanoid robots:
+
+```mermaid
+graph TD
+    A[Task Manager] --> B[High-Level Planner]
+    B --> C[Motion Generator]
+    C --> D[Balance Controller]
+    D --> E[Joint Controllers]
+    E --> F[Physical Robot]
+    F --> G[Sensors]
+    G --> D
+    G --> C
+    G --> B
+    
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+    style D fill:#f3e5f5
+    style E fill:#e1f5fe
+    style F fill:#f1f8e9
+    style G fill:#c8e6c9
+```
+
+## Walking Pattern Generation
+
+The process of generating walking patterns for bipedal locomotion:
+
+```mermaid
+sequenceDiagram
+    participant HL as High-Level Planner
+    participant WP as Walk Pattern Generator
+    participant BC as Balance Controller
+    participant JC as Joint Controller
+    participant HR as Humanoid Robot
+    
+    HL->>WP: Desired velocity, destination
+    WP->>BC: Footstep plan, ZMP trajectory
+    BC->>JC: Joint angle targets
+    JC->>HR: Joint commands
+    HR->>BC: Sensor feedback
+    BC->>WP: Current state
+    WP->>HL: Progress update
+```
+
+## Sensor Integration Architecture
+
+How sensors are integrated in a humanoid robot system:
+
+```mermaid
+graph LR
+    subgraph "Perception System"
+        A[Camera Data<br/>Visual Processing]
+        B[LIDAR Data<br/>3D Mapping]
+        C[IMU Data<br/>Orientation & Acceleration]
+        D[Force/Torque<br/>Contact Detection]
+    end
+    
+    subgraph "State Estimation"
+        E[Extended Kalman Filter]
+        F[Particle Filter]
+        G[Bayesian Estimation]
+    end
+    
+    subgraph "Action System"
+        H[Path Planning]
+        I[Manipulation Planning]
+        J[Locomotion Control]
+    end
+    
+    A --> E
+    B --> E
+    C --> F
+    D --> G
+    E --> H
+    F --> I
+    G --> J
+    
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+    style D fill:#f3e5f5
+    style E fill:#e1f5fe
+    style F fill:#f1f8e9
+    style G fill:#c8e6c9
+    style H fill:#dcedc8
+    style I fill:#f8bbd0
+    style J fill:#e7e9fd
+```
+
+## Whole-Body Control Architecture
+
+The architecture for coordinating multiple tasks in humanoid robots:
+
+```mermaid
+mindmap
+  root((Whole-Body Control))
+    Safety & Collision Avoidance
+      Emergency stops
+      Joint limits
+      Self-collision detection
+    Balance Control
+      ZMP tracking
+      CoM stabilization
+      Angular momentum
+    Locomotion
+      Footstep planning
+      Walking pattern gen
+      Gait adaptation
+    Manipulation
+      Inverse kinematics
+      Grasp planning
+      Trajectory execution
+    Posture Control
+      Joint limit avoidance
+      Singularity avoidance
+      Comfort optimization
+```
+
+These diagrams illustrate the key concepts discussed in Chapter 6. Use them to visualize the relationships between different components and processes in humanoid robot development.

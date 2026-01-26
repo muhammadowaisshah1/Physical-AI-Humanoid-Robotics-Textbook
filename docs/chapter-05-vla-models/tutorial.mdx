@@ -1,0 +1,755 @@
+---
+sidebar_position: 5
+description: Hands-on tutorial with code examples for Chapter 5 - Vision-Language-Action Models
+---
+
+# Hands-On Tutorial: Implementing Vision-Language-Action Models
+
+In this tutorial, we'll implement a Vision-Language-Action (VLA) model for a simple robotic manipulation task. You'll learn to integrate visual perception, natural language understanding, and action generation in a unified system.
+
+## Prerequisites
+
+Before starting this tutorial, ensure you have:
+- A working ROS 2 Humble installation
+- NVIDIA GPU with CUDA support
+- Python 3.8+ with PyTorch installed
+- Access to a simulated robot environment (we'll use a simple manipulator)
+
+## Step 1: Setting Up the Environment
+
+First, let's create a Python package for our VLA implementation:
+
+```bash
+mkdir -p ~/vla_ws/src/vla_examples/vla_examples
+cd ~/vla_ws/src/vla_examples/vla_examples
+```
+
+Create `vla_robot_controller.py`:
+
+```python
+#!/usr/bin/env python3
+
+"""
+Vision-Language-Action (VLA) Robot Controller
+Implements a simple VLA model for robotic manipulation
+"""
+
+import rclpy
+from rclpy.node import Node
+from sensor_msgs.msg import Image
+from geometry_msgs.msg import Pose
+from std_msgs.msg import String
+from cv_bridge import CvBridge
+import torch
+import torch.nn as nn
+import torchvision.transforms as transforms
+from transformers import AutoTokenizer
+import numpy as np
+import cv2
+
+
+class VLAModel(nn.Module):
+    """
+    Simple Vision-Language-Action model implementation
+    This is a simplified example - real VLA models are much more complex
+    """
+    
+    def __init__(self, vocab_size=10000, action_dim=7):
+        super(VLAModel, self).__init__()
+        
+        # Vision encoder (simplified CNN)
+        self.vision_encoder = nn.Sequential(
+            nn.Conv2d(3, 32, kernel_size=8, stride=4),
+            nn.ReLU(),
+            nn.Conv2d(32, 64, kernel_size=4, stride=2),
+            nn.ReLU(),
+            nn.Conv2d(64, 64, kernel_size=3, stride=1),
+            nn.ReLU(),
+            nn.Flatten(),
+            nn.Linear(2560, 512),  # Adjust based on input size
+            nn.ReLU()
+        )
+        
+        # Language encoder (simplified)
+        self.lang_encoder = nn.Embedding(vocab_size, 512)
+        self.lang_lstm = nn.LSTM(512, 512, batch_first=True)
+        
+        # Fusion layer
+        self.fusion = nn.Linear(512 + 512, 512)
+        
+        # Action decoder
+        self.action_decoder = nn.Sequential(
+            nn.Linear(512, 256),
+            nn.ReLU(),
+            nn.Linear(256, 128),
+            nn.ReLU(),
+            nn.Linear(128, action_dim)
+        )
+        
+    def forward(self, image, language_ids):
+        # Encode vision
+        vision_features = self.vision_encoder(image)
+        
+        # Encode language
+        lang_embeddings = self.lang_encoder(language_ids)
+        lang_features, _ = self.lang_lstm(lang_embeddings)
+        # Take the last output
+        lang_features = lang_features[:, -1, :]
+        
+        # Fuse modalities
+        fused_features = torch.cat([vision_features, lang_features], dim=-1)
+        fused_features = self.fusion(fused_features)
+        
+        # Decode action
+        action = self.action_decoder(fused_features)
+        
+        return action
+
+
+class VLAController(Node):
+    """
+    ROS 2 node that implements VLA-based robot control
+    """
+    
+    def __init__(self):
+        super().__init__('vla_controller')
+        
+        # Create subscribers
+        self.image_sub = self.create_subscription(
+            Image,
+            '/camera/image_raw',
+            self.image_callback,
+            10
+        )
+        
+        self.command_sub = self.create_subscription(
+            String,
+            '/vla_command',
+            self.command_callback,
+            10
+        )
+        
+        # Create publisher for robot actions
+        self.action_pub = self.create_publisher(
+            Pose,
+            '/robot/action',
+            10
+        )
+        
+        # Initialize CV bridge
+        self.bridge = CvBridge()
+        
+        # Initialize VLA model
+        self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+        self.model = VLAModel(action_dim=7).to(self.device)
+        self.model.eval()  # Set to evaluation mode
+        
+        # Initialize tokenizer (simplified vocabulary)
+        self.tokenizer = self.create_simple_tokenizer()
+        
+        # Store latest image and command
+        self.latest_image = None
+        self.latest_command = None
+        
+        self.get_logger().info('VLA Controller initialized')
+
+    def create_simple_tokenizer(self):
+        """
+        Create a simple tokenizer for demonstration purposes
+        In practice, you would use a pre-trained tokenizer
+        """
+        # Simple vocabulary for demonstration
+        vocab = {
+            '<pad>': 0, '<unk>': 1, '<start>': 2, '<end>': 3,
+            'pick': 4, 'place': 5, 'move': 6, 'to': 7, 'the': 8,
+            'red': 9, 'blue': 10, 'green': 11, 'block': 12, 'box': 13,
+            'left': 14, 'right': 15, 'forward': 16, 'backward': 17,
+            'up': 18, 'down': 19, 'table': 20, 'shelf': 21
+        }
+        
+        # Reverse mapping
+        self.idx_to_word = {idx: word for word, idx in vocab.items()}
+        
+        return vocab
+
+    def tokenize_command(self, command_str):
+        """
+        Tokenize a command string
+        """
+        tokens = command_str.lower().split()
+        token_ids = []
+        
+        for token in tokens:
+            token_ids.append(self.tokenizer.get(token, self.tokenizer['<unk>']))
+        
+        return torch.tensor(token_ids, dtype=torch.long).unsqueeze(0)  # Add batch dimension
+
+    def image_callback(self, msg):
+        """
+        Process incoming camera image
+        """
+        try:
+            # Convert ROS Image to OpenCV
+            cv_image = self.bridge.imgmsg_to_cv2(msg, desired_encoding='bgr8')
+            
+            # Resize image to model input size (simplified)
+            cv_image = cv2.resize(cv_image, (128, 128))
+            
+            # Convert to tensor and normalize
+            transform = transforms.Compose([
+                transforms.ToTensor(),
+                transforms.Normalize(mean=[0.485, 0.456, 0.406], 
+                                   std=[0.229, 0.224, 0.225])
+            ])
+            
+            image_tensor = transform(cv_image).unsqueeze(0).to(self.device)  # Add batch dimension
+            
+            self.latest_image = image_tensor
+            
+        except Exception as e:
+            self.get_logger().error(f'Error processing image: {str(e)}')
+
+    def command_callback(self, msg):
+        """
+        Process incoming language command
+        """
+        try:
+            self.latest_command = msg.data
+            self.get_logger().info(f'Received command: {msg.data}')
+            
+            # If we have both image and command, generate action
+            if self.latest_image is not None and self.latest_command is not None:
+                self.generate_action()
+                
+        except Exception as e:
+            self.get_logger().error(f'Error processing command: {str(e)}')
+
+    def generate_action(self):
+        """
+        Generate action based on vision and language inputs
+        """
+        if self.latest_image is None or self.latest_command is None:
+            return
+            
+        try:
+            # Tokenize command
+            command_tokens = self.tokenize_command(self.latest_command)
+            
+            # Move to device
+            command_tokens = command_tokens.to(self.device)
+            
+            # Generate action with model
+            with torch.no_grad():
+                action = self.model(self.latest_image, command_tokens)
+            
+            # Convert action to robot command (simplified)
+            # In this example, action is 7D: [x, y, z, rx, ry, rz, gripper]
+            action_np = action.cpu().numpy()[0]
+            
+            # Create Pose message
+            pose_msg = Pose()
+            pose_msg.position.x = float(action_np[0])
+            pose_msg.position.y = float(action_np[1])
+            pose_msg.position.z = float(action_np[2])
+            pose_msg.orientation.x = float(action_np[3])
+            pose_msg.orientation.y = float(action_np[4])
+            pose_msg.orientation.z = float(action_np[5])
+            # action_np[6] could be used for gripper control
+            
+            # Publish action
+            self.action_pub.publish(pose_msg)
+            
+            self.get_logger().info(f'Generated action: {action_np}')
+            
+        except Exception as e:
+            self.get_logger().error(f'Error generating action: {str(e)}')
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    
+    vla_controller = VLAController()
+    
+    try:
+        rclpy.spin(vla_controller)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        vla_controller.destroy_node()
+        rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+## Step 2: Creating a Simple VLA Dataset Generator
+
+Create `vla_dataset_generator.py` to generate synthetic training data:
+
+```python
+#!/usr/bin/env python3
+
+"""
+Simple VLA dataset generator for training
+This creates synthetic vision-language-action pairs
+"""
+
+import numpy as np
+import cv2
+import json
+from PIL import Image
+import os
+
+
+class VLADatasetGenerator:
+    """
+    Generates synthetic VLA training data
+    """
+    
+    def __init__(self, output_dir="vla_dataset"):
+        self.output_dir = output_dir
+        os.makedirs(output_dir, exist_ok=True)
+        os.makedirs(os.path.join(output_dir, "images"), exist_ok=True)
+        
+        # Define simple vocabulary
+        self.colors = ["red", "blue", "green", "yellow", "purple", "orange"]
+        self.objects = ["block", "cylinder", "sphere", "box", "pyramid"]
+        self.actions = ["pick", "place", "move", "grasp", "release"]
+        self.positions = ["left", "right", "center", "front", "back"]
+        
+        # Counter for unique filenames
+        self.sample_counter = 0
+    
+    def generate_scene(self):
+        """
+        Generate a simple 2D scene with colored objects
+        """
+        # Create a simple scene (256x256 image)
+        scene = np.ones((256, 256, 3), dtype=np.uint8) * 240  # Light gray background
+        
+        # Add some colored objects
+        num_objects = np.random.randint(2, 5)
+        objects_info = []
+        
+        for _ in range(num_objects):
+            color_name = np.random.choice(self.colors)
+            obj_type = np.random.choice(self.objects)
+            
+            # Random position and size
+            x = np.random.randint(30, 226)
+            y = np.random.randint(30, 226)
+            size = np.random.randint(15, 30)
+            
+            # Convert color name to RGB
+            color_map = {
+                "red": (255, 0, 0),
+                "blue": (0, 0, 255),
+                "green": (0, 255, 0),
+                "yellow": (255, 255, 0),
+                "purple": (128, 0, 128),
+                "orange": (255, 165, 0)
+            }
+            color = color_map.get(color_name, (128, 128, 128))
+            
+            # Draw object based on type
+            if obj_type == "block":
+                cv2.rectangle(scene, (x-size//2, y-size//2), (x+size//2, y+size//2), color, -1)
+            elif obj_type == "cylinder":
+                cv2.circle(scene, (x, y), size//2, color, -1)
+            elif obj_type == "sphere":
+                cv2.circle(scene, (x, y), size//2, color, -1)
+            elif obj_type == "box":
+                cv2.rectangle(scene, (x-size//2, y-size//2), (x+size//2, y+size//2), color, -1)
+            elif obj_type == "pyramid":
+                pts = np.array([[x, y-size//2], [x-size//2, y+size//2], [x+size//2, y+size//2]], np.int32)
+                cv2.fillPoly(scene, [pts], color)
+            
+            objects_info.append({
+                "type": obj_type,
+                "color": color_name,
+                "position": (x, y),
+                "size": size
+            })
+        
+        return scene, objects_info
+    
+    def generate_language_command(self, objects_info):
+        """
+        Generate a natural language command based on the scene
+        """
+        # Select a random object
+        target_obj = np.random.choice(objects_info)
+        
+        # Generate a command
+        action = np.random.choice(self.actions)
+        color = target_obj["color"]
+        obj_type = target_obj["type"]
+        
+        # Create command variations
+        command_templates = [
+            f"Pick up the {color} {obj_type}",
+            f"Grasp the {color} {obj_type}",
+            f"Take the {color} {obj_type}",
+            f"Move to the {color} {obj_type}",
+            f"Go to the {color} {obj_type}",
+        ]
+        
+        command = np.random.choice(command_templates)
+        return command
+    
+    def generate_action(self, objects_info, command):
+        """
+        Generate an appropriate action for the command and scene
+        """
+        # In a real implementation, this would be more sophisticated
+        # For this example, we'll generate a simple action based on the target object
+        target_obj = objects_info[0]  # Simplified - just use first object
+        
+        # Generate a 7D action vector [x, y, z, rx, ry, rz, gripper]
+        # Normalize coordinates to [-1, 1] range
+        x_norm = (target_obj["position"][0] / 256.0) * 2 - 1
+        y_norm = (target_obj["position"][1] / 256.0) * 2 - 1
+        
+        action = np.array([
+            x_norm,      # x position
+            y_norm,      # y position
+            0.5,         # z position (fixed for 2D example)
+            0.0,         # rx (rotation x)
+            0.0,         # ry (rotation y)
+            0.0,         # rz (rotation z)
+            0.5          # gripper (0=open, 1=closed)
+        ], dtype=np.float32)
+        
+        return action
+    
+    def generate_sample(self):
+        """
+        Generate a single VLA sample
+        """
+        # Generate scene
+        scene, objects_info = self.generate_scene()
+        
+        # Generate language command
+        command = self.generate_language_command(objects_info)
+        
+        # Generate corresponding action
+        action = self.generate_action(objects_info, command)
+        
+        # Save image
+        img_filename = f"image_{self.sample_counter:06d}.png"
+        img_path = os.path.join(self.output_dir, "images", img_filename)
+        cv2.imwrite(img_path, scene)
+        
+        # Create sample metadata
+        sample_data = {
+            "image": img_filename,
+            "command": command,
+            "action": action.tolist(),
+            "objects": objects_info
+        }
+        
+        # Save sample metadata
+        with open(os.path.join(self.output_dir, f"sample_{self.sample_counter:06d}.json"), 'w') as f:
+            json.dump(sample_data, f)
+        
+        self.sample_counter += 1
+        return sample_data
+    
+    def generate_dataset(self, num_samples=1000):
+        """
+        Generate a complete VLA dataset
+        """
+        print(f"Generating {num_samples} VLA samples...")
+        
+        for i in range(num_samples):
+            self.generate_sample()
+            
+            if (i + 1) % 100 == 0:
+                print(f"Generated {i + 1}/{num_samples} samples")
+        
+        print(f"Dataset generation complete! Saved to {self.output_dir}"
+
+
+def main():
+    generator = VLADatasetGenerator("vla_training_data")
+    generator.generate_dataset(500)  # Generate 500 samples for demonstration
+
+
+if __name__ == "__main__":
+    main()
+```
+
+## Step 3: Training Script
+
+Create `train_vla_model.py`:
+
+```python
+#!/usr/bin/env python3
+
+"""
+Training script for Vision-Language-Action model
+"""
+
+import torch
+import torch.nn as nn
+import torch.optim as optim
+from torch.utils.data import Dataset, DataLoader
+import json
+import os
+import cv2
+from PIL import Image
+import numpy as np
+import torchvision.transforms as transforms
+
+
+class VLADataset(Dataset):
+    """
+    Dataset class for VLA training data
+    """
+    
+    def __init__(self, data_dir, transform=None):
+        self.data_dir = data_dir
+        self.transform = transform
+        
+        # Load all sample metadata
+        self.samples = []
+        for filename in os.listdir(data_dir):
+            if filename.endswith('.json') and not filename.startswith('sample_'):
+                continue
+                
+            if filename.startswith('sample_') and filename.endswith('.json'):
+                with open(os.path.join(data_dir, filename), 'r') as f:
+                    sample = json.load(f)
+                    self.samples.append(sample)
+    
+    def __len__(self):
+        return len(self.samples)
+    
+    def __getitem__(self, idx):
+        sample = self.samples[idx]
+        
+        # Load image
+        img_path = os.path.join(self.data_dir, "images", sample['image'])
+        image = cv2.imread(img_path)
+        image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+        
+        if self.transform:
+            image = self.transform(Image.fromarray(image))
+        
+        # Tokenize command (simplified)
+        command = sample['command']
+        # In a real implementation, you would use a proper tokenizer
+        # For this example, we'll use a simple approach
+        tokens = self.tokenize_simple(command)
+        tokens = torch.tensor(tokens, dtype=torch.long)
+        
+        # Load action
+        action = torch.tensor(sample['action'], dtype=torch.float32)
+        
+        return image, tokens, action
+    
+    def tokenize_simple(self, command):
+        """
+        Simple tokenization for demonstration
+        """
+        # This is a simplified tokenizer - in practice use a proper one
+        vocab = {
+            '<pad>': 0, '<unk>': 1, '<start>': 2, '<end>': 3,
+            'pick': 4, 'place': 5, 'move': 6, 'to': 7, 'the': 8,
+            'red': 9, 'blue': 10, 'green': 11, 'block': 12, 'box': 13,
+            'left': 14, 'right': 15, 'forward': 16, 'backward': 17,
+            'up': 18, 'down': 19, 'table': 20, 'shelf': 21
+        }
+        
+        tokens = [vocab.get(word.lower(), vocab['<unk>']) for word in command.split()]
+        return [vocab['<start>']] + tokens + [vocab['<end>']]
+
+
+def train_vla_model():
+    """
+    Train the VLA model
+    """
+    # Set device
+    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+    print(f"Using device: {device}")
+    
+    # Define transforms
+    transform = transforms.Compose([
+        transforms.Resize((128, 128)),
+        transforms.ToTensor(),
+        transforms.Normalize(mean=[0.485, 0.456, 0.406], 
+                           std=[0.229, 0.224, 0.225])
+    ])
+    
+    # Create dataset and dataloader
+    dataset = VLADataset("vla_training_data", transform=transform)
+    dataloader = DataLoader(dataset, batch_size=8, shuffle=True, num_workers=2)
+    
+    # Create model
+    model = VLAModel(vocab_size=10000, action_dim=7).to(device)
+    
+    # Define loss and optimizer
+    criterion = nn.MSELoss()
+    optimizer = optim.Adam(model.parameters(), lr=0.001)
+    
+    # Training loop
+    model.train()
+    num_epochs = 10
+    
+    for epoch in range(num_epochs):
+        epoch_loss = 0.0
+        
+        for batch_idx, (images, commands, actions) in enumerate(dataloader):
+            # Move data to device
+            images = images.to(device)
+            # Pad commands to same length for batching (simplified)
+            max_len = max([len(cmd) for cmd in commands])
+            padded_commands = []
+            for cmd in commands:
+                padded_cmd = torch.cat([
+                    cmd, 
+                    torch.zeros(max_len - len(cmd), dtype=torch.long)
+                ])
+                padded_commands.append(padded_cmd)
+            commands = torch.stack(padded_commands).to(device)
+            actions = actions.to(device)
+            
+            # Forward pass
+            optimizer.zero_grad()
+            predicted_actions = model(images, commands)
+            
+            # Compute loss
+            loss = criterion(predicted_actions, actions)
+            
+            # Backward pass
+            loss.backward()
+            optimizer.step()
+            
+            epoch_loss += loss.item()
+            
+            if batch_idx % 10 == 0:
+                print(f'Epoch {epoch}, Batch {batch_idx}, Loss: {loss.item():.4f}')
+        
+        avg_loss = epoch_loss / len(dataloader)
+        print(f'Epoch {epoch + 1}/{num_epochs}, Average Loss: {avg_loss:.4f}')
+    
+    # Save the trained model
+    torch.save(model.state_dict(), 'vla_model.pth')
+    print("Model saved as vla_model.pth")
+
+
+if __name__ == "__main__":
+    train_vla_model()
+```
+
+## Step 4: Running the VLA System
+
+To run the complete VLA system:
+
+1. **Generate training data**:
+```bash
+python3 vla_dataset_generator.py
+```
+
+2. **Train the model**:
+```bash
+python3 train_vla_model.py
+```
+
+3. **Run the ROS 2 controller**:
+```bash
+# Source ROS 2 and your workspace
+source /opt/ros/humble/setup.bash
+cd ~/vla_ws
+source install/setup.bash
+
+# Run the VLA controller
+ros2 run vla_examples vla_robot_controller
+```
+
+4. **Send commands to the system**:
+```bash
+# In another terminal
+ros2 topic pub /vla_command std_msgs/String "data: 'pick up the red block'"
+```
+
+## Step 5: Evaluating the VLA Model
+
+Create `evaluate_vla_model.py`:
+
+```python
+#!/usr/bin/env python3
+
+"""
+Evaluation script for Vision-Language-Action model
+"""
+
+import torch
+import numpy as np
+from vla_robot_controller import VLAModel
+from cv_bridge import CvBridge
+import cv2
+import torchvision.transforms as transforms
+
+
+def evaluate_model():
+    """
+    Evaluate the trained VLA model
+    """
+    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+    
+    # Load the trained model
+    model = VLAModel(vocab_size=10000, action_dim=7)
+    model.load_state_dict(torch.load('vla_model.pth', map_location=device))
+    model.to(device)
+    model.eval()
+    
+    # Create a simple test scenario
+    # Create a test image (in practice, this would come from a camera)
+    test_image = np.ones((128, 128, 3), dtype=np.uint8) * 240  # Light gray background
+    # Add a red rectangle (representing a "red block")
+    cv2.rectangle(test_image, (50, 50), (100, 100), (255, 0, 0), -1)  # Red block
+    
+    # Preprocess image
+    transform = transforms.Compose([
+        transforms.ToTensor(),
+        transforms.Normalize(mean=[0.485, 0.456, 0.406], 
+                           std=[0.229, 0.224, 0.225])
+    ])
+    
+    image_tensor = transform(test_image).unsqueeze(0).to(device)  # Add batch dimension
+    
+    # Create a test command
+    # Using the simple vocabulary from our controller
+    command_tokens = torch.tensor([[2, 4, 8, 9, 12, 3]], dtype=torch.long).to(device)  # "pick the red block"
+    
+    # Generate action
+    with torch.no_grad():
+        action = model(image_tensor, command_tokens)
+    
+    action_np = action.cpu().numpy()[0]
+    print(f"Input command: 'pick up the red block'")
+    print(f"Generated action: {action_np}")
+    print(f"Action interpreted as: Move to x={action_np[0]:.2f}, y={action_np[1]:.2f}, z={action_np[2]:.2f}")
+    
+    # In a real evaluation, you would compare against ground truth actions
+    # and compute metrics like success rate, action accuracy, etc.
+
+
+if __name__ == "__main__":
+    evaluate_model()
+```
+
+## Summary
+
+In this tutorial, you've learned to:
+1. Implement a basic Vision-Language-Action model architecture
+2. Generate synthetic training data for VLA models
+3. Train a VLA model on vision-language-action triplets
+4. Integrate the model with a ROS 2 system for robot control
+5. Evaluate the model's performance
+
+This implementation provides a foundation for more sophisticated VLA systems. In practice, real VLA models like those developed by NVIDIA and other organizations are much more complex, with larger architectures, more sophisticated fusion mechanisms, and extensive pre-training on large datasets.
+
+The key concepts demonstrated here - multimodal integration, shared representations, and end-to-end learning - form the foundation of state-of-the-art VLA systems for robotics.

@@ -1,0 +1,71 @@
+---
+sidebar_position: 3
+description: Prerequisites for Chapter 5 - Vision-Language-Action Models
+---
+
+# Prerequisites
+
+Before starting this chapter, you should have the following knowledge and tools:
+
+## Knowledge Prerequisites
+
+1. **Deep Learning Fundamentals**:
+   - Understanding of neural networks, backpropagation, and training concepts
+   - Familiarity with transformer architectures
+   - Knowledge of computer vision and natural language processing basics
+
+2. **Robotics Concepts**:
+   - Completed Chapters 1-4 of this textbook
+   - Understanding of robot kinematics and control
+   - Experience with ROS 2 and simulation environments (Gazebo/Isaac Sim)
+
+3. **Programming Experience**:
+   - Proficiency in Python, especially for deep learning frameworks
+   - Experience with PyTorch or TensorFlow
+   - Understanding of multimodal data processing
+
+## Software Requirements
+
+1. **Development Environment**:
+   - Python 3.8 or higher
+   - PyTorch or TensorFlow
+   - NVIDIA GPU with CUDA support (recommended)
+   - ROS 2 Humble Hawksbill
+
+2. **VLA Model Frameworks**:
+   - Transformers library (Hugging Face)
+   - OpenCV for computer vision tasks
+   - NumPy and other scientific computing libraries
+
+## Hardware Requirements
+
+1. **Computational Resources**:
+   - NVIDIA GPU with substantial VRAM (RTX 3080 or equivalent recommended)
+   - 16GB+ system RAM (32GB recommended)
+   - Sufficient storage for model weights and datasets
+
+## Recommended Preparation
+
+If you need to refresh any of these areas, we recommend:
+
+- Reviewing deep learning concepts, particularly transformer models
+- Familiarizing yourself with multimodal architectures
+- Practicing with existing VLA implementations if available
+
+## Setting Up Your Environment
+
+Before proceeding to the next section, ensure you have:
+
+1. **Verified GPU Access**:
+   ```bash
+   nvidia-smi
+   ```
+
+2. **Installed Required Libraries**:
+   ```bash
+   pip3 install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
+   pip3 install transformers
+   pip3 install opencv-python
+   ```
+
+3. **Access to Pre-trained Models**: Either download VLA models beforehand or ensure internet access for model loading.

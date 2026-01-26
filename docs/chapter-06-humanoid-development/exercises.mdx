@@ -1,0 +1,1481 @@
+---
+sidebar_position: 7
+description: Exercises and solutions for Chapter 6 - Humanoid Development
+---
+
+# Exercises & Challenges
+
+Test your understanding of humanoid robot development with these exercises. Solutions are provided at the end of each section.
+
+## Exercise 1: Inverse Kinematics for Humanoid Arms
+
+**Difficulty**: Intermediate
+
+Implement inverse kinematics for a humanoid robot's arm to reach a specific position. Given a target position in 3D space, calculate the joint angles for a 6-DOF arm.
+
+<details>
+<summary>Click here to view solution</summary>
+
+**Solution**:
+
+```python
+import numpy as np
+from math import sqrt, atan2, acos, pi
+
+def calculate_arm_ik(target_pos, arm_lengths=[0.3, 0.3]):
+    """
+    Calculate inverse kinematics for a simple 2-link planar arm
+    This is a simplified example - real humanoid arms have more complex kinematics
+    """
+    x, y, z = target_pos
+    l1, l2 = arm_lengths  # Upper arm and lower arm lengths
+    
+    # Calculate distance to target in XY plane
+    r = sqrt(x**2 + y**2)
+    
+    # Calculate vertical distance
+    dz = z  # Assuming shoulder is at origin (0,0,0)
+    
+    # Calculate arm angle in XY plane
+    theta1 = atan2(y, x)
+    
+    # Calculate distance in the plane of the arm
+    d = sqrt(r**2 + dz**2)
+    
+    # Check if target is reachable
+    if d > (l1 + l2):
+        # Target is out of reach
+        ratio = (l1 + l2) / d
+        x *= ratio
+        y *= ratio
+        z *= ratio
+        d = l1 + l2
+    
+    # Calculate elbow angle using law of cosines
+    cos_theta2 = (l1**2 + l2**2 - d**2) / (2 * l1 * l2)
+    cos_theta2 = np.clip(cos_theta2, -1, 1)  # Clamp to valid range
+    theta2 = acos(cos_theta2)
+    
+    # Calculate shoulder angle
+    alpha = atan2(dz, r)
+    beta = atan2(l2 * sin(theta2), l1 + l2 * cos(theta2))
+    theta3 = alpha - beta
+    
+    # Return joint angles (in radians)
+    return [theta1, theta3, theta2, 0, 0, 0]  # Simplified for 6-DOF
+
+# Example usage
+target = [0.4, 0.2, 0.3]  # Target position
+joint_angles = calculate_arm_ik(target)
+print(f"Joint angles: {joint_angles}")
+
+# For a complete humanoid arm with 7+ DOF, you would need to use more sophisticated methods
+# like the Jacobian pseudoinverse or optimization-based approaches
+```
+
+For a more complete solution with a 7-DOF humanoid arm, you would typically use:
+
+1. **Analytical IK**: For specific arm configurations
+2. **Jacobian-based methods**: For numerical solutions
+3. **Optimization-based approaches**: For redundant manipulators
+4. **Machine learning methods**: For complex kinematic chains
+
+</details>
+
+## Exercise 2: Balance Control with ZMP
+
+**Difficulty**: Advanced
+
+Implement a Zero Moment Point (ZMP) based balance controller for a humanoid robot. The controller should maintain the ZMP within the support polygon.
+
+<details>
+<summary>Click here to view solution</summary>
+
+**Solution**:
+
+```python
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+
+class ZMPBalanceController:
+    """
+    Zero Moment Point (ZMP) based balance controller for humanoid robots
+    """
+    
+    def __init__(self, com_height=0.8, dt=0.01):
+        self.com_height = com_height  # Center of mass height
+        self.dt = dt  # Control timestep
+        self.gravity = 9.81
+        self.omega = np.sqrt(self.gravity / self.com_height)
+        
+        # Support polygon (simplified as rectangle under feet)
+        self.support_polygon = {
+            'x_min': -0.1,  # meters
+            'x_max': 0.1,
+            'y_min': -0.05,
+            'y_max': 0.05
+        }
+        
+        # PID gains for ZMP control
+        self.kp = 10.0
+        self.ki = 1.0
+        self.kd = 5.0
+        
+        # Internal state
+        self.integral_error = np.array([0.0, 0.0])
+        self.previous_error = np.array([0.0, 0.0])
+        
+    def compute_zmp(self, com_pos, com_vel, com_acc):
+        """
+        Compute ZMP from center of mass state
+        ZMP_x = x_com - (z_com * x_com_ddot) / g
+        ZMP_y = y_com - (z_com * y_com_ddot) / g
+        """
+        zmp_x = com_pos[0] - (self.com_height * com_acc[0]) / self.gravity
+        zmp_y = com_pos[1] - (self.com_height * com_acc[1]) / self.gravity
+        
+        return np.array([zmp_x, zmp_y])
+    
+    def compute_desired_com_trajectory(self, current_zmp, desired_zmp):
+        """
+        Compute desired COM trajectory to move ZMP to desired position
+        """
+        # Calculate error
+        error = desired_zmp - current_zmp
+        
+        # PID control
+        p_term = self.kp * error
+        self.integral_error += error * self.dt
+        i_term = self.ki * self.integral_error
+        derivative = (error - self.previous_error) / self.dt
+        d_term = self.kd * derivative
+        
+        self.previous_error = error
+        
+        # Control output
+        control_output = p_term + i_term + d_term
+        
+        # Compute desired COM acceleration based on inverted pendulum model
+        desired_com_acc_x = self.gravity / self.com_height * (current_zmp[0] - desired_zmp[0])
+        desired_com_acc_y = self.gravity / self.com_height * (current_zmp[1] - desired_zmp[1])
+        
+        return np.array([desired_com_acc_x, desired_com_acc_y])
+    
+    def is_stable(self, zmp):
+        """
+        Check if ZMP is within support polygon
+        """
+        x, y = zmp
+        return (self.support_polygon['x_min'] <= x <= self.support_polygon['x_max'] and
+                self.support_polygon['y_min'] <= y <= self.support_polygon['y_max'])
+    
+    def generate_footstep_plan(self, com_pos, zmp_ref):
+        """
+        Generate footstep plan to maintain balance
+        """
+        # If ZMP is outside support polygon, plan a step
+        if not self.is_stable(zmp_ref):
+            # Calculate where to place the next foot
+            # This is a simplified approach - real implementations are more complex
+            foot_pos_x = np.clip(zmp_ref[0], self.support_polygon['x_min'], self.support_polygon['x_max'])
+            foot_pos_y = np.clip(zmp_ref[1], self.support_polygon['y_min'], self.support_polygon['y_max'])
+            
+            return np.array([foot_pos_x, foot_pos_y, 0.0])
+        
+        return None  # No step needed
+
+
+# Example usage
+controller = ZMPBalanceController(com_height=0.8)
+
+# Simulate a disturbance
+com_pos = np.array([0.0, 0.0])  # Current COM position
+com_vel = np.array([0.0, 0.0])  # Current COM velocity
+com_acc = np.array([0.1, 0.05])  # Current COM acceleration (due to disturbance)
+
+# Compute current ZMP
+current_zmp = controller.compute_zmp(com_pos, com_vel, com_acc)
+print(f"Current ZMP: {current_zmp}")
+
+# Desired ZMP (should be within support polygon)
+desired_zmp = np.array([0.0, 0.0])
+
+# Check stability
+is_stable = controller.is_stable(current_zmp)
+print(f"Is stable: {is_stable}")
+
+# Compute control to restore balance
+desired_com_acc = controller.compute_desired_com_trajectory(current_zmp, desired_zmp)
+print(f"Desired COM acceleration: {desired_com_acc}")
+```
+
+This controller implements the basic principles of ZMP-based balance control. In a real humanoid robot, you would also need to consider:
+
+1. **Foot rotation and orientation**
+2. **Angular momentum control**
+3. **Multi-contact scenarios**
+4. **Predictive control for dynamic motions**
+
+</details>
+
+## Exercise 3: Walking Pattern Generation
+
+**Difficulty**: Advanced
+
+Create a walking pattern generator that produces stable walking gaits for a humanoid robot using the inverted pendulum model.
+
+<details>
+<summary>Click here to view solution</summary>
+
+**Solution**:
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.interpolate import interp1d
+
+class WalkingPatternGenerator:
+    """
+    Generates walking patterns for humanoid robots using inverted pendulum model
+    """
+    
+    def __init__(self, com_height=0.8, step_length=0.3, step_height=0.05, step_duration=1.0):
+        self.com_height = com_height  # Center of mass height
+        self.step_length = step_length  # Forward step length
+        self.step_height = step_height  # Foot lift height
+        self.step_duration = step_duration  # Duration of each step
+        self.gravity = 9.81
+        self.omega = np.sqrt(self.gravity / self.com_height)
+        
+        # Foot positions (starting positions)
+        self.left_foot_pos = np.array([0.0, 0.1, 0.0])
+        self.right_foot_pos = np.array([0.0, -0.1, 0.0])
+        
+        # Current phase (0.0 to 1.0)
+        self.phase = 0.0
+        
+    def generate_foot_trajectory(self, foot_start, foot_end, phase, is_swing_phase):
+        """
+        Generate trajectory for a foot during a step
+        """
+        if is_swing_phase:
+            # Swing foot follows a parabolic trajectory
+            x_interp = interp1d([0, 0.5, 1.0], 
+                               [foot_start[0], 
+                                foot_start[0] + (foot_end[0] - foot_start[0])/2, 
+                                foot_end[0]], 
+                               kind='cubic')
+            
+            y_interp = interp1d([0, 0.5, 1.0], 
+                               [foot_start[1], 
+                                foot_start[1] + (foot_end[1] - foot_start[1])/2, 
+                                foot_end[1]], 
+                               kind='cubic')
+            
+            z_interp = interp1d([0, 0.5, 1.0], 
+                               [foot_start[2], 
+                                foot_start[2] + self.step_height, 
+                                foot_end[2]], 
+                               kind='cubic')
+            
+            x = x_interp(phase)
+            y = y_interp(phase)
+            z = z_interp(phase)
+        else:
+            # Stance foot remains in place
+            x, y, z = foot_start
+        
+        return np.array([x, y, z])
+    
+    def generate_com_trajectory(self, time, walking_velocity=0.1):
+        """
+        Generate Center of Mass trajectory for stable walking
+        """
+        # Simplified inverted pendulum model for CoM trajectory
+        # This is a simplified implementation - real walking uses more complex patterns
+        
+        # Calculate desired ZMP trajectory (simplified)
+        zmp_x = walking_velocity * time  # Move forward with velocity
+        zmp_y = 0.0  # Stay centered laterally
+        
+        # Calculate CoM trajectory from ZMP using inverted pendulum model
+        # x_com = zmp_x + (z_com * x_com_ddot) / g
+        # For a stable trajectory, we use a precomputed pattern
+        com_x = zmp_x + 0.02  # Small offset for stability
+        com_y = zmp_y
+        com_z = self.com_height  # Keep constant height
+        
+        return np.array([com_x, com_y, com_z])
+    
+    def generate_joint_commands(self, com_pos, left_foot_pos, right_foot_pos):
+        """
+        Generate joint commands from desired poses
+        This is a simplified implementation - real robots use inverse kinematics
+        """
+        # In a real implementation, this would use inverse kinematics
+        # to calculate joint angles from desired end-effector positions
+        
+        # For this example, we'll return dummy joint values
+        # that would achieve the desired poses
+        joint_commands = [
+            0.0,  # Left hip yaw
+            0.0,  # Left hip roll
+            0.0,  # Left hip pitch
+            0.0,  # Left knee
+            0.0,  # Left ankle pitch
+            0.0,  # Left ankle roll
+            0.0,  # Right hip yaw
+            0.0,  # Right hip roll
+            0.0,  # Right hip pitch
+            0.0,  # Right knee
+            0.0,  # Right ankle pitch
+            0.0,  # Right ankle roll
+        ]
+        
+        return joint_commands
+    
+    def step(self, dt):
+        """
+        Advance the walking pattern by one time step
+        """
+        # Update phase
+        self.phase += dt / self.step_duration
+        if self.phase > 1.0:
+            self.phase -= 1.0  # Reset phase for next step
+        
+        # Determine which foot is swinging based on phase
+        is_left_swing = (self.phase < 0.5)
+        
+        # Calculate foot trajectories
+        if is_left_swing:
+            # Left foot is swinging, right foot is in stance
+            left_target = np.array([self.left_foot_pos[0] + self.step_length, 
+                                    -self.left_foot_pos[1],  # Switch sides
+                                    self.left_foot_pos[2]])
+            right_target = self.right_foot_pos  # Stance foot stays in place
+            
+            left_pos = self.generate_foot_trajectory(self.left_foot_pos, left_target, 
+                                                     self.phase * 2, is_swing=True)
+            right_pos = self.generate_foot_trajectory(self.right_foot_pos, right_target, 
+                                                      0, is_swing=False)
+            
+            # Update stance foot position
+            self.right_foot_pos = right_pos
+        else:
+            # Right foot is swinging, left foot is in stance
+            right_target = np.array([self.right_foot_pos[0] + self.step_length, 
+                                     -self.right_foot_pos[1],  # Switch sides
+                                     self.right_foot_pos[2]])
+            left_target = self.left_foot_pos  # Stance foot stays in place
+            
+            right_pos = self.generate_foot_trajectory(self.right_foot_pos, right_target, 
+                                                      (self.phase - 0.5) * 2, is_swing=True)
+            left_pos = self.generate_foot_trajectory(self.left_foot_pos, left_target, 
+                                                     0, is_swing=False)
+            
+            # Update stance foot position
+            self.left_foot_pos = left_pos
+        
+        # Generate CoM trajectory
+        com_pos = self.generate_com_trajectory(self.phase * self.step_duration)
+        
+        # Generate joint commands
+        joint_commands = self.generate_joint_commands(com_pos, left_pos, right_pos)
+        
+        return {
+            'left_foot_pos': left_pos,
+            'right_foot_pos': right_pos,
+            'com_pos': com_pos,
+            'joint_commands': joint_commands
+        }
+
+
+# Example usage
+walker = WalkingPatternGenerator()
+dt = 0.01  # 100Hz control rate
+
+# Simulate a few steps
+for i in range(500):  # 5 seconds of walking
+    result = walker.step(dt)
+    
+    if i % 100 == 0:  # Print every second
+        print(f"Step {i//100 + 1}: Left foot at {result['left_foot_pos']}, "
+              f"Right foot at {result['right_foot_pos']}")
+```
+
+This walking pattern generator implements the basic principles of humanoid walking using the inverted pendulum model. Real implementations would include more sophisticated features like:
+
+1. **Foot rotation during steps**
+2. **Ankle control for smoother transitions**
+3. **Adjustments for different walking speeds**
+4. **Terrain adaptation**
+5. **Disturbance rejection**
+
+</details>
+
+## Exercise 4: Humanoid Perception System
+
+**Difficulty**: Intermediate
+
+Design a perception system for a humanoid robot that can recognize objects and determine their spatial relationships for manipulation tasks.
+
+<details>
+<summary>Click here to view solution</summary>
+
+**Solution**:
+
+```python
+import numpy as np
+import cv2
+from scipy.spatial.transform import Rotation as R
+from typing import Dict, List, Tuple
+
+class HumanoidPerceptionSystem:
+    """
+    Perception system for humanoid robots
+    Handles object detection, localization, and spatial reasoning
+    """
+    
+    def __init__(self):
+        # Camera parameters (example values)
+        self.camera_matrix = np.array([
+            [554.25, 0.0, 320.0],
+            [0.0, 554.25, 240.0],
+            [0.0, 0.0, 1.0]
+        ])
+        
+        # Initialize object detector (placeholder - in reality, you'd use a trained model)
+        self.object_detector = self.initialize_object_detector()
+        
+        # Robot-specific parameters
+        self.eye_height = 1.5  # Height of robot's camera from ground
+        self.arm_reach = 0.8   # Maximum reach of robot's arm
+        
+    def initialize_object_detector(self):
+        """
+        Initialize object detection model
+        In practice, this would load a trained model like YOLO or SSD
+        """
+        # Placeholder for object detection model
+        # In a real implementation, you would load a trained model
+        return None
+    
+    def detect_objects(self, image):
+        """
+        Detect objects in the image
+        Returns list of detected objects with bounding boxes and confidence scores
+        """
+        # In a real implementation, this would run the object detection model
+        # For this example, we'll return dummy detections
+        objects = [
+            {
+                'label': 'cup',
+                'confidence': 0.95,
+                'bbox': [200, 150, 300, 250],  # [x1, y1, x2, y2]
+                'center': [250, 200]  # Center pixel coordinates
+            },
+            {
+                'label': 'box',
+                'confidence': 0.87,
+                'bbox': [400, 100, 500, 200],
+                'center': [450, 150]
+            }
+        ]
+        
+        return objects
+    
+    def estimate_depth(self, image, objects):
+        """
+        Estimate depth for detected objects
+        In practice, this would use stereo vision, structured light, or a depth sensor
+        """
+        # For this example, we'll use a simple depth estimation based on object size
+        # In reality, you'd use a depth sensor or stereo vision
+        depths = {}
+        
+        for obj in objects:
+            # Simple depth estimation based on bounding box size
+            bbox = obj['bbox']
+            width = bbox[2] - bbox[0]
+            height = bbox[3] - bbox[1]
+            
+            # Assume average object size and calculate depth
+            # This is a simplified approach - real systems use actual depth sensors
+            avg_size = (width + height) / 2
+            # Depth estimation formula (simplified)
+            depth = 1000 / avg_size  # In meters
+            
+            depths[obj['label']] = depth
+        
+        return depths
+    
+    def convert_pixel_to_world(self, pixel_coords, depth, robot_pose):
+        """
+        Convert pixel coordinates to world coordinates
+        """
+        # Convert pixel to camera coordinates
+        x_norm = (pixel_coords[0] - self.camera_matrix[0, 2]) / self.camera_matrix[0, 0]
+        y_norm = (pixel_coords[1] - self.camera_matrix[1, 2]) / self.camera_matrix[1, 1]
+        
+        # Convert to 3D camera coordinates
+        cam_coords = np.array([x_norm * depth, y_norm * depth, depth])
+        
+        # Transform to world coordinates using robot pose
+        # This is simplified - in practice, you'd use full transformation matrices
+        world_coords = cam_coords + robot_pose[:3]  # Add robot position
+        
+        return world_coords
+    
+    def find_graspable_objects(self, image, robot_pose):
+        """
+        Find objects that are graspable by the robot
+        """
+        # Detect objects
+        objects = self.detect_objects(image)
+        
+        # Estimate depths
+        depths = self.estimate_depth(image, objects)
+        
+        # Convert to world coordinates and check reachability
+        graspable_objects = []
+        
+        for obj in objects:
+            # Convert pixel center to world coordinates
+            pixel_center = obj['center']
+            depth = depths[obj['label']]
+            world_pos = self.convert_pixel_to_world(pixel_center, depth, robot_pose)
+            
+            # Check if object is within reach
+            distance = np.linalg.norm(world_pos[:2] - robot_pose[:2])  # Horizontal distance
+            
+            if distance <= self.arm_reach and obj['confidence'] > 0.8:
+                obj['world_pos'] = world_pos
+                obj['distance'] = distance
+                graspable_objects.append(obj)
+        
+        return graspable_objects
+    
+    def compute_spatial_relationships(self, objects, robot_pose):
+        """
+        Compute spatial relationships between objects and robot
+        """
+        relationships = {}
+        
+        for obj in objects:
+            # Compute direction vector from robot to object
+            direction = obj['world_pos'] - robot_pose[:3]
+            distance = np.linalg.norm(direction)
+            
+            # Compute angle relative to robot's forward direction
+            # Assuming robot's forward direction is along positive x-axis
+            angle = np.arctan2(direction[1], direction[0])  # Angle in xy-plane
+            
+            relationships[obj['label']] = {
+                'distance': distance,
+                'angle': angle,
+                'direction_vector': direction,
+                'relative_position': {
+                    'left': direction[1] > 0,
+                    'right': direction[1] < 0,
+                    'front': direction[0] > 0,
+                    'behind': direction[0] < 0
+                }
+            }
+        
+        return relationships
+
+
+# Example usage
+perception_system = HumanoidPerceptionSystem()
+
+# Simulate robot pose (x, y, z, roll, pitch, yaw)
+robot_pose = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+
+# Simulate an image (in practice, this would come from robot's camera)
+# For this example, we'll use a dummy image
+dummy_image = np.zeros((480, 640, 3), dtype=np.uint8)
+
+# Find graspable objects
+graspable_objects = perception_system.find_graspable_objects(dummy_image, robot_pose)
+print(f"Found {len(graspable_objects)} graspable objects")
+
+# Compute spatial relationships
+if graspable_objects:
+    relationships = perception_system.compute_spatial_relationships(graspable_objects, robot_pose)
+    for obj_label, rel in relationships.items():
+        print(f"Object '{obj_label}': distance={rel['distance']:.2f}m, angle={rel['angle']:.2f}rad")
+```
+
+This perception system provides the basic framework for object detection and spatial reasoning in humanoid robots. In a real implementation, you would integrate with:
+
+1. **Actual depth sensors** (LiDAR, stereo cameras, ToF sensors)
+2. **Trained object detection models** (YOLO, SSD, etc.)
+3. **SLAM systems** for accurate localization
+4. **Semantic mapping** for environment understanding
+
+</details>
+
+## Exercise 5: Humanoid Control Architecture
+
+**Difficulty**: Advanced
+
+Design a hierarchical control architecture for a humanoid robot that manages multiple simultaneous tasks while maintaining balance.
+
+<details>
+<summary>Click here to view solution</summary>
+
+**Solution**:
+
+```python
+import numpy as np
+from abc import ABC, abstractmethod
+from enum import Enum
+from typing import Dict, List, Optional
+
+class TaskPriority(Enum):
+    """
+    Priority levels for different control tasks
+    """
+    SAFETY = 1      # Highest priority - collision avoidance, emergency stops
+    BALANCE = 2     # Balance and stability
+    LOCOMOTION = 3  # Walking and movement
+    MANIPULATION = 4 # Arm and hand control
+    POSTURE = 5     # Posture maintenance
+    BEHAVIOR = 6    # Lowest priority - behaviors, expressions
+
+class ControlTask(ABC):
+    """
+    Abstract base class for control tasks
+    """
+    
+    def __init__(self, name: str, priority: TaskPriority):
+        self.name = name
+        self.priority = priority
+        self.active = True
+    
+    @abstractmethod
+    def compute_command(self, robot_state: Dict) -> Dict:
+        """
+        Compute control command based on robot state
+        """
+        pass
+    
+    @abstractmethod
+    def is_valid(self, robot_state: Dict) -> bool:
+        """
+        Check if task is valid given current robot state
+        """
+        pass
+
+class BalanceTask(ControlTask):
+    """
+    Balance control task using ZMP-based approach
+    """
+    
+    def __init__(self):
+        super().__init__("Balance", TaskPriority.BALANCE)
+        self.com_height = 0.8
+        self.gravity = 9.81
+        self.kp = 10.0
+        self.kd = 1.0
+    
+    def compute_command(self, robot_state: Dict) -> Dict:
+        """
+        Compute balance control command
+        """
+        # Get current state
+        com_pos = robot_state.get('com_position', np.array([0.0, 0.0, self.com_height]))
+        com_vel = robot_state.get('com_velocity', np.array([0.0, 0.0, 0.0]))
+        com_acc = robot_state.get('com_acceleration', np.array([0.0, 0.0, 0.0]))
+        
+        # Compute current ZMP
+        zmp_x = com_pos[0] - (self.com_height * com_acc[0]) / self.gravity
+        zmp_y = com_pos[1] - (self.com_height * com_acc[1]) / self.gravity
+        
+        # Desired ZMP (usually center of support polygon)
+        desired_zmp_x = robot_state.get('desired_zmp_x', 0.0)
+        desired_zmp_y = robot_state.get('desired_zmp_y', 0.0)
+        
+        # Compute error
+        error_x = desired_zmp_x - zmp_x
+        error_y = desired_zmp_y - zmp_y
+        
+        # Compute corrective forces
+        force_x = self.kp * error_x - self.kd * com_vel[0]
+        force_y = self.kp * error_y - self.kd * com_vel[1]
+        
+        return {
+            'type': 'balance',
+            'force_x': force_x,
+            'force_y': force_y,
+            'torque_z': 0.0  # For turning
+        }
+    
+    def is_valid(self, robot_state: Dict) -> bool:
+        """
+        Check if balance task is valid
+        """
+        return 'com_position' in robot_state and 'support_polygon' in robot_state
+
+class ManipulationTask(ControlTask):
+    """
+    Manipulation task for arm control
+    """
+    
+    def __init__(self, arm_name: str):
+        super().__init__(f"Manipulation_{arm_name}", TaskPriority.MANIPULATION)
+        self.arm_name = arm_name
+        self.target_position = None
+    
+    def set_target(self, position: np.ndarray):
+        """
+        Set target position for manipulation
+        """
+        self.target_position = position
+    
+    def compute_command(self, robot_state: Dict) -> Dict:
+        """
+        Compute manipulation command
+        """
+        if self.target_position is None:
+            return {'type': 'manipulation', 'joint_commands': []}
+        
+        # Get current end-effector position
+        ee_pos = robot_state.get(f'{self.arm_name}_ee_position', np.array([0.0, 0.0, 0.0]))
+        
+        # Compute desired joint velocities using Jacobian transpose
+        error = self.target_position - ee_pos
+        # Simplified - in reality, you'd use inverse kinematics
+        
+        return {
+            'type': 'manipulation',
+            'arm': self.arm_name,
+            'target_position': self.target_position,
+            'error': error
+        }
+    
+    def is_valid(self, robot_state: Dict) -> bool:
+        """
+        Check if manipulation task is valid
+        """
+        return f'{self.arm_name}_ee_position' in robot_state
+
+class LocomotionTask(ControlTask):
+    """
+    Locomotion task for walking control
+    """
+    
+    def __init__(self):
+        super().__init__("Locomotion", TaskPriority.LOCOMOTION)
+        self.desired_velocity = np.array([0.0, 0.0, 0.0])  # x, y, theta
+    
+    def set_velocity(self, velocity: np.ndarray):
+        """
+        Set desired walking velocity
+        """
+        self.desired_velocity = velocity
+    
+    def compute_command(self, robot_state: Dict) -> Dict:
+        """
+        Compute locomotion command
+        """
+        return {
+            'type': 'locomotion',
+            'desired_velocity': self.desired_velocity,
+            'step_timing': robot_state.get('step_timing', 1.0)
+        }
+    
+    def is_valid(self, robot_state: Dict) -> bool:
+        """
+        Check if locomotion task is valid
+        """
+        return 'step_timing' in robot_state
+
+class HierarchicalController:
+    """
+    Hierarchical controller that manages multiple tasks with different priorities
+    """
+    
+    def __init__(self):
+        self.tasks: List[ControlTask] = []
+        self.weights: Dict[str, float] = {}
+    
+    def add_task(self, task: ControlTask, weight: float = 1.0):
+        """
+        Add a task to the controller with a weight
+        """
+        self.tasks.append(task)
+        self.weights[task.name] = weight
+        # Sort tasks by priority (highest first)
+        self.tasks.sort(key=lambda t: t.priority.value, reverse=True)
+    
+    def compute_control(self, robot_state: Dict) -> Dict:
+        """
+        Compute control command by integrating all active tasks
+        """
+        # Initialize joint commands
+        joint_commands = {}
+        
+        # Process tasks in priority order
+        for task in self.tasks:
+            if task.active and task.is_valid(robot_state):
+                task_command = task.compute_command(robot_state)
+                
+                # Apply task command based on priority and current state
+                if task.priority == TaskPriority.SAFETY:
+                    # Safety tasks override everything
+                    return task_command
+                elif task.priority == TaskPriority.BALANCE:
+                    # Balance commands are critical
+                    joint_commands.update(task_command)
+                elif task.priority == TaskPriority.LOCOMOTION:
+                    # Add locomotion commands
+                    if 'locomotion' not in joint_commands:
+                        joint_commands['locomotion'] = {}
+                    joint_commands['locomotion'].update(task_command)
+                elif task.priority == TaskPriority.MANIPULATION:
+                    # Add manipulation commands
+                    if 'manipulation' not in joint_commands:
+                        joint_commands['manipulation'] = []
+                    joint_commands['manipulation'].append(task_command)
+                else:
+                    # Lower priority tasks
+                    joint_commands.update(task_command)
+        
+        return joint_commands
+
+class HumanoidRobotInterface:
+    """
+    Interface to the physical or simulated humanoid robot
+    """
+    
+    def __init__(self):
+        self.controller = HierarchicalController()
+        self.robot_state = {
+            'com_position': np.array([0.0, 0.0, 0.8]),
+            'com_velocity': np.array([0.0, 0.0, 0.0]),
+            'com_acceleration': np.array([0.0, 0.0, 0.0]),
+            'left_ee_position': np.array([0.3, 0.3, 0.5]),
+            'right_ee_position': np.array([0.3, -0.3, 0.5]),
+            'support_polygon': {'x_min': -0.1, 'x_max': 0.1, 'y_min': -0.1, 'y_max': 0.1},
+            'step_timing': 1.0
+        }
+        
+        # Initialize tasks
+        self.balance_task = BalanceTask()
+        self.left_arm_task = ManipulationTask('left')
+        self.right_arm_task = ManipulationTask('right')
+        self.locomotion_task = LocomotionTask()
+        
+        # Add tasks to controller
+        self.controller.add_task(self.balance_task, weight=10.0)
+        self.controller.add_task(self.locomotion_task, weight=5.0)
+        self.controller.add_task(self.left_arm_task, weight=3.0)
+        self.controller.add_task(self.right_arm_task, weight=3.0)
+    
+    def update_state(self, new_state: Dict):
+        """
+        Update robot state from sensors
+        """
+        self.robot_state.update(new_state)
+    
+    def set_manipulation_target(self, arm: str, target: np.ndarray):
+        """
+        Set target for manipulation task
+        """
+        if arm == 'left':
+            self.left_arm_task.set_target(target)
+        elif arm == 'right':
+            self.right_arm_task.set_target(target)
+    
+    def set_locomotion_velocity(self, velocity: np.ndarray):
+        """
+        Set desired locomotion velocity
+        """
+        self.locomotion_task.set_velocity(velocity)
+    
+    def compute_next_control(self) -> Dict:
+        """
+        Compute next control command
+        """
+        return self.controller.compute_control(self.robot_state)
+
+
+# Example usage
+robot_interface = HumanoidRobotInterface()
+
+# Set a manipulation target for the left arm
+robot_interface.set_manipulation_target('left', np.array([0.5, 0.2, 0.6]))
+
+# Set a walking velocity
+robot_interface.set_locomotion_velocity(np.array([0.1, 0.0, 0.0]))  # Move forward slowly
+
+# Update robot state (simulated sensor data)
+new_state = {
+    'com_position': np.array([0.01, -0.02, 0.8]),  # Slightly off balance
+    'com_velocity': np.array([0.05, -0.01, 0.0]),
+    'com_acceleration': np.array([0.02, -0.03, 0.0])
+}
+robot_interface.update_state(new_state)
+
+# Compute control command
+control_command = robot_interface.compute_next_control()
+print(f"Control command: {control_command}")
+```
+
+This hierarchical controller demonstrates how to manage multiple simultaneous tasks in a humanoid robot while respecting priority constraints. The architecture allows for:
+
+1. **Safety-critical tasks** to override all others
+2. **Balance control** to maintain stability
+3. **Locomotion and manipulation** to run simultaneously
+4. **Task coordination** through priority-based arbitration
+
+</details>
+
+## Challenge Project: Complete Humanoid Control System
+
+**Difficulty**: Expert
+
+Design and implement a complete humanoid control system that integrates perception, planning, and control for a complex task like picking up an object while walking.
+
+<details>
+<summary>Click here to view solution</summary>
+
+**Solution**:
+
+```python
+import numpy as np
+import threading
+import time
+from dataclasses import dataclass
+from typing import Optional, List, Dict, Callable
+from enum import Enum
+
+@dataclass
+class RobotState:
+    """
+    Data class to hold robot state information
+    """
+    com_position: np.ndarray
+    com_velocity: np.ndarray
+    com_acceleration: np.ndarray
+    left_ee_position: np.ndarray
+    right_ee_position: np.ndarray
+    joint_positions: Dict[str, float]
+    joint_velocities: Dict[str, float]
+    imu_data: Dict[str, float]
+    support_polygon: Dict[str, float]
+    step_timing: float
+
+class HumanoidTaskState(Enum):
+    """
+    States for humanoid tasks
+    """
+    IDLE = 1
+    INITIALIZING = 2
+    EXECUTING = 3
+    PAUSED = 4
+    COMPLETED = 5
+    FAILED = 6
+
+class PerceptionModule:
+    """
+    Perception module for humanoid robot
+    """
+    
+    def __init__(self):
+        self.detected_objects = {}
+        self.object_poses = {}
+        self.last_update_time = 0.0
+    
+    def update_perception(self, robot_state: RobotState) -> Dict:
+        """
+        Update perception based on robot state and sensor data
+        """
+        # Simulate object detection and localization
+        # In a real system, this would process camera, LiDAR, and other sensor data
+        
+        # For this example, we'll return dummy object detections
+        objects = {
+            'cup': {
+                'position': np.array([0.8, 0.2, 0.1]),
+                'reachable': True,
+                'graspable': True
+            },
+            'box': {
+                'position': np.array([1.2, -0.3, 0.1]),
+                'reachable': True,
+                'graspable': False
+            }
+        }
+        
+        self.detected_objects = objects
+        self.last_update_time = time.time()
+        
+        return objects
+
+class PlanningModule:
+    """
+    Planning module for humanoid robot
+    """
+    
+    def __init__(self):
+        self.motion_plan = []
+        self.current_plan_step = 0
+    
+    def plan_pick_and_walk(self, 
+                          target_object_pos: np.ndarray, 
+                          robot_state: RobotState,
+                          destination: np.ndarray) -> List[Dict]:
+        """
+        Plan a sequence of actions to pick up an object and walk to destination
+        """
+        plan = []
+        
+        # 1. Walk to object
+        walk_to_object = {
+            'action': 'walk',
+            'target': target_object_pos[:2],  # Only x,y coordinates
+            'approach_distance': 0.3,  # Stop 30cm from object
+            'duration': 5.0  # seconds
+        }
+        plan.append(walk_to_object)
+        
+        # 2. Position for grasp
+        position_for_grasp = {
+            'action': 'position_for_grasp',
+            'target_object': target_object_pos,
+            'arm': 'right',  # Use right arm
+            'duration': 2.0
+        }
+        plan.append(position_for_grasp)
+        
+        # 3. Grasp object
+        grasp_object = {
+            'action': 'grasp',
+            'target_object': target_object_pos,
+            'arm': 'right',
+            'duration': 1.0
+        }
+        plan.append(grasp_object)
+        
+        # 4. Lift object
+        lift_object = {
+            'action': 'lift',
+            'height': 0.2,  # Lift 20cm
+            'duration': 1.0
+        }
+        plan.append(lift_object)
+        
+        # 5. Walk to destination
+        walk_to_destination = {
+            'action': 'walk',
+            'target': destination[:2],
+            'duration': 8.0
+        }
+        plan.append(walk_to_destination)
+        
+        # 6. Place object
+        place_object = {
+            'action': 'place',
+            'target': destination,
+            'arm': 'right',
+            'duration': 2.0
+        }
+        plan.append(place_object)
+        
+        self.motion_plan = plan
+        self.current_plan_step = 0
+        
+        return plan
+
+class ControlModule:
+    """
+    Control module for humanoid robot
+    """
+    
+    def __init__(self):
+        self.active_controllers = {}
+        self.balance_controller = self.initialize_balance_controller()
+        self.walk_controller = self.initialize_walk_controller()
+        self.manipulation_controller = self.initialize_manipulation_controller()
+    
+    def initialize_balance_controller(self):
+        """
+        Initialize balance controller
+        """
+        # In a real implementation, this would create a ZMP-based balance controller
+        return lambda state: self.balance_control_step(state)
+    
+    def initialize_walk_controller(self):
+        """
+        Initialize walk controller
+        """
+        # In a real implementation, this would create a walking pattern generator
+        return lambda state, target: self.walk_control_step(state, target)
+    
+    def initialize_manipulation_controller(self):
+        """
+        Initialize manipulation controller
+        """
+        # In a real implementation, this would create an inverse kinematics controller
+        return lambda state, target: self.manipulation_control_step(state, target)
+    
+    def balance_control_step(self, robot_state: RobotState):
+        """
+        Perform one step of balance control
+        """
+        # Simplified balance control - in reality, this would be more complex
+        com_pos = robot_state.com_position
+        com_vel = robot_state.com_velocity
+        
+        # Calculate ZMP error and generate corrective commands
+        # This is a simplified implementation
+        corrective_force = np.array([0.0, 0.0, 0.0])
+        
+        return corrective_force
+    
+    def walk_control_step(self, robot_state: RobotState, target_pos: np.ndarray):
+        """
+        Perform one step of walking control
+        """
+        # Simplified walking control - in reality, this would generate footstep plans
+        # and control each step of the walking pattern
+        step_command = {
+            'left_foot_pos': np.array([0.0, 0.0, 0.0]),
+            'right_foot_pos': np.array([0.0, 0.0, 0.0]),
+            'com_trajectory': np.array([0.0, 0.0, 0.0])
+        }
+        
+        return step_command
+    
+    def manipulation_control_step(self, robot_state: RobotState, target_pos: np.ndarray):
+        """
+        Perform one step of manipulation control
+        """
+        # Simplified manipulation control - in reality, this would solve inverse kinematics
+        joint_commands = {
+            'right_shoulder_pitch': 0.0,
+            'right_shoulder_roll': 0.0,
+            'right_elbow': 0.0,
+            'right_wrist_yaw': 0.0,
+            'right_wrist_pitch': 0.0
+        }
+        
+        return joint_commands
+
+class HumanoidTaskManager:
+    """
+    Task manager for coordinating complex humanoid behaviors
+    """
+    
+    def __init__(self):
+        self.perception_module = PerceptionModule()
+        self.planning_module = PlanningModule()
+        self.control_module = ControlModule()
+        self.current_state = HumanoidTaskState.IDLE
+        self.current_plan = []
+        self.current_plan_step = 0
+        self.robot_state: Optional[RobotState] = None
+        
+        # Threading for concurrent operations
+        self.running = False
+        self.main_thread = None
+    
+    def start_task(self, task_type: str, **kwargs):
+        """
+        Start a specific task
+        """
+        if task_type == 'pick_and_walk':
+            return self.start_pick_and_walk_task(**kwargs)
+        else:
+            raise ValueError(f"Unknown task type: {task_type}")
+    
+    def start_pick_and_walk_task(self, target_object_pos: np.ndarray, destination: np.ndarray):
+        """
+        Start a pick-and-walk task
+        """
+        self.current_state = HumanoidTaskState.INITIALIZING
+        
+        # Update perception
+        detected_objects = self.perception_module.update_perception(self.robot_state)
+        
+        # Plan the task
+        self.current_plan = self.planning_module.plan_pick_and_walk(
+            target_object_pos, 
+            self.robot_state, 
+            destination
+        )
+        
+        self.current_state = HumanoidTaskState.EXECUTING
+        self.current_plan_step = 0
+        
+        # Start execution thread
+        self.running = True
+        self.main_thread = threading.Thread(target=self.execute_plan)
+        self.main_thread.start()
+        
+        return True
+    
+    def execute_plan(self):
+        """
+        Execute the planned sequence of actions
+        """
+        while self.running and self.current_plan_step < len(self.current_plan):
+            if self.current_state != HumanoidTaskState.EXECUTING:
+                break
+                
+            current_action = self.current_plan[self.current_plan_step]
+            
+            # Execute the action based on its type
+            if current_action['action'] == 'walk':
+                self.execute_walk_action(current_action)
+            elif current_action['action'] == 'position_for_grasp':
+                self.execute_position_for_grasp_action(current_action)
+            elif current_action['action'] == 'grasp':
+                self.execute_grasp_action(current_action)
+            elif current_action['action'] == 'lift':
+                self.execute_lift_action(current_action)
+            elif current_action['action'] == 'place':
+                self.execute_place_action(current_action)
+            
+            # Move to next action
+            self.current_plan_step += 1
+            
+            # Update perception
+            self.perception_module.update_perception(self.robot_state)
+        
+        # Task completed
+        if self.current_plan_step >= len(self.current_plan):
+            self.current_state = HumanoidTaskState.COMPLETED
+        else:
+            self.current_state = HumanoidTaskState.FAILED
+    
+    def execute_walk_action(self, action: Dict):
+        """
+        Execute walking action
+        """
+        target_pos = action['target']
+        duration = action['duration']
+        
+        # Generate walking pattern to target position
+        start_time = time.time()
+        while time.time() - start_time < duration and self.running:
+            # Update robot state from sensors
+            # In a real system, this would come from actual sensors
+            self.update_robot_state()
+            
+            # Generate walking control command
+            walk_command = self.control_module.walk_control_step(
+                self.robot_state, 
+                target_pos
+            )
+            
+            # Apply balance control
+            balance_command = self.control_module.balance_control_step(self.robot_state)
+            
+            # Send commands to robot
+            self.send_commands_to_robot({
+                'walking': walk_command,
+                'balance': balance_command
+            })
+            
+            # Sleep for control loop timing
+            time.sleep(0.01)  # 100Hz control loop
+    
+    def execute_position_for_grasp_action(self, action: Dict):
+        """
+        Execute positioning for grasp action
+        """
+        target_object = action['target_object']
+        arm = action['arm']
+        duration = action['duration']
+        
+        # Position the specified arm for grasping
+        start_time = time.time()
+        while time.time() - start_time < duration and self.running:
+            self.update_robot_state()
+            
+            # Generate manipulation command to position for grasp
+            manipulation_command = self.control_module.manipulation_control_step(
+                self.robot_state,
+                target_object
+            )
+            
+            # Apply balance control
+            balance_command = self.control_module.balance_control_step(self.robot_state)
+            
+            # Send commands to robot
+            self.send_commands_to_robot({
+                'manipulation': manipulation_command,
+                'balance': balance_command
+            })
+            
+            time.sleep(0.01)
+    
+    def execute_grasp_action(self, action: Dict):
+        """
+        Execute grasp action
+        """
+        target_object = action['target_object']
+        arm = action['arm']
+        duration = action['duration']
+        
+        # Execute grasp with specified arm
+        start_time = time.time()
+        while time.time() - start_time < duration and self.running:
+            self.update_robot_state()
+            
+            # Generate grasp command
+            grasp_command = {
+                'arm': arm,
+                'gripper_position': 0.0  # Close gripper
+            }
+            
+            # Apply balance control
+            balance_command = self.control_module.balance_control_step(self.robot_state)
+            
+            # Send commands to robot
+            self.send_commands_to_robot({
+                'grasp': grasp_command,
+                'balance': balance_command
+            })
+            
+            time.sleep(0.01)
+    
+    def execute_lift_action(self, action: Dict):
+        """
+        Execute lift action
+        """
+        height = action['height']
+        duration = action['duration']
+        
+        # Lift the grasped object
+        start_time = time.time()
+        while time.time() - start_time < duration and self.running:
+            self.update_robot_state()
+            
+            # Generate lift command
+            lift_command = {
+                'arm': 'right',  # Assuming right arm is holding object
+                'lift_height': height
+            }
+            
+            # Apply balance control (lifting affects balance)
+            balance_command = self.control_module.balance_control_step(self.robot_state)
+            
+            # Send commands to robot
+            self.send_commands_to_robot({
+                'lift': lift_command,
+                'balance': balance_command
+            })
+            
+            time.sleep(0.01)
+    
+    def execute_place_action(self, action: Dict):
+        """
+        Execute place action
+        """
+        target_pos = action['target']
+        arm = action['arm']
+        duration = action['duration']
+        
+        # Place the object at target position
+        start_time = time.time()
+        while time.time() - start_time < duration and self.running:
+            self.update_robot_state()
+            
+            # Generate place command
+            place_command = {
+                'arm': arm,
+                'target_position': target_pos,
+                'gripper_position': 1.0  # Open gripper
+            }
+            
+            # Apply balance control
+            balance_command = self.control_module.balance_control_step(self.robot_state)
+            
+            # Send commands to robot
+            self.send_commands_to_robot({
+                'place': place_command,
+                'balance': balance_command
+            })
+            
+            time.sleep(0.01)
+    
+    def update_robot_state(self):
+        """
+        Update robot state from sensors
+        In a real implementation, this would interface with actual sensors
+        """
+        # This is a simulation - in reality, this would come from actual sensors
+        if self.robot_state is None:
+            self.robot_state = RobotState(
+                com_position=np.array([0.0, 0.0, 0.8]),
+                com_velocity=np.array([0.0, 0.0, 0.0]),
+                com_acceleration=np.array([0.0, 0.0, 0.0]),
+                left_ee_position=np.array([0.3, 0.3, 0.5]),
+                right_ee_position=np.array([0.3, -0.3, 0.5]),
+                joint_positions={'right_shoulder_pitch': 0.0},
+                joint_velocities={'right_shoulder_pitch': 0.0},
+                imu_data={'roll': 0.0, 'pitch': 0.0, 'yaw': 0.0},
+                support_polygon={'x_min': -0.1, 'x_max': 0.1, 'y_min': -0.1, 'y_max': 0.1},
+                step_timing=1.0
+            )
+    
+    def send_commands_to_robot(self, commands: Dict):
+        """
+        Send commands to the robot
+        In a real implementation, this would interface with the robot's control system
+        """
+        # This is a simulation - in reality, this would send commands to the actual robot
+        print(f"Sending commands: {commands}")
+    
+    def stop_task(self):
+        """
+        Stop the current task
+        """
+        self.running = False
+        if self.main_thread:
+            self.main_thread.join()
+        self.current_state = HumanoidTaskState.IDLE
+
+
+# Example usage
+task_manager = HumanoidTaskManager()
+
+# Define target object position and destination
+target_object_pos = np.array([0.8, 0.2, 0.1])
+destination = np.array([1.5, 0.0, 0.1])
+
+# Start the pick-and-walk task
+success = task_manager.start_pick_and_walk_task(target_object_pos, destination)
+
+if success:
+    print("Pick-and-walk task started successfully")
+    
+    # Wait for task completion
+    while task_manager.current_state in [HumanoidTaskState.INITIALIZING, HumanoidTaskState.EXECUTING]:
+        time.sleep(0.1)
+    
+    if task_manager.current_state == HumanoidTaskState.COMPLETED:
+        print("Task completed successfully!")
+    else:
+        print("Task failed or was interrupted.")
+else:
+    print("Failed to start task")
+```
+
+This implementation provides a complete humanoid control system that integrates perception, planning, and control for a complex pick-and-place task while walking. The system demonstrates:
+
+1. **Hierarchical task management** with state tracking
+2. **Perception module** for detecting and localizing objects
+3. **Planning module** for generating action sequences
+4. **Control module** for executing individual actions
+5. **Safety considerations** with balance control during all actions
+6. **Concurrency handling** with threading for real-time operation
+
+The system is designed to be extensible for additional tasks and can be adapted for different humanoid robot platforms.
+
+</details>

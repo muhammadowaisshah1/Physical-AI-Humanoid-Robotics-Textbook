@@ -1,0 +1,210 @@
+---
+sidebar_position: 4
+description: Core concepts of Gazebo simulation and robot simulation environments
+---
+
+# Core Concepts of Gazebo Simulation
+
+This section introduces the fundamental concepts that form the foundation of Gazebo simulation. Understanding these concepts is essential for creating effective robot simulations.
+
+## Gazebo Architecture
+
+Gazebo is built on a modular architecture with several core components:
+
+```mermaid
+graph TB
+    subgraph "Gazebo Engine"
+        A[Physics Engine<br/>ODE, Bullet, Simbody]
+        B[Rendering Engine<br/>Ignition Rendering]
+        C[Sensor System<br/>Cameras, LiDAR, IMU, etc.]
+        D[GUI System<br/>Qt-based interface]
+    end
+    
+    subgraph "ROS 2 Integration"
+        E[gazebo_ros_pkgs<br/>Bridge between Gazebo and ROS 2]
+        F[Plugins<br/>Custom functionality]
+    end
+    
+    subgraph "Simulation Components"
+        G[World Files<br/>.world, .sdf]
+        H[Models<br/>Robots, Objects]
+        I[Controllers<br/>Joint control, etc.]
+    end
+    
+    A --> G
+    B --> D
+    C --> G
+    E --> A
+    E --> B
+    E --> C
+    F --> E
+    G --> A
+    G --> B
+    H --> G
+    I --> H
+
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+    style D fill:#f3e5f5
+    style E fill:#e1f5fe
+    style F fill:#f1f8e9
+    style G fill:#e0f2f1
+    style H fill:#ede7f6
+    style I fill:#fbe9e7
+```
+
+## World Description Format (SDF)
+
+SDF (Simulation Description Format) is the XML-based format used to describe simulation environments in Gazebo. It defines:
+
+- Worlds with physics properties
+- Models (robots, objects)
+- Lights and cameras
+- Terrain and environments
+
+Example SDF structure:
+```xml
+<sdf version="1.7">
+  <world name="default">
+    <physics type="ode">
+      <gravity>0 0 -9.8</gravity>
+    </physics>
+    <model name="robot">
+      <!-- Model definition -->
+    </model>
+  </world>
+</sdf>
+```
+
+## Models and Entities
+
+In Gazebo, everything in the simulation is an entity:
+
+- **World**: The environment containing all other entities
+- **Model**: A collection of links and joints (e.g., a robot)
+- **Link**: A rigid body with mass, visuals, and collisions
+- **Joint**: Connection between links (e.g., revolute, prismatic)
+
+```mermaid
+graph TD
+    A[World] --> B[Model 1]
+    A --> C[Model 2]
+    A --> D[Static Objects]
+    
+    B --> E[Link 1]
+    B --> F[Link 2]
+    B --> G[Joint 1]
+    
+    E --> H[Visual]
+    E --> I[Collision]
+    E --> J[Inertial]
+    
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#e8f5e8
+    style D fill:#e8f5e8
+    style E fill:#fff3e0
+    style F fill:#fff3e0
+    style G fill:#f3e5f5
+    style H fill:#e1f5fe
+    style I fill:#e1f5fe
+    style J fill:#e1f5fe
+```
+
+## Physics Simulation
+
+Gazebo uses physics engines to simulate real-world physics:
+
+- **Gravity**: Constant downward acceleration
+- **Friction**: Resistance to sliding motion
+- **Restitution**: Bounciness coefficient
+- **Damping**: Energy dissipation
+
+## Sensors in Gazebo
+
+Gazebo supports various sensor types:
+
+- **Cameras**: RGB, depth, stereo cameras
+- **LiDAR**: 2D and 3D laser scanners
+- **IMU**: Inertial measurement units
+- **Force/Torque**: Joint force and torque sensors
+- **GPS**: Global positioning system
+- **Contact**: Collision detection sensors
+
+```mermaid
+graph LR
+    A[Robot Model] --> B[Camera Sensor]
+    A --> C[LiDAR Sensor]
+    A --> D[IMU Sensor]
+    A --> E[Force/Torque Sensors]
+    
+    B --> F[Image Data]
+    C --> G[Laser Scan Data]
+    D --> H[Orientation Data]
+    E --> I[Force Data]
+    
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#e8f5e8
+    style D fill:#e8f5e8
+    style E fill:#e8f5e8
+    style F fill:#fff3e0
+    style G fill:#fff3e0
+    style H fill:#fff3e0
+    style I fill:#fff3e0
+```
+
+## Plugins System
+
+Gazebo's plugin system allows extending functionality:
+
+- **World Plugins**: Modify world behavior
+- **Model Plugins**: Attach custom logic to models
+- **Sensor Plugins**: Process sensor data
+- **System Plugins**: Low-level system modifications
+
+## ROS 2 Integration
+
+Gazebo connects to ROS 2 through the `gazebo_ros_pkgs`:
+
+- **gazebo_ros**: Core bridge functionality
+- **gazebo_plugins**: ROS interfaces for Gazebo models
+- **gazebo_msgs**: ROS messages for simulation control
+
+## Simulation Control
+
+Gazebo provides several ways to control simulation:
+
+- **Real-time factor**: Control simulation speed vs. real time
+- **Pausing/Resuming**: Stop/start simulation
+- **Reset**: Reset simulation to initial state
+- **Step**: Advance simulation by one time step
+
+## Coordinate Frames and TF
+
+Gazebo integrates with ROS 2's TF system:
+
+- Each model link gets a coordinate frame
+- TF tree connects all robot links
+- Sensor frames are properly positioned
+- Transformations update during simulation
+
+## Simulation vs. Reality Gap
+
+Understanding the differences between simulation and reality:
+
+- **Physics approximations**: Simplified physics models
+- **Sensor noise**: Imperfect sensor simulation
+- **Latency**: Communication delays in real systems
+- **Hardware imperfections**: Motor backlash, gear friction
+
+## Best Practices
+
+- Start with simple models and gradually add complexity
+- Validate simulation results against real-world data
+- Use appropriate physics parameters for your application
+- Consider computational resources when designing complex scenes
+- Test both in simulation and on real hardware when possible
+
+Understanding these core concepts provides the foundation for building effective robot simulations in Gazebo. In the next section, we'll apply these concepts through practical examples.

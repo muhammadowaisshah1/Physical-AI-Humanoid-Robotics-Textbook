@@ -1,0 +1,1485 @@
+---
+sidebar_position: 7
+description: Exercises and solutions for Chapter 7 - Conversational Robotics
+---
+
+# Exercises & Challenges
+
+Test your understanding of conversational robotics and voice-controlled systems with these exercises. Solutions are provided at the end of each section.
+
+## Exercise 1: Speech Recognition Pipeline
+
+**Difficulty**: Intermediate
+
+Implement a speech recognition pipeline that can handle multiple microphones and select the clearest audio input. The pipeline should include noise reduction and voice activity detection.
+
+<details>
+<summary>Click here to view solution</summary>
+
+**Solution**:
+
+```python
+import numpy as np
+import webrtcvad
+import threading
+import queue
+from scipy import signal
+from scipy.signal import wiener
+
+
+class MultiChannelSpeechRecognition:
+    """
+    Speech recognition system with multiple microphones and noise reduction
+    """
+    
+    def __init__(self, num_microphones=4):
+        self.num_microphones = num_microphones
+        self.vad = webrtcvad.Vad()
+        self.vad.set_mode(2)  # Aggressive mode
+        
+        # Audio processing parameters
+        self.sample_rate = 16000
+        self.frame_duration = 30  # ms
+        self.frame_size = int(self.sample_rate * self.frame_duration / 1000)
+        
+        # Initialize microphone array
+        self.microphones = [None] * num_microphones  # Placeholder for mic objects
+        
+        # Audio queues for each microphone
+        self.audio_queues = [queue.Queue() for _ in range(num_microphones)]
+        
+        # Thread for processing
+        self.processing_thread = threading.Thread(target=self.process_audio_streams)
+        self.processing_thread.daemon = True
+        self.processing_thread.start()
+        
+        # Speech recognition engine
+        self.recognizer = sr.Recognizer()
+        
+    def process_audio_streams(self):
+        """
+        Process audio streams from multiple microphones
+        """
+        while True:
+            # Get audio from all microphones
+            audio_frames = []
+            for i in range(self.num_microphones):
+                try:
+                    audio_frame = self.audio_queues[i].get_nowait()
+                    audio_frames.append(audio_frame)
+                except queue.Empty:
+                    audio_frames.append(None)
+            
+            if all(frame is None for frame in audio_frames):
+                # No new audio, sleep briefly
+                time.sleep(0.01)
+                continue
+            
+            # Select best audio channel
+            best_channel = self.select_best_channel(audio_frames)
+            
+            if best_channel is not None:
+                # Apply noise reduction
+                cleaned_audio = self.reduce_noise(best_channel)
+                
+                # Check for voice activity
+                if self.detect_voice_activity(cleaned_audio):
+                    # Perform speech recognition
+                    try:
+                        text = self.recognizer.recognize_google(cleaned_audio)
+                        self.publish_recognized_text(text)
+                    except sr.UnknownValueError:
+                        print("Could not understand audio")
+                    except sr.RequestError as e:
+                        print(f"Could not request results; {e}")
+    
+    def select_best_channel(self, audio_frames):
+        """
+        Select the audio channel with the strongest speech signal
+        """
+        best_channel = None
+        best_score = -np.inf
+        
+        for i, frame in enumerate(audio_frames):
+            if frame is not None:
+                # Calculate signal strength (energy in speech frequencies)
+                energy = np.mean(np.abs(frame))
+                
+                # Calculate signal-to-noise ratio
+                snr = self.calculate_snr(frame)
+                
+                # Combined score
+                score = energy * snr
+                
+                if score > best_score:
+                    best_score = score
+                    best_channel = frame
+        
+        return best_channel
+    
+    def reduce_noise(self, audio_data):
+        """
+        Apply noise reduction to audio data
+        """
+        # Apply Wiener filter for noise reduction
+        # This is a simplified approach - real implementations use more sophisticated methods
+        filtered_audio = wiener(audio_data, mysize=5, noise=None)
+        
+        return filtered_audio
+    
+    def detect_voice_activity(self, audio_data):
+        """
+        Detect voice activity in audio frame
+        """
+        # Convert to appropriate format for WebRTC VAD
+        audio_int16 = (audio_data * 32767).astype(np.int16)
+        
+        # Check voice activity
+        is_speech = self.vad.is_speech(
+            audio_int16.tobytes(), 
+            self.sample_rate
+        )
+        
+        return is_speech
+    
+    def calculate_snr(self, audio_data):
+        """
+        Calculate approximate signal-to-noise ratio
+        """
+        # This is a simplified SNR calculation
+        # Real implementations would use more sophisticated methods
+        signal_power = np.mean(audio_data ** 2)
+        noise_power = np.var(audio_data)  # Approximate noise as variance
+        snr = 10 * np.log10(signal_power / (noise_power + 1e-10))  # Add small value to avoid division by zero
+        
+        return snr
+    
+    def publish_recognized_text(self, text):
+        """
+        Publish recognized text to ROS topic
+        """
+        # In a real implementation, this would publish to a ROS topic
+        print(f"Recognized: {text}")
+
+
+# Example usage
+if __name__ == "__main__":
+    speech_recognizer = MultiChannelSpeechRecognition(num_microphones=4)
+    
+    # In a real implementation, you would continuously feed audio data
+    # from microphones to the system
+```
+
+This implementation creates a multi-channel speech recognition system that selects the best audio input, applies noise reduction, and performs voice activity detection before recognition. The system is designed to work in noisy environments where a single microphone might not provide clear audio.
+
+</details>
+
+## Exercise 2: Dialog State Management
+
+**Difficulty**: Advanced
+
+Design a dialog state management system that can handle multi-turn conversations with context awareness. The system should maintain conversation history and resolve coreferences.
+
+<details>
+<summary>Click here to view solution</summary>
+
+**Solution**:
+
+```python
+from enum import Enum
+from dataclasses import dataclass
+from typing import Dict, List, Optional, Any
+import json
+import re
+import datetime
+
+
+class DialogState(Enum):
+    """
+    Possible states in the dialog system
+    """
+    IDLE = "idle"
+    LISTENING = "listening"
+    UNDERSTANDING = "understanding"
+    PLANNING = "planning"
+    EXECUTING = "executing"
+    AWAITING_CONFIRMATION = "awaiting_confirmation"
+    AWAITING_FEEDBACK = "awaiting_feedback"
+    ERROR = "error"
+
+
+@dataclass
+class Utterance:
+    """
+    Represents a single utterance in the conversation
+    """
+    text: str
+    timestamp: datetime.datetime
+    speaker: str  # 'user' or 'robot'
+    entities: Dict[str, Any] = None
+    intent: str = None
+    confidence: float = 0.0
+
+
+@dataclass
+class ConversationContext:
+    """
+    Maintains context for the ongoing conversation
+    """
+    current_state: DialogState
+    conversation_history: List[Utterance]
+    entities: Dict[str, Any]  # Known entities in the conversation
+    user_preferences: Dict[str, Any]
+    robot_state: Dict[str, Any]  # Robot's current state
+    last_intent: str = None
+    last_action: str = None
+    session_id: str = None
+
+
+class DialogStateManager:
+    """
+    Manages dialog state and conversation context
+    """
+    
+    def __init__(self):
+        self.context = ConversationContext(
+            current_state=DialogState.IDLE,
+            conversation_history=[],
+            entities={},
+            user_preferences={},
+            robot_state={},
+            session_id=self.generate_session_id()
+        )
+        
+        # Coreference resolution patterns
+        self.coref_patterns = {
+            'pronouns': {
+                'it': 'last_mentioned_object',
+                'that': 'last_mentioned_object',
+                'this': 'last_mentioned_object',
+                'them': 'last_mentioned_objects',
+                'those': 'last_mentioned_objects'
+            },
+            'spatial': {
+                'there': 'last_mentioned_location',
+                'here': 'current_location',
+                'over there': 'last_mentioned_location'
+            }
+        }
+    
+    def generate_session_id(self):
+        """
+        Generate a unique session ID
+        """
+        import uuid
+        return str(uuid.uuid4())
+    
+    def update_context(self, utterance: Utterance):
+        """
+        Update conversation context with new utterance
+        """
+        # Add utterance to history
+        self.context.conversation_history.append(utterance)
+        
+        # Update entities from this utterance
+        if utterance.entities:
+            for entity_type, entity_value in utterance.entities.items():
+                if entity_type not in self.context.entities:
+                    self.context.entities[entity_type] = []
+                if entity_value not in self.context.entities[entity_type]:
+                    self.context.entities[entity_type].append(entity_value)
+        
+        # Update last intent and action
+        if utterance.intent:
+            self.context.last_intent = utterance.intent
+        
+        # Trim history if too long (keep last 20 utterances)
+        if len(self.context.conversation_history) > 20:
+            self.context.conversation_history = self.context.conversation_history[-20:]
+    
+    def resolve_coreferences(self, text: str) -> str:
+        """
+        Resolve coreferences in the text based on conversation context
+        """
+        # Resolve pronouns
+        for pronoun, reference_type in self.coref_patterns['pronouns'].items():
+            if pronoun in text.lower():
+                if reference_type == 'last_mentioned_object':
+                    last_obj = self.get_last_mentioned_entity('object')
+                    if last_obj:
+                        text = re.sub(r'\b' + pronoun + r'\b', last_obj, text, flags=re.IGNORECASE)
+                elif reference_type == 'last_mentioned_objects':
+                    last_objs = self.get_last_mentioned_entities('object')
+                    if last_objs:
+                        text = re.sub(r'\b' + pronoun + r'\b', ', '.join(last_objs), text, flags=re.IGNORECASE)
+        
+        # Resolve spatial references
+        for spatial_ref, reference_type in self.coref_patterns['spatial'].items():
+            if spatial_ref in text.lower():
+                if reference_type == 'last_mentioned_location':
+                    last_loc = self.get_last_mentioned_entity('location')
+                    if last_loc:
+                        text = re.sub(r'\b' + spatial_ref + r'\b', last_loc, text, flags=re.IGNORECASE)
+                elif reference_type == 'current_location':
+                    current_loc = self.context.robot_state.get('current_location', 'unknown')
+                    if current_loc != 'unknown':
+                        text = re.sub(r'\b' + spatial_ref + r'\b', current_loc, text, flags=re.IGNORECASE)
+        
+        return text
+    
+    def get_last_mentioned_entity(self, entity_type: str) -> Optional[str]:
+        """
+        Get the last mentioned entity of a specific type
+        """
+        for utterance in reversed(self.context.conversation_history):
+            if utterance.entities and entity_type in utterance.entities:
+                if isinstance(utterance.entities[entity_type], list):
+                    return utterance.entities[entity_type][-1] if utterance.entities[entity_type] else None
+                else:
+                    return utterance.entities[entity_type]
+        return None
+    
+    def get_last_mentioned_entities(self, entity_type: str) -> List[str]:
+        """
+        Get all mentioned entities of a specific type
+        """
+        entities = []
+        for utterance in reversed(self.context.conversation_history):
+            if utterance.entities and entity_type in utterance.entities:
+                if isinstance(utterance.entities[entity_type], list):
+                    entities.extend(utterance.entities[entity_type])
+                else:
+                    entities.append(utterance.entities[entity_type])
+        return entities
+    
+    def infer_missing_information(self, parsed_command: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Infer missing information from context
+        """
+        # If location is missing but was mentioned before, use the last mentioned location
+        if 'location' not in parsed_command.get('entities', {}) or not parsed_command['entities']['location']:
+            last_location = self.get_last_mentioned_entity('location')
+            if last_location:
+                if 'entities' not in parsed_command:
+                    parsed_command['entities'] = {}
+                parsed_command['entities']['location'] = last_location
+        
+        # If object is missing but was mentioned before, use the last mentioned object
+        if 'object' not in parsed_command.get('entities', {}) or not parsed_command['entities']['object']:
+            last_object = self.get_last_mentioned_entity('object')
+            if last_object:
+                if 'entities' not in parsed_command:
+                    parsed_command['entities'] = {}
+                parsed_command['entities']['object'] = last_object
+        
+        return parsed_command
+    
+    def transition_state(self, new_state: DialogState):
+        """
+        Transition to a new dialog state
+        """
+        old_state = self.context.current_state
+        self.context.current_state = new_state
+        
+        print(f"Dialog state transition: {old_state.value} -> {new_state.value}")
+    
+    def get_context_summary(self) -> Dict[str, Any]:
+        """
+        Get a summary of the current conversation context
+        """
+        return {
+            'session_id': self.context.session_id,
+            'current_state': self.context.current_state.value,
+            'conversation_length': len(self.context.conversation_history),
+            'known_entities': list(self.context.entities.keys()),
+            'last_intent': self.context.last_intent,
+            'robot_location': self.context.robot_state.get('current_location', 'unknown'),
+            'last_interaction_time': self.context.conversation_history[-1].timestamp if self.context.conversation_history else None
+        }
+
+
+# Example usage
+if __name__ == "__main__":
+    dialog_manager = DialogStateManager()
+    
+    # Simulate a conversation
+    utterance1 = Utterance(
+        text="Take the red cup from the table",
+        timestamp=datetime.datetime.now(),
+        speaker="user",
+        entities={"object": "red cup", "location": "table"},
+        intent="manipulation.pick_up",
+        confidence=0.85
+    )
+    
+    dialog_manager.update_context(utterance1)
+    dialog_manager.transition_state(DialogState.EXECUTING)
+    
+    # Second utterance with coreference
+    utterance2 = Utterance(
+        text="Put it on the counter",
+        timestamp=datetime.datetime.now(),
+        speaker="user",
+        entities={"location": "counter"},
+        intent="manipulation.place",
+        confidence=0.78
+    )
+    
+    # Resolve coreferences in the second utterance
+    resolved_text = dialog_manager.resolve_coreferences(utterance2.text)
+    print(f"Original: {utterance2.text}")
+    print(f"Resolved: {resolved_text}")
+    
+    # Infer missing information
+    parsed_command = {
+        "intent": utterance2.intent,
+        "entities": utterance2.entities
+    }
+    inferred_command = dialog_manager.infer_missing_information(parsed_command)
+    print(f"Inferred command: {inferred_command}")
+    
+    # Get context summary
+    context_summary = dialog_manager.get_context_summary()
+    print(f"Context summary: {json.dumps(context_summary, indent=2, default=str)}")
+```
+
+This dialog state management system maintains conversation context, resolves coreferences, and infers missing information from previous interactions. It's essential for creating natural, flowing conversations with robots.
+
+</details>
+
+## Exercise 3: Voice Command Mapping to Robot Actions
+
+**Difficulty**: Advanced
+
+Create a system that maps natural language voice commands to specific robot actions. The system should handle ambiguous commands and request clarification when needed.
+
+<details>
+<summary>Click here to view solution</summary>
+
+**Solution**:
+
+```python
+from typing import Dict, List, Tuple, Optional
+import re
+import json
+
+
+class VoiceCommandMapper:
+    """
+    Maps natural language voice commands to robot actions
+    """
+    
+    def __init__(self):
+        # Define action mappings
+        self.action_mappings = {
+            'navigation': {
+                'patterns': [
+                    r'go to (?P<location>\w+)',
+                    r'go to the (?P<location>\w+)',
+                    r'move to (?P<location>\w+)',
+                    r'go to (?P<location>\w+) room',
+                    r'go to (?P<location>\w+) area',
+                    r'go to (?P<location>\w+) place',
+                    r'go to (?P<location>\w+) \w+',
+                    r'go (?P<direction>\w+)',  # forward, backward, left, right
+                    r'move (?P<direction>\w+)',
+                    r'go straight',
+                    r'go ahead',
+                    r'turn (?P<direction>\w+)',
+                    r'rotate (?P<direction>\w+)',
+                    r'stop',
+                    r'hold',
+                    r'wait',
+                    r'pause',
+                ],
+                'action_template': {
+                    'type': 'navigation',
+                    'target': None,
+                    'direction': None,
+                    'speed': 0.5
+                }
+            },
+            'manipulation': {
+                'patterns': [
+                    r'pick up (?P<object>\w+)',
+                    r'pick up the (?P<object>\w+)',
+                    r'pick up the (?P<color>\w+) (?P<object>\w+)',
+                    r'grab (?P<object>\w+)',
+                    r'grab the (?P<object>\w+)',
+                    r'take (?P<object>\w+)',
+                    r'take the (?P<object>\w+)',
+                    r'get (?P<object>\w+)',
+                    r'get the (?P<object>\w+)',
+                    r'lift (?P<object>\w+)',
+                    r'put (?P<object>\w+) (?P<action>down|back)',
+                    r'place (?P<object>\w+)',
+                    r'place the (?P<object>\w+)',
+                    r'drop (?P<object>\w+)',
+                    r'release (?P<object>\w+)',
+                ],
+                'action_template': {
+                    'type': 'manipulation',
+                    'object': None,
+                    'action': 'grasp',
+                    'arm': 'right'
+                }
+            },
+            'perception': {
+                'patterns': [
+                    r'what is (?P<query>.+)',
+                    r'tell me about (?P<query>.+)',
+                    r'find (?P<object>\w+)',
+                    r'look for (?P<object>\w+)',
+                    r'scan (?P<area>\w+)',
+                    r'detect (?P<object>\w+)',
+                    r'see (?P<query>.+)',
+                    r'where is (?P<object>\w+)',
+                    r'locate (?P<object>\w+)',
+                ],
+                'action_template': {
+                    'type': 'perception',
+                    'query': None,
+                    'object': None,
+                    'area': None
+                }
+            },
+            'social': {
+                'patterns': [
+                    r'hello',
+                    r'hi',
+                    r'hey',
+                    r'good morning',
+                    r'good afternoon',
+                    r'good evening',
+                    r'how are you',
+                    r'what can you do',
+                    r'tell me something',
+                    r'say (?P<response>.+)',
+                ],
+                'action_template': {
+                    'type': 'social',
+                    'greeting': None,
+                    'response': None
+                }
+            }
+        }
+        
+        # Known locations in the environment
+        self.known_locations = [
+            'kitchen', 'living room', 'bedroom', 'office', 'hallway', 
+            'bathroom', 'garage', 'garden', 'dining room', 'study'
+        ]
+        
+        # Known objects in the environment
+        self.known_objects = [
+            'cup', 'bottle', 'book', 'chair', 'table', 'box', 
+            'ball', 'toy', 'plant', 'lamp', 'door', 'window'
+        ]
+        
+        # Colors
+        self.colors = [
+            'red', 'blue', 'green', 'yellow', 'purple', 'orange', 
+            'pink', 'brown', 'black', 'white', 'gray', 'silver', 'gold'
+        ]
+    
+    def parse_command(self, text: str) -> Optional[Dict]:
+        """
+        Parse a natural language command and return structured action
+        """
+        text_lower = text.lower().strip()
+        
+        # Try each action category
+        for action_type, config in self.action_mappings.items():
+            for pattern in config['patterns']:
+                match = re.search(pattern, text_lower, re.IGNORECASE)
+                if match:
+                    # Extract entities
+                    entities = match.groupdict()
+                    
+                    # Create action from template
+                    action = config['action_template'].copy()
+                    action['type'] = action_type
+                    
+                    # Fill in extracted entities
+                    for key, value in entities.items():
+                        if key in action:
+                            action[key] = value
+                    
+                    # Set confidence based on match quality
+                    action['confidence'] = self.calculate_confidence(text, action_type, entities)
+                    
+                    # Validate entities
+                    validated_action = self.validate_entities(action)
+                    
+                    return validated_action
+        
+        return None
+    
+    def calculate_confidence(self, text: str, action_type: str, entities: Dict) -> float:
+        """
+        Calculate confidence score for the parsed command
+        """
+        confidence = 0.8  # Base confidence
+        
+        # Boost confidence if entities are known
+        for entity_type, entity_value in entities.items():
+            if entity_type == 'location' and entity_value in self.known_locations:
+                confidence += 0.1
+            elif entity_type == 'object' and entity_value in self.known_objects:
+                confidence += 0.1
+            elif entity_type == 'color' and entity_value in self.colors:
+                confidence += 0.05
+        
+        # Cap at 1.0
+        return min(confidence, 1.0)
+    
+    def validate_entities(self, action: Dict) -> Dict:
+        """
+        Validate entities and request clarification if needed
+        """
+        action['needs_clarification'] = False
+        action['clarification_needed'] = []
+        
+        if action['type'] == 'navigation':
+            if 'location' in action and action['location']:
+                # Check if location is known
+                if action['location'] not in self.known_locations:
+                    action['needs_clarification'] = True
+                    action['clarification_needed'].append({
+                        'type': 'location',
+                        'value': action['location'],
+                        'suggestions': self.get_similar_locations(action['location'])
+                    })
+        
+        elif action['type'] == 'manipulation':
+            if 'object' in action and action['object']:
+                # Check if object is known
+                if action['object'] not in self.known_objects:
+                    action['needs_clarification'] = True
+                    action['clarification_needed'].append({
+                        'type': 'object',
+                        'value': action['object'],
+                        'suggestions': self.get_similar_objects(action['object'])
+                    })
+        
+        return action
+    
+    def get_similar_locations(self, location: str) -> List[str]:
+        """
+        Get locations similar to the provided one
+        """
+        import difflib
+        return difflib.get_close_matches(location, self.known_locations, n=3, cutoff=0.6)
+    
+    def get_similar_objects(self, obj: str) -> List[str]:
+        """
+        Get objects similar to the provided one
+        """
+        import difflib
+        return difflib.get_close_matches(obj, self.known_objects, n=3, cutoff=0.6)
+    
+    def request_clarification(self, action: Dict) -> str:
+        """
+        Generate a clarification request for the user
+        """
+        if not action.get('needs_clarification'):
+            return "Command understood."
+        
+        clarification_requests = []
+        
+        for item in action.get('clarification_needed', []):
+            if item['type'] == 'location':
+                if item['suggestions']:
+                    clarification_requests.append(
+                        f"Did you mean {', '.join(item['suggestions'][:-1])} or {item['suggestions'][-1]}?"
+                    )
+                else:
+                    clarification_requests.append(
+                        f"I don't know a location called '{item['value']}'. Could you clarify?"
+                    )
+            elif item['type'] == 'object':
+                if item['suggestions']:
+                    clarification_requests.append(
+                        f"Did you mean {', '.join(item['suggestions'][:-1])} or {item['suggestions'][-1]}?"
+                    )
+                else:
+                    clarification_requests.append(
+                        f"I don't know an object called '{item['value']}'. Could you clarify?"
+                    )
+        
+        return " ".join(clarification_requests)
+    
+    def execute_action(self, action: Dict) -> bool:
+        """
+        Execute the robot action (placeholder implementation)
+        """
+        print(f"Executing action: {json.dumps(action, indent=2)}")
+        
+        # In a real implementation, this would send commands to the robot
+        # For this example, we'll just return True
+        return True
+
+
+# Example usage
+if __name__ == "__main__":
+    mapper = VoiceCommandMapper()
+    
+    # Test commands
+    test_commands = [
+        "Go to the kitchen",
+        "Pick up the red cup",
+        "What is on the table?",
+        "Turn left",
+        "Go to the living room",
+        "Grab the blue bottle",
+        "Move forward",
+        "Stop"
+    ]
+    
+    for cmd in test_commands:
+        print(f"\nProcessing command: '{cmd}'")
+        parsed = mapper.parse_command(cmd)
+        
+        if parsed:
+            print(f"Parsed action: {json.dumps(parsed, indent=2)}")
+            
+            if parsed.get('needs_clarification'):
+                clarification = mapper.request_clarification(parsed)
+                print(f"Clarification needed: {clarification}")
+            else:
+                success = mapper.execute_action(parsed)
+                print(f"Action executed successfully: {success}")
+        else:
+            print("Could not parse command")
+```
+
+This voice command mapping system handles natural language commands, validates entities against known objects/locations, and requests clarification when needed. It's an essential component for creating intuitive voice interfaces for robots.
+
+</details>
+
+## Exercise 4: Privacy-Preserving Voice Processing
+
+**Difficulty**: Advanced
+
+Implement a privacy-preserving voice processing system that can perform speech recognition without sending audio to external services.
+
+<details>
+<summary>Click here to view solution</summary>
+
+**Solution**:
+
+```python
+import numpy as np
+import sounddevice as sd
+import queue
+import threading
+import vosk
+import json
+import os
+from cryptography.fernet import Fernet
+import hashlib
+import time
+
+
+class PrivacyPreservingVoiceProcessor:
+    """
+    Privacy-preserving voice processing system that keeps all data local
+    """
+    
+    def __init__(self, model_path: str = None):
+        # Use local speech recognition model
+        if model_path and os.path.exists(model_path):
+            self.model = vosk.Model(model_path)
+        else:
+            # In a real implementation, you would ensure the model is downloaded
+            # For this example, we'll create a mock model
+            print("Local speech recognition model not found. Please download a Vosk model.")
+            print("Visit https://alphacephei.com/vosk/models to download a model.")
+            self.model = None
+        
+        # Create recognizer
+        self.rec = vosk.KaldiRecognizer(self.model, 16000) if self.model else None
+        
+        # Audio parameters
+        self.sample_rate = 16000
+        self.channels = 1
+        self.block_size = 8000  # 500ms blocks
+        
+        # Audio queue for processing
+        self.audio_queue = queue.Queue()
+        
+        # Encryption for sensitive data
+        self.encryption_key = Fernet.generate_key()
+        self.cipher_suite = Fernet(self.encryption_key)
+        
+        # Privacy settings
+        self.privacy_mode = True
+        self.retention_policy = 30  # Days to retain data
+        self.anonymous_logging = True
+        
+        # Initialize audio stream
+        self.stream = None
+        self.listening = False
+        
+        # Command history (stored locally and encrypted)
+        self.command_history = []
+        
+    def start_listening(self):
+        """
+        Start listening for voice commands
+        """
+        if not self.model:
+            print("Cannot start listening: No speech recognition model available")
+            return False
+        
+        self.listening = True
+        
+        # Start audio stream
+        self.stream = sd.InputStream(
+            samplerate=self.sample_rate,
+            channels=self.channels,
+            dtype='int16',
+            blocksize=self.block_size,
+            callback=self.audio_callback
+        )
+        
+        self.stream.start()
+        
+        # Start processing thread
+        self.processing_thread = threading.Thread(target=self.process_audio)
+        self.processing_thread.daemon = True
+        self.processing_thread.start()
+        
+        print("Started listening for voice commands (locally processed)")
+        return True
+    
+    def audio_callback(self, indata, frames, time, status):
+        """
+        Audio callback function
+        """
+        if status:
+            print(f"Audio status: {status}")
+        
+        # Add audio data to queue
+        audio_bytes = indata.tobytes()
+        self.audio_queue.put(audio_bytes)
+    
+    def process_audio(self):
+        """
+        Process audio in a separate thread
+        """
+        while self.listening:
+            try:
+                # Get audio from queue
+                audio_data = self.audio_queue.get(timeout=1)
+                
+                # Process with local speech recognition
+                if self.rec.AcceptWaveform(audio_data):
+                    result = self.rec.Result()
+                    result_dict = json.loads(result)
+                    
+                    if 'text' in result_dict and result_dict['text']:
+                        self.handle_recognized_text(result_dict['text'])
+                
+            except queue.Empty:
+                continue
+            except Exception as e:
+                print(f"Error processing audio: {e}")
+                continue
+    
+    def handle_recognized_text(self, text: str):
+        """
+        Handle recognized text locally
+        """
+        print(f"Recognized (locally): {text}")
+        
+        # Process the command locally
+        processed_command = self.process_command_locally(text)
+        
+        # Store command in encrypted history if privacy mode is on
+        if self.privacy_mode:
+            encrypted_command = self.encrypt_command(text)
+            self.command_history.append({
+                'timestamp': time.time(),
+                'encrypted_command': encrypted_command,
+                'processed_intent': processed_command.get('intent', 'unknown')
+            })
+        
+        # Execute the command
+        self.execute_command(processed_command)
+    
+    def process_command_locally(self, text: str) -> Dict:
+        """
+        Process command using local NLU (Natural Language Understanding)
+        """
+        # This is a simplified local NLU implementation
+        # In a real system, you would use a local transformer model
+        
+        text_lower = text.lower()
+        
+        # Simple keyword-based intent recognition
+        if any(keyword in text_lower for keyword in ['go to', 'move to', 'navigate to']):
+            intent = 'navigation'
+        elif any(keyword in text_lower for keyword in ['pick up', 'take', 'grab', 'lift']):
+            intent = 'manipulation'
+        elif any(keyword in text_lower for keyword in ['what', 'where', 'find', 'detect']):
+            intent = 'perception'
+        elif any(greeting in text_lower for greeting in ['hello', 'hi', 'hey', 'good']):
+            intent = 'social'
+        else:
+            intent = 'unknown'
+        
+        # Extract entities using regex
+        entities = {}
+        
+        # Location extraction
+        location_patterns = [
+            r'to the (\w+)',
+            r'to (\w+) room',
+            r'to (\w+) area',
+            r'in the (\w+)'
+        ]
+        
+        for pattern in location_patterns:
+            match = re.search(pattern, text_lower)
+            if match:
+                entities['location'] = match.group(1)
+                break
+        
+        # Object extraction
+        object_patterns = [
+            r'pick up the (\w+)',
+            r'grab the (\w+)',
+            r'take the (\w+)',
+            r'lift the (\w+)',
+            r'(\w+) on the table'
+        ]
+        
+        for pattern in object_patterns:
+            match = re.search(pattern, text_lower)
+            if match:
+                entities['object'] = match.group(1)
+                break
+        
+        return {
+            'text': text,
+            'intent': intent,
+            'entities': entities,
+            'confidence': 0.8,  # Local processing confidence
+            'processed_locally': True
+        }
+    
+    def execute_command(self, command: Dict):
+        """
+        Execute the command on the robot
+        """
+        print(f"Executing command: {json.dumps(command, indent=2)}")
+        
+        # In a real implementation, this would send commands to the robot
+        # For this example, we'll just print the command
+    
+    def encrypt_command(self, command: str) -> bytes:
+        """
+        Encrypt command for secure storage
+        """
+        command_bytes = command.encode('utf-8')
+        encrypted = self.cipher_suite.encrypt(command_bytes)
+        return encrypted
+    
+    def decrypt_command(self, encrypted_command: bytes) -> str:
+        """
+        Decrypt command for analysis
+        """
+        decrypted_bytes = self.cipher_suite.decrypt(encrypted_command)
+        return decrypted_bytes.decode('utf-8')
+    
+    def get_command_history(self, days_back: int = 7) -> List[Dict]:
+        """
+        Get command history within specified time window
+        """
+        cutoff_time = time.time() - (days_back * 24 * 60 * 60)
+        
+        recent_commands = []
+        for cmd in self.command_history:
+            if cmd['timestamp'] > cutoff_time:
+                recent_commands.append({
+                    'timestamp': cmd['timestamp'],
+                    'intent': cmd['processed_intent'],
+                    'encrypted': True  # Don't expose actual commands for privacy
+                })
+        
+        return recent_commands
+    
+    def anonymize_audio_data(self, audio_data: np.ndarray) -> np.ndarray:
+        """
+        Anonymize audio data by removing personal characteristics
+        """
+        # This is a simplified anonymization approach
+        # Real implementations would use more sophisticated techniques
+        
+        # Apply noise to mask voice characteristics
+        noise = np.random.normal(0, 0.01, audio_data.shape)
+        anonymized_audio = audio_data + noise
+        
+        # Apply bandpass filtering to remove distinctive vocal features
+        # This is a simplified approach - real implementations would use more advanced techniques
+        b, a = signal.butter(4, [0.1, 0.8], btype='band', fs=16000)
+        anonymized_audio = signal.filtfilt(b, a, anonymized_audio)
+        
+        return anonymized_audio
+    
+    def stop_listening(self):
+        """
+        Stop listening for voice commands
+        """
+        self.listening = False
+        if self.stream:
+            self.stream.stop()
+            self.stream.close()
+
+
+# Example usage
+if __name__ == "__main__":
+    # Initialize with a local model path (would need to be downloaded separately)
+    processor = PrivacyPreservingVoiceProcessor()
+    
+    # Start listening (this would require a local model)
+    # processor.start_listening()
+    
+    # For demonstration, show how the system would work
+    print("Privacy-preserving voice processor initialized")
+    print("- All processing happens locally")
+    print("- Commands are encrypted in storage")
+    print("- No cloud services used")
+    print("- Audio anonymization available")
+    
+    # Example of processing a command locally
+    sample_command = "Go to the kitchen"
+    processed = processor.process_command_locally(sample_command)
+    print(f"Processed command: {json.dumps(processed, indent=2)}")
+    
+    # Example of encrypted storage
+    encrypted = processor.encrypt_command(sample_command)
+    print(f"Encrypted command stored: {len(encrypted)} bytes")
+    
+    # Example of command history
+    history = processor.get_command_history(days_back=1)
+    print(f"Command history: {len(history)} commands in last day")
+```
+
+This privacy-preserving voice processing system keeps all data local, encrypts sensitive information, and provides options for anonymizing audio data. It's crucial for applications where privacy is paramount.
+
+</details>
+
+## Exercise 5: Advanced Voice Control Architecture
+
+**Difficulty**: Expert
+
+Design a complete architecture for a voice-controlled humanoid robot that handles multiple users, maintains context across sessions, and adapts to different speakers.
+
+<details>
+<summary>Click here to view solution</summary>
+
+**Solution**:
+
+```python
+import asyncio
+import threading
+from typing import Dict, List, Optional, Tuple
+from dataclasses import dataclass
+import json
+import time
+import uuid
+from enum import Enum
+
+
+class UserState(Enum):
+    """
+    State of a user in the system
+    """
+    UNKNOWN = "unknown"
+    IDENTIFIED = "identified"
+    AUTHENTICATED = "authenticated"
+    AUTHORIZED = "authorized"
+
+
+@dataclass
+class UserSession:
+    """
+    Represents a user session with the robot
+    """
+    user_id: str
+    session_id: str
+    start_time: float
+    last_interaction: float
+    state: UserState
+    preferences: Dict
+    voice_profile: Optional[Dict] = None
+    active_dialog: Optional[Dict] = None
+
+
+class AdvancedVoiceControlArchitecture:
+    """
+    Advanced voice control architecture for humanoid robots
+    """
+    
+    def __init__(self):
+        # User management
+        self.users = {}  # user_id -> user_data
+        self.sessions = {}  # session_id -> UserSession
+        self.active_session = None
+        
+        # Voice processing components
+        self.voice_recognizer = self.initialize_voice_recognizer()
+        self.nlu_processor = self.initialize_nlu_processor()
+        self.dialog_manager = self.initialize_dialog_manager()
+        self.personalization_engine = self.initialize_personalization_engine()
+        
+        # Context management
+        self.global_context = {}
+        self.session_contexts = {}
+        
+        # Security and privacy
+        self.access_control = AccessControlManager()
+        self.privacy_manager = PrivacyManager()
+        
+        # Event loop for async operations
+        self.event_loop = asyncio.new_event_loop()
+        threading.Thread(target=self.start_event_loop, daemon=True).start()
+        
+        # Audio processing queue
+        self.audio_queue = asyncio.Queue()
+        
+        print("Advanced voice control architecture initialized")
+    
+    def initialize_voice_recognizer(self):
+        """
+        Initialize voice recognition component
+        """
+        # In a real implementation, this would initialize a voice recognition system
+        # For this example, we'll return a placeholder
+        return {"initialized": True, "type": "local_recognizer"}
+    
+    def initialize_nlu_processor(self):
+        """
+        Initialize natural language understanding component
+        """
+        # In a real implementation, this would initialize an NLU system
+        # For this example, we'll return a placeholder
+        return {"initialized": True, "type": "local_nlu"}
+    
+    def initialize_dialog_manager(self):
+        """
+        Initialize dialog management component
+        """
+        # In a real implementation, this would initialize a dialog manager
+        # For this example, we'll return a placeholder
+        return {"initialized": True, "type": "stateful_dialog"}
+    
+    def initialize_personalization_engine(self):
+        """
+        Initialize personalization component
+        """
+        # In a real implementation, this would initialize a personalization system
+        # For this example, we'll return a placeholder
+        return {"initialized": True, "type": "adaptive_engine"}
+    
+    def start_event_loop(self):
+        """
+        Start the asyncio event loop in a separate thread
+        """
+        asyncio.set_event_loop(self.event_loop)
+        self.event_loop.run_forever()
+    
+    async def process_voice_input(self, audio_data: bytes, session_id: str):
+        """
+        Process voice input asynchronously
+        """
+        # Add to processing queue
+        await self.audio_queue.put((audio_data, session_id))
+        
+        # Process in background
+        while not self.audio_queue.empty():
+            audio, sess_id = await self.audio_queue.get()
+            
+            # Identify user from voice (if not already identified)
+            user_id = await self.identify_user_from_voice(audio)
+            
+            # Update session context
+            self.update_session_context(sess_id, user_id)
+            
+            # Perform speech recognition
+            text = await self.perform_speech_recognition(audio)
+            
+            # Process natural language
+            parsed_command = await self.process_natural_language(text, user_id)
+            
+            # Apply personalization
+            personalized_command = await self.apply_personalization(
+                parsed_command, user_id
+            )
+            
+            # Execute command
+            result = await self.execute_command(personalized_command, user_id)
+            
+            # Generate response
+            response = await self.generate_response(result, user_id)
+            
+            # Speak response
+            await self.speak_response(response)
+    
+    async def identify_user_from_voice(self, audio_data: bytes) -> Optional[str]:
+        """
+        Identify user from voice characteristics
+        """
+        # In a real implementation, this would use voice biometrics
+        # For this example, we'll return a placeholder
+        return "user_" + str(hash(audio_data))[:8]
+    
+    async def perform_speech_recognition(self, audio_data: bytes) -> str:
+        """
+        Perform speech recognition on audio data
+        """
+        # In a real implementation, this would use the voice recognizer
+        # For this example, we'll return a placeholder
+        return "sample voice command"
+    
+    async def process_natural_language(self, text: str, user_id: str) -> Dict:
+        """
+        Process natural language command
+        """
+        # In a real implementation, this would use the NLU processor
+        # For this example, we'll return a placeholder
+        return {
+            "text": text,
+            "intent": "navigation",
+            "entities": {"location": "kitchen"},
+            "confidence": 0.9
+        }
+    
+    async def apply_personalization(self, command: Dict, user_id: str) -> Dict:
+        """
+        Apply personalization based on user profile
+        """
+        if user_id in self.users:
+            user_profile = self.users[user_id]
+            
+            # Apply user preferences
+            if 'preferred_speed' in user_profile:
+                command['speed'] = user_profile['preferred_speed']
+            
+            # Apply accessibility preferences
+            if 'voice_preference' in user_profile:
+                command['voice_response_style'] = user_profile['voice_preference']
+        
+        return command
+    
+    async def execute_command(self, command: Dict, user_id: str) -> Dict:
+        """
+        Execute the robot command
+        """
+        # Check user authorization
+        if not self.access_control.is_authorized(user_id, command['intent']):
+            return {
+                "status": "error",
+                "message": "Unauthorized command for this user"
+            }
+        
+        # In a real implementation, this would execute the command on the robot
+        # For this example, we'll return a placeholder
+        return {
+            "status": "success",
+            "executed_command": command,
+            "result": "Command executed successfully"
+        }
+    
+    async def generate_response(self, result: Dict, user_id: str) -> str:
+        """
+        Generate appropriate response based on command result
+        """
+        # In a real implementation, this would generate a contextual response
+        # For this example, we'll return a placeholder
+        if result['status'] == 'success':
+            return "OK, I've completed that task for you."
+        else:
+            return f"I'm sorry, I couldn't complete that task: {result['message']}"
+    
+    async def speak_response(self, response: str):
+        """
+        Convert text response to speech
+        """
+        # In a real implementation, this would use text-to-speech
+        # For this example, we'll just print the response
+        print(f"Robot says: {response}")
+    
+    def create_user_session(self, user_id: str = None) -> str:
+        """
+        Create a new user session
+        """
+        session_id = str(uuid.uuid4())
+        
+        # If user_id is not provided, create anonymous session
+        if not user_id:
+            user_id = f"anonymous_{session_id[:8]}"
+        
+        # Create session object
+        session = UserSession(
+            user_id=user_id,
+            session_id=session_id,
+            start_time=time.time(),
+            last_interaction=time.time(),
+            state=UserState.UNKNOWN,
+            preferences={}
+        )
+        
+        self.sessions[session_id] = session
+        self.active_session = session_id
+        
+        # Initialize session context
+        self.session_contexts[session_id] = {
+            'conversation_history': [],
+            'current_intent': None,
+            'pending_confirmation': None
+        }
+        
+        return session_id
+    
+    def update_session_context(self, session_id: str, user_id: str):
+        """
+        Update session context with user information
+        """
+        if session_id in self.session_contexts:
+            self.session_contexts[session_id]['user_id'] = user_id
+            self.session_contexts[session_id]['last_interaction'] = time.time()
+    
+    def get_user_profile(self, user_id: str) -> Dict:
+        """
+        Get user profile information
+        """
+        if user_id in self.users:
+            return self.users[user_id]
+        else:
+            # Create default profile
+            default_profile = {
+                'name': 'Unknown User',
+                'preferences': {
+                    'response_speed': 'normal',
+                    'voice_preference': 'neutral',
+                    'privacy_level': 'standard',
+                    'access_level': 'guest'
+                },
+                'voice_model': None,
+                'command_history': []
+            }
+            self.users[user_id] = default_profile
+            return default_profile
+    
+    def learn_from_interaction(self, user_id: str, command: Dict, result: Dict):
+        """
+        Learn from user interactions to improve personalization
+        """
+        user_profile = self.get_user_profile(user_id)
+        
+        # Update command history
+        user_profile['command_history'].append({
+            'command': command,
+            'result': result,
+            'timestamp': time.time()
+        })
+        
+        # Trim history to last 100 commands
+        if len(user_profile['command_history']) > 100:
+            user_profile['command_history'] = user_profile['command_history'][-100:]
+        
+        # Update user preferences based on interaction patterns
+        self.adapt_to_user_preferences(user_id, command, result)
+    
+    def adapt_to_user_preferences(self, user_id: str, command: Dict, result: Dict):
+        """
+        Adapt to user preferences based on interaction patterns
+        """
+        # This would implement learning algorithms to adapt to user preferences
+        # For this example, we'll implement a simple pattern detection
+        user_profile = self.users[user_id]
+        
+        # Example: If user frequently uses a certain command pattern, 
+        # adjust the recognition sensitivity for that pattern
+        intent = command.get('intent', 'unknown')
+        if 'frequent_intents' not in user_profile['preferences']:
+            user_profile['preferences']['frequent_intents'] = {}
+        
+        if intent in user_profile['preferences']['frequent_intents']:
+            user_profile['preferences']['frequent_intents'][intent] += 1
+        else:
+            user_profile['preferences']['frequent_intents'][intent] = 1
+
+
+class AccessControlManager:
+    """
+    Manages access control for different users and commands
+    """
+    
+    def __init__(self):
+        self.permissions = {
+            'admin': ['all'],
+            'regular': ['navigation', 'perception', 'social'],
+            'guest': ['social', 'basic_navigation']
+        }
+    
+    def is_authorized(self, user_id: str, intent: str) -> bool:
+        """
+        Check if user is authorized to perform intent
+        """
+        # In a real implementation, this would check user permissions
+        # For this example, we'll return True for all intents
+        return True
+
+
+class PrivacyManager:
+    """
+    Manages privacy settings and data handling
+    """
+    
+    def __init__(self):
+        self.privacy_settings = {}
+    
+    def should_store_data(self, user_id: str, data_type: str) -> bool:
+        """
+        Determine if data should be stored based on privacy settings
+        """
+        # In a real implementation, this would check user privacy preferences
+        # For this example, we'll return True
+        return True
+
+
+# Example usage
+if __name__ == "__main__":
+    # Initialize the advanced voice control system
+    voice_control = AdvancedVoiceControlArchitecture()
+    
+    # Create a user session
+    session_id = voice_control.create_user_session()
+    print(f"Created session: {session_id}")
+    
+    # Simulate processing a voice command
+    async def simulate_voice_command():
+        # This would be called when voice input is detected
+        audio_sample = b"dummy audio data"  # In reality, this would be actual audio
+        await voice_control.process_voice_input(audio_sample, session_id)
+    
+    # Run the simulation
+    asyncio.run_coroutine_threadsafe(simulate_voice_command(), voice_control.event_loop)
+    
+    print("\nAdvanced voice control architecture components:")
+    print("- User identification and authentication")
+    print("- Session management across interactions")
+    print("- Personalization engine")
+    print("- Privacy and security controls")
+    print("- Context-aware dialog management")
+    print("- Asynchronous processing for real-time performance")
+    print("- Learning from user interactions")
+```
+
+This advanced architecture provides a complete framework for voice-controlled humanoid robots with user management, personalization, privacy controls, and context awareness. It's designed to handle multiple users, maintain context across sessions, and adapt to different speakers over time.
+
+</details>

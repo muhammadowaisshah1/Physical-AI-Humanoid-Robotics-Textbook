@@ -1,0 +1,255 @@
+---
+sidebar_position: 10
+description: Diagrams for Chapter 3 - Gazebo Simulation
+---
+
+# Diagrams and Visualizations
+
+This page contains diagrams referenced in Chapter 3, including Mermaid diagrams and other visualizations to aid understanding of Gazebo simulation.
+
+## Gazebo Architecture Overview
+
+The following diagram illustrates the architecture of Gazebo:
+
+```mermaid
+graph TB
+    subgraph "Gazebo Core"
+        A[Physics Engine<br/>ODE, Bullet, Simbody]
+        B[Rendering Engine<br/>Ignition Rendering]
+        C[Sensor System<br/>Cameras, LiDAR, IMU, etc.]
+    end
+
+    subgraph "ROS 2 Integration"
+        D[gazebo_ros_pkgs<br/>Bridge between Gazebo and ROS 2]
+        E[Plugins<br/>Custom functionality]
+    end
+
+    subgraph "Simulation Components"
+        F[World Files<br/>.world, .sdf]
+        G[Models<br/>Robots, Objects]
+        H[Controllers<br/>Joint control, etc.]
+    end
+
+    subgraph "User Interface"
+        I[Gazebo GUI<br/>Qt-based interface]
+        J[RViz2<br/>Visualization]
+    end
+
+    A --> F
+    B --> I
+    C --> F
+    D --> A
+    D --> B
+    D --> C
+    E --> D
+    F --> A
+    G --> F
+    H --> G
+    D --> J
+
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+    style D fill:#f3e5f5
+    style E fill:#e1f5fe
+    style F fill:#f1f8e9
+    style G fill:#e0f2f1
+    style H fill:#ede7f6
+    style I fill:#fbe9e7
+    style J fill:#ffccbc
+```
+
+## SDF Structure
+
+This diagram shows the hierarchical structure of SDF files:
+
+```mermaid
+mindmap
+  root((SDF Structure))
+    World
+      Physics Properties
+      Gravity
+      Wind
+      Models
+        Links
+          Visual
+          Collision
+          Inertial
+        Joints
+          Revolute
+          Prismatic
+          Fixed
+        Sensors
+          Camera
+          LiDAR
+          IMU
+        Plugins
+          Controllers
+          Custom Logic
+```
+
+## Simulation Loop
+
+The core simulation loop in Gazebo:
+
+```mermaid
+sequenceDiagram
+    participant Physics as Physics Engine
+    participant Rendering as Rendering Engine
+    participant Sensors as Sensor System
+    participant GUI as Gazebo GUI
+    
+    loop Simulation Step
+        Physics->>Physics: Update physics state
+        Sensors->>Sensors: Process sensor data
+        Rendering->>Rendering: Update graphics
+        GUI->>GUI: Handle user input
+        Physics->>Sensors: Update sensor positions
+        Sensors->>Rendering: Update sensor visualization
+    end
+```
+
+## Robot Model Architecture
+
+The structure of a typical robot model in Gazebo:
+
+```mermaid
+graph TD
+    A[Robot Model] --> B[Chassis Link]
+    A --> C[Wheel Links]
+    A --> D[Sensor Links]
+    
+    B --> E[Visual Components]
+    B --> F[Collision Components]
+    B --> G[Inertial Properties]
+    
+    C --> H[Left Wheel]
+    C --> I[Right Wheel]
+    
+    D --> J[Camera]
+    D --> K[LiDAR]
+    
+    H --> L[Joint to Chassis]
+    I --> M[Joint to Chassis]
+    J --> N[Fixed Joint to Chassis]
+    K --> O[Fixed Joint to Chassis]
+    
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#e8f5e8
+    style D fill:#e8f5e8
+    style E fill:#fff3e0
+    style F fill:#fff3e0
+    style G fill:#fff3e0
+    style H fill:#f3e5f5
+    style I fill:#f3e5f5
+    style J fill:#e1f5fe
+    style K fill:#e1f5fe
+    style L fill:#f1f8e9
+    style M fill:#f1f8e9
+    style N fill:#f1f8e9
+    style O fill:#f1f8e9
+```
+
+## ROS 2 Integration Architecture
+
+How Gazebo connects with ROS 2:
+
+```mermaid
+graph LR
+    subgraph "Gazebo Simulation"
+        A[Robot Model]
+        B[Sensors]
+        C[Physics Engine]
+    end
+    
+    subgraph "ROS 2 System"
+        D[ROS 2 Nodes]
+        E[Topics]
+        F[Services]
+    end
+    
+    subgraph "Gazebo ROS Bridge"
+        G[gazebo_ros_pkgs]
+    end
+    
+    A --> G
+    B --> G
+    C --> G
+    G --> D
+    D --> E
+    D --> F
+    E --> G
+    F --> G
+    
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+    style D fill:#f3e5f5
+    style E fill:#e1f5fe
+    style F fill:#f1f8e9
+    style G fill:#e0f2f1
+```
+
+## Sensor Data Flow
+
+The flow of sensor data from simulation to processing:
+
+```mermaid
+graph LR
+    A[Physical World] --> B[Simulated Sensor]
+    B --> C[Raw Sensor Data]
+    C --> D[Noise Addition]
+    D --> E[ROS 2 Topic]
+    E --> F[Perception Node]
+    F --> G[Processed Data]
+    G --> H[Application]
+    
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#fff3e0
+    style D fill:#f3e5f5
+    style E fill:#e1f5fe
+    style F fill:#f1f8e9
+    style G fill:#e0f2f1
+    style H fill:#ede7f6
+```
+
+## Simulation Control Hierarchy
+
+The relationship between different simulation control elements:
+
+```mermaid
+graph TD
+    A[Simulation Manager] --> B[World Control]
+    A --> C[Model Control]
+    A --> D[Joint Control]
+    
+    B --> E[Pause/Resume]
+    B --> F[Reset]
+    B --> G[Step]
+    
+    C --> H[Spawn Model]
+    C --> I[Delete Model]
+    C --> J[Set Model State]
+    
+    D --> K[Apply Force]
+    D --> L[Set Joint Position]
+    D --> M[Get Joint State]
+    
+    style A fill:#e3f2fd
+    style B fill:#e8f5e8
+    style C fill:#e8f5e8
+    style D fill:#e8f5e8
+    style E fill:#fff3e0
+    style F fill:#fff3e0
+    style G fill:#fff3e0
+    style H fill:#f3e5f5
+    style I fill:#f3e5f5
+    style J fill:#f3e5f5
+    style K fill:#e1f5fe
+    style L fill:#e1f5fe
+    style M fill:#e1f5fe
+```
+
+These diagrams illustrate the key concepts discussed in Chapter 3. Use them to visualize the relationships between different components and processes in Gazebo simulation systems.

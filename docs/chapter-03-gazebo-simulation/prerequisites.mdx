@@ -1,0 +1,120 @@
+---
+sidebar_position: 3
+description: Prerequisites for Chapter 3 - Gazebo Simulation
+---
+
+# Prerequisites
+
+Before starting this chapter, you should have the following knowledge and tools:
+
+## Knowledge Prerequisites
+
+1. **ROS 2 Fundamentals**:
+   - Completed Chapter 2 of this textbook
+   - Understanding of nodes, topics, services, and actions
+   - Experience creating and running ROS 2 packages
+   - Familiarity with ROS 2 tools (ros2 run, ros2 topic, etc.)
+
+2. **Robotics Concepts**:
+   - Understanding of robot kinematics and dynamics
+   - Knowledge of coordinate frames and transformations (TF)
+   - Basic understanding of sensors (cameras, LiDAR, IMU)
+   - Familiarity with robot modeling (URDF format)
+
+3. **Programming Experience**:
+   - Proficiency in Python (classes, modules, file I/O)
+   - Basic understanding of C++ (optional but helpful)
+   - Experience with message passing concepts
+
+## Software Requirements
+
+1. **Operating System**:
+   - Ubuntu 22.04 LTS with ROS 2 Humble Hawksbill
+   - Or Windows with WSL2 and ROS 2 Humble installed
+   - Adequate graphics support for 3D rendering
+
+2. **Development Tools**:
+   - Git version control system
+   - A code editor (VS Code recommended with ROS extension)
+   - Terminal/shell access
+   - Basic 3D modeling tools (Blender recommended for custom meshes)
+
+3. **Gazebo Installation**:
+   - Gazebo Harmonic (or Garden) installed
+   - Gazebo ROS packages for ROS 2 integration
+   - RViz2 visualization tool
+
+## Environment Setup
+
+Before proceeding, ensure you have:
+
+1. **Verified ROS 2 Installation**:
+   ```bash
+   source /opt/ros/humble/setup.bash
+   ros2 --version
+   ```
+
+2. **Installed Gazebo Harmonic**:
+   ```bash
+   # Add Gazebo repository
+   sudo apt update && sudo apt install wget
+   wget https://packages.osrfoundation.org/gazebo.gpg -O /tmp/gazebo.gpg
+   sudo cp /tmp/gazebo.gpg /usr/share/keyrings/gazebo-archive-keyring.gpg
+   echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/gazebo-archive-keyring.gpg] http://packages.osrfoundation.org/gazebo/ubuntu-stable $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/gazebo.list > /dev/null
+   
+   # Install Gazebo Harmonic
+   sudo apt update
+   sudo apt install gz-harmonic
+   ```
+
+3. **Installed Gazebo ROS packages**:
+   ```bash
+   sudo apt install ros-humble-gazebo-ros-pkgs ros-humble-gazebo-ros2-control
+   ```
+
+4. **Tested Basic Commands**:
+   ```bash
+   gz sim
+   # Should open the Gazebo GUI
+   ```
+
+## Hardware Requirements
+
+1. **System Specifications**:
+   - Multi-core processor (Intel i5/Ryzen 5 or better recommended)
+   - 8GB RAM minimum (16GB recommended)
+   - 20GB free disk space
+   - Dedicated GPU recommended for optimal 3D rendering (OpenGL 3.3+)
+   - Graphics card with good OpenGL support for RViz2 and Gazebo
+
+## Recommended Preparation
+
+If you need to refresh any of these areas, we recommend:
+
+- **ROS 2 Basics**: Review Chapter 2 of this textbook
+- **Robotics Concepts**: Study coordinate frames and transformations
+- **3D Graphics**: Familiarize yourself with basic 3D concepts (vertices, meshes, textures)
+
+## Setting Up Your Environment
+
+Before proceeding to the next section, ensure you have:
+
+1. **Source the ROS 2 Environment**:
+   ```bash
+   source /opt/ros/humble/setup.bash
+   ```
+
+2. **Verify Gazebo Installation**:
+   ```bash
+   gz --version
+   gz sim --version
+   ```
+
+3. **Test Basic Gazebo Functionality**:
+   ```bash
+   gz sim
+   # In another terminal:
+   gz topic -l  # List available topics
+   ```
+
+If you encounter any issues with the prerequisites, please consult the troubleshooting section at the end of this chapter or seek help in our community forums.

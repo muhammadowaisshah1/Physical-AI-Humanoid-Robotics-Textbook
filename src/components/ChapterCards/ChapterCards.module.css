@@ -1,0 +1,198 @@
+.section {
+  padding: 4rem 0 3rem;
+  position: relative;
+  overflow: visible;
+  background: var(--ifm-background-color);
+}
+
+.section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg,
+    var(--ifm-color-primary) 0%,
+    var(--robotic-blue) 25%,
+    var(--robotic-green) 50%,
+    var(--robotic-purple) 75%,
+    var(--ifm-color-primary-darker) 100%);
+  border-radius: 2px;
+}
+
+.titleSection {
+  text-align: center;
+  margin-bottom: 5rem;
+  padding: 2.5rem 1.5rem;
+  position: relative;
+  z-index: 10;
+  background: linear-gradient(135deg,
+    rgba(59, 130, 246, 0.03) 0%,
+    rgba(139, 92, 246, 0.02) 100%);
+  border-radius: 20px;
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: 5rem;
+  border: 1px solid rgba(59, 130, 246, 0.1);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+.titleSection::after {
+  content: "";
+  position: absolute;
+  bottom: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 4px;
+  background: linear-gradient(90deg,
+    var(--ifm-color-primary),
+    var(--robotic-blue),
+    var(--robotic-green));
+  border-radius: 2px;
+  box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+}
+
+.title {
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin: 0 0 1rem 0;
+  background: linear-gradient(135deg,
+    var(--ifm-color-primary),
+    var(--robotic-blue),
+    var(--robotic-green));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  position: relative;
+  display: inline-block;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+}
+
+.subtitle {
+  font-size: 1.15rem;
+  color: var(--ifm-color-emphasis-700);
+  max-width: 700px;
+  margin: 0 auto;
+  line-height: 1.6;
+  position: relative;
+  font-weight: 400;
+  opacity: 0.9;
+}
+
+.cardsContainer {
+  margin-top: 4rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* Add a subtle wave effect behind the cards */
+.cardsContainer::before {
+  content: "";
+  position: absolute;
+  top: -100px;
+  left: 0;
+  right: 0;
+  height: 200px;
+  background: radial-gradient(ellipse at center,
+    rgba(var(--ifm-color-primary-rgb), 0.05) 0%,
+    transparent 70%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Adjust card positioning to prevent overlap with heading */
+.row {
+  position: relative;
+  z-index: 2;
+}
+
+@media screen and (max-width: 996px) {
+  .section {
+    padding: 3rem 0 2rem;
+  }
+
+  .titleSection {
+    padding: 2rem 1.25rem;
+    margin-bottom: 4rem;
+    border-radius: 16px;
+  }
+
+  .titleSection::after {
+    width: 100px;
+    bottom: -25px;
+  }
+
+  .title {
+    font-size: 2rem;
+  }
+
+  .subtitle {
+    font-size: 1.05rem;
+  }
+
+  .cardsContainer {
+    margin-top: 3rem;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .section {
+    padding: 2.5rem 0 1.5rem;
+  }
+
+  .titleSection {
+    padding: 1.75rem 1rem;
+    margin-bottom: 3.5rem;
+    border-radius: 12px;
+  }
+
+  .titleSection::after {
+    width: 80px;
+    bottom: -20px;
+    height: 3px;
+  }
+
+  .title {
+    font-size: 1.75rem;
+  }
+
+  .subtitle {
+    font-size: 1rem;
+  }
+
+  .row > div {
+    margin-bottom: 2rem;
+  }
+
+  .cardsContainer {
+    margin-top: 2.5rem;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .section {
+    padding: 2rem 0 1rem;
+  }
+
+  .titleSection {
+    padding: 1.5rem 0.75rem;
+    margin-bottom: 3rem;
+  }
+
+  .title {
+    font-size: 1.5rem;
+  }
+
+  .subtitle {
+    font-size: 0.95rem;
+  }
+
+  .titleSection::after {
+    width: 60px;
+    bottom: -15px;
+  }
+}

@@ -1,0 +1,72 @@
+---
+sidebar_position: 1
+description: Introduction to ROS 2 fundamentals and robot control
+---
+
+# ROS 2 Fundamentals and Robot Control
+
+Welcome to Chapter 2 of the Physical AI & Humanoid Robotics textbook! In this chapter, we'll dive deep into Robot Operating System 2 (ROS 2), the middleware that powers most modern robotics applications. You'll learn how to control robots, manage distributed systems, and build robust robotic applications.
+
+## What is ROS 2?
+
+ROS 2 (Robot Operating System 2) is not an operating system but rather a flexible framework for writing robot software. It's a collection of tools, libraries, and conventions that aim to simplify the task of creating complex and robust robot behavior across a wide variety of robot platforms.
+
+ROS 2 is the successor to the original ROS, addressing many of its predecessor's limitations, particularly in the areas of:
+- **Real-time performance**: Better support for time-critical applications
+- **Multi-robot systems**: Native support for multiple robots
+- **Commercial deployment**: Improved security and reliability features
+- **Middleware flexibility**: Support for different communication protocols (DDS implementations)
+
+## Why ROS 2 Matters for Physical AI
+
+ROS 2 is fundamental to Physical AI for several reasons:
+
+1. **Distributed Architecture**: Physical AI systems often involve multiple sensors, processors, and actuators that need to communicate seamlessly.
+
+2. **Hardware Abstraction**: ROS 2 provides standardized interfaces for diverse hardware, allowing the same algorithms to work across different robots.
+
+3. **Rich Ecosystem**: A vast collection of packages for perception, planning, control, and simulation accelerates development.
+
+4. **Community Support**: A large community contributes packages, tutorials, and solutions to common problems.
+
+## Chapter Overview
+
+In this chapter, you'll learn:
+
+1. **ROS 2 Architecture**: Understanding nodes, topics, services, and actions
+2. **Core Concepts**: Publishers, subscribers, and message passing
+3. **Practical Skills**: Creating packages, writing nodes, and managing the system
+4. **Robot Control**: Sending commands to robots and processing sensor data
+5. **Debugging Tools**: Using ROS 2 tools to understand and troubleshoot your system
+
+## Prerequisites
+
+Before starting this chapter, ensure you have:
+- Completed Chapter 1 and set up your ROS 2 environment
+- Basic understanding of Python or C++
+- Familiarity with command-line interfaces
+- Understanding of basic robotics concepts (coordinate frames, sensors, actuators)
+
+## Learning Objectives
+
+After completing this chapter, you will be able to:
+- Create and run ROS 2 nodes for robot control
+- Implement publishers and subscribers for sensor data
+- Use services and actions for robot commands
+- Leverage ROS 2 tools for debugging and visualization
+- Design distributed systems for robot applications
+
+## The ROS 2 Ecosystem
+
+ROS 2 consists of several layers that work together to provide a complete robotics development framework:
+
+- **Client Libraries**: rclcpp (C++) and rclpy (Python) provide the core ROS 2 functionality
+- **Build System**: Colcon builds ROS 2 packages efficiently
+- **Communication Layer**: DDS (Data Distribution Service) handles message passing
+- **Tools**: rviz2, rqt, ros2cli provide visualization and debugging capabilities
+
+## Getting Started
+
+This chapter will guide you through practical examples using a simulated robot. We'll start with basic concepts and gradually build up to more complex robot control scenarios. By the end of this chapter, you'll have a solid foundation in ROS 2 that will serve you throughout the rest of this textbook.
+
+Let's begin by exploring the fundamental building blocks of ROS 2 systems.

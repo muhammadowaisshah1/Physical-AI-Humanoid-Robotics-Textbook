@@ -1,0 +1,17 @@
+# Python requirements for Chapter 4 Isaac Sim examples
+rclpy>=3.0.0
+std-msgs
+builtin-interfaces
+example-interfaces
+geometry-msgs
+sensor-msgs
+vision-msgs
+ros2cli
+setuptools
+numpy>=1.19.0
+opencv-python>=4.5.0
+matplotlib>=3.3.0
+scipy>=1.7.0
+transforms3d>=0.4.1
+Pillow>=8.3.0
+pyquaternion>=0.9.9

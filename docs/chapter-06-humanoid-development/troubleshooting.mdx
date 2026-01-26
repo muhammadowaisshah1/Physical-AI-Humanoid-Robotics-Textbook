@@ -1,0 +1,462 @@
+---
+sidebar_position: 11
+description: Troubleshooting guide for Chapter 6 - Humanoid Development
+---
+
+# Troubleshooting
+
+This section addresses common issues you may encounter while working with humanoid robot development. If you encounter problems not listed here, please check the community forums or submit an issue in the textbook's repository.
+
+## Simulation Issues
+
+### Problem: Gazebo fails to start or crashes
+**Symptoms**: Gazebo doesn't launch or crashes immediately after startup.
+
+**Solutions**:
+1. Check graphics drivers and hardware acceleration:
+   ```bash
+   # Check if GPU is accessible
+   nvidia-smi  # For NVIDIA GPUs
+   # Or for AMD/Intel:
+   lspci | grep -i vga
+   ```
+
+2. Try running with software rendering:
+   ```bash
+   export MESA_GL_VERSION_OVERRIDE=3.3
+   export LIBGL_ALWAYS_SOFTWARE=1
+   gz sim
+   ```
+
+3. Verify Gazebo installation:
+   ```bash
+   gz --version
+   ```
+
+### Problem: Robot falls through the ground or exhibits unstable behavior
+**Symptoms**: Robot model falls through the ground plane or behaves erratically with oscillations.
+
+**Solutions**:
+1. Check physics parameters in your world file:
+   ```xml
+   <physics name="default" type="ode">
+     <max_step_size>0.001</max_step_size>  <!-- Smaller for stability -->
+     <real_time_factor>1</real_time_factor>
+     <real_time_update_rate>1000</real_time_update_rate>
+   </physics>
+   ```
+
+2. Verify mass and inertia values in your URDF/SDF:
+   ```xml
+   <inertial>
+     <mass value="10.0"/>  <!-- Reasonable mass -->
+     <inertia ixx="0.4" ixy="0.0" ixz="0.0" iyy="0.4" iyz="0.0" izz="0.8"/>  <!-- Positive definite matrix -->
+   </inertial>
+   ```
+
+3. Check friction parameters:
+   ```xml
+   <surface>
+     <friction>
+       <ode>
+         <mu>1.0</mu>  <!-- Adequate friction -->
+         <mu2>1.0</mu2>
+       </ode>
+     </friction>
+   </surface>
+   ```
+
+## Balance Control Issues
+
+### Problem: Robot loses balance and falls during walking
+**Symptoms**: Robot becomes unstable during locomotion.
+
+**Solutions**:
+1. Verify ZMP (Zero Moment Point) controller parameters:
+   ```python
+   # In your balance controller
+   kp = 10.0  # Proportional gain
+   ki = 1.0   # Integral gain
+   kd = 5.0   # Derivative gain
+   ```
+
+2. Check CoM (Center of Mass) height:
+   ```python
+   # Ensure CoM height is appropriate for your robot
+   com_height = 0.6  # Adjust based on your robot's actual CoM height
+   omega = sqrt(gravity / com_height)  # Natural frequency of inverted pendulum
+   ```
+
+3. Verify foot placement strategy:
+   - Ensure feet are placed within support polygon
+   - Check that step timing matches control frequency
+   - Verify that step size is appropriate for robot dimensions
+
+### Problem: Joint limits exceeded during motion
+**Symptoms**: Robot joints reach their limits during movement, causing unnatural poses.
+
+**Solutions**:
+1. Check joint limits in URDF:
+   ```xml
+   <joint name="shoulder_pitch" type="revolute">
+     <parent link="torso"/>
+     <child link="upper_arm"/>
+     <axis xyz="1 0 0"/>
+     <limit lower="-1.57" upper="1.57" effort="100" velocity="1"/>
+   </joint>
+   ```
+
+2. Implement joint limit checking in your controllers:
+   ```python
+   def check_joint_limits(self, joint_angles, joint_limits):
+       for i, angle in enumerate(joint_angles):
+           if angle < joint_limits[i][0] or angle > joint_limits[i][1]:
+               # Apply limit
+               joint_angles[i] = max(min(angle, joint_limits[i][1]), joint_limits[i][0])
+       return joint_angles
+   ```
+
+3. Use trajectory smoothing to avoid sudden joint movements.
+
+## Kinematics Issues
+
+### Problem: Inverse kinematics fails to converge
+**Symptoms**: Robot limbs fail to reach desired positions.
+
+**Solutions**:
+1. Check if target is within reach:
+   ```python
+   def is_reachable(self, target_pos, end_effector_pos):
+       distance = norm(target_pos - end_effector_pos)
+       # Calculate maximum reach of the arm
+       max_reach = sum(link_lengths)
+       return distance <= max_reach
+   ```
+
+2. Verify joint angle limits are not too restrictive.
+
+3. Use multiple IK solvers or optimization-based approaches:
+   ```python
+   # Use different IK algorithms based on situation
+   if self.is_reachable(target_pos):
+       solution = self.analytical_ik_solver(target_pos)
+   else:
+       solution = self.numerical_ik_solver(target_pos)
+   ```
+
+### Problem: Singular configurations causing erratic movements
+**Symptoms**: Robot moves erratically near singular configurations.
+
+**Solutions**:
+1. Implement singularity detection:
+   ```python
+   def is_near_singular(self, jacobian, threshold=0.01):
+       # Calculate determinant of J*J^T
+       det = np.linalg.det(jacobian @ jacobian.T)
+       return abs(det) < threshold
+   ```
+
+2. Use damped least squares instead of pure pseudoinverse:
+   ```python
+   # Damped least squares for better behavior near singularities
+   lambda_squared = 0.01  # Damping factor
+   j_inv = jacobian.T @ inv(jacobian @ jacobian.T + lambda_squared * eye(6))
+   ```
+
+## ROS 2 Integration Issues
+
+### Problem: Joint states not publishing correctly
+**Symptoms**: Joint state messages are not being published or have incorrect values.
+
+**Solutions**:
+1. Verify joint state publisher configuration:
+   ```yaml
+   # In your launch file
+   joint_state_publisher:
+     ros__parameters:
+       rate: 50  # Publishing rate in Hz
+       use_mimic: true
+       joints:  # List of joint names
+         - joint1
+         - joint2
+         - ...
+   ```
+
+2. Check that joint names in controllers match those in URDF.
+
+3. Verify controller manager is running:
+   ```bash
+   ros2 run controller_manager spawner joint_state_controller
+   ```
+
+### Problem: Controllers not responding to commands
+**Symptoms**: Robot doesn't respond to position/velocity/effort commands.
+
+**Solutions**:
+1. Check controller status:
+   ```bash
+   ros2 control list_controllers
+   ```
+
+2. Verify controller configuration files:
+   ```yaml
+   # controller_manager.yaml
+   controller_manager:
+     ros__parameters:
+       update_rate: 100  # Hz
+       
+   position_trajectory_controller:
+     ros__parameters:
+       joints:
+         - joint1
+         - joint2
+         # ...
+   ```
+
+3. Ensure controllers are activated:
+   ```bash
+   ros2 control switch_controllers --activate position_trajectory_controller
+   ```
+
+## Sensor Issues
+
+### Problem: IMU data is noisy or inaccurate
+**Symptoms**: Balance controller receives inconsistent orientation data.
+
+**Solutions**:
+1. Check IMU sensor configuration in URDF:
+   ```xml
+   <sensor name="imu_sensor" type="imu">
+     <always_on>true</always_on>
+     <update_rate>100</update_rate>
+     <imu>
+       <angular_velocity>
+         <x>
+           <noise type="gaussian">
+             <mean>0.0</mean>
+             <stddev>0.01</stddev>
+           </noise>
+         </x>
+         <y>
+           <noise type="gaussian">
+             <mean>0.0</mean>
+             <stddev>0.01</stddev>
+           </noise>
+         </y>
+         <z>
+           <noise type="gaussian">
+             <mean>0.0</mean>
+             <stddev>0.01</stddev>
+           </noise>
+         </z>
+       </angular_velocity>
+       <linear_acceleration>
+         <x>
+           <noise type="gaussian">
+             <mean>0.0</mean>
+             <stddev>0.017</stddev>
+           </noise>
+         </x>
+         <y>
+           <noise type="gaussian">
+             <mean>0.0</mean>
+             <stddev>0.017</stddev>
+           </noise>
+         </y>
+         <z>
+           <noise type="gaussian">
+             <mean>0.0</mean>
+             <stddev>0.017</stddev>
+           </noise>
+         </z>
+       </linear_acceleration>
+     </imu>
+   </sensor>
+   ```
+
+2. Implement sensor filtering:
+   ```python
+   from scipy import signal
+
+   # Apply low-pass filter to IMU data
+   b, a = signal.butter(4, 0.1, 'low', analog=False)
+   filtered_data = signal.filtfilt(b, a, raw_imu_data)
+   ```
+
+### Problem: Force/Torque sensors not publishing data
+**Symptoms**: No force/torque readings from sensors in feet or hands.
+
+**Solutions**:
+1. Verify sensor plugin configuration:
+   ```xml
+   <sensor name="ft_sensor" type="force_torque">
+     <always_on>true</always_on>
+     <update_rate>100</update_rate>
+     <plugin name="ft_plugin" filename="libgazebo_ros_ft_sensor.so">
+       <frame_name>foot_link</frame_name>
+       <topic_name>left_foot/force_torque</topic_name>
+       <ros>
+         <namespace>humanoid</namespace>
+       </ros>
+     </plugin>
+   </sensor>
+   ```
+
+2. Check that the sensor is attached to the correct link.
+
+3. Verify that the link has proper collision and visual elements.
+
+## Performance Issues
+
+### Problem: Simulation runs slowly
+**Symptoms**: Low frame rate, delayed response, poor real-time performance.
+
+**Solutions**:
+1. Optimize physics parameters:
+   ```xml
+   <physics name="default" type="ode">
+     <max_step_size>0.01</max_step_size>  <!-- Increase for performance -->
+     <real_time_update_rate>100</real_time_update_rate>  <!-- Reduce if not needed -->
+     <real_time_factor>1</real_time_factor>
+   </physics>
+   ```
+
+2. Reduce visual complexity:
+   - Simplify meshes
+   - Reduce texture resolutions
+   - Disable unnecessary rendering effects
+
+3. Limit the number of active sensors during development.
+
+### Problem: High CPU usage during control
+**Symptoms**: Control algorithms consume excessive CPU resources.
+
+**Solutions**:
+1. Optimize control loop frequency:
+   ```python
+   # Don't run control loops faster than necessary
+   control_frequency = 100  # Hz, typically sufficient for most humanoid tasks
+   ```
+
+2. Use efficient algorithms:
+   - Pre-compute values where possible
+   - Use appropriate data structures
+   - Consider C++ implementations for performance-critical components
+
+3. Implement multi-threading for different control tasks:
+   ```python
+   import threading
+   
+   # Run balance control in separate thread
+   balance_thread = threading.Thread(target=self.balance_control_loop)
+   balance_thread.start()
+   ```
+
+## Docker and Environment Issues
+
+### Problem: Docker container fails to start with GUI applications
+**Symptoms**: Cannot run Gazebo or RViz2 in Docker container.
+
+**Solutions**:
+1. Configure X11 forwarding (Linux):
+   ```bash
+   xhost +local:docker
+   docker run -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix your_image
+   ```
+
+2. For Windows/WSL2, ensure X11 server is running and configured.
+
+3. Check NVIDIA Docker runtime:
+   ```bash
+   docker run --gpus all nvidia/cuda:11.8-base-ubuntu20.04 nvidia-smi
+   ```
+
+### Problem: Dependencies not resolving in Docker
+**Symptoms**: Package installation fails in Docker container.
+
+**Solutions**:
+1. Update package lists in Dockerfile:
+   ```dockerfile
+   RUN apt-get update && apt-get install -y \
+       ros-humble-gazebo-ros-pkgs \
+       ros-humble-gazebo-ros2-control \
+       # ... other packages
+       && rm -rf /var/lib/apt/lists/*
+   ```
+
+2. Check for correct ROS distribution name in packages.
+
+## Hardware-Specific Issues
+
+### Problem: Robot model behaves differently in simulation vs. real hardware
+**Symptoms**: Control parameters that work in simulation fail on real robot.
+
+**Solutions**:
+1. Implement system identification to characterize real robot dynamics:
+   ```python
+   def identify_robot_parameters(self):
+       # Collect data from real robot
+       # Estimate mass, friction, and other parameters
+       # Update simulation parameters accordingly
+   ```
+
+2. Use adaptive control techniques:
+   ```python
+   def adaptive_control(self, error, integral_error):
+       # Adjust control gains based on performance
+       self.kp = self.base_kp * (1 + self.adaptation_gain * abs(error))
+       return self.pid_control(error, integral_error)
+   ```
+
+3. Implement domain randomization during training to improve robustness.
+
+## Debugging Strategies
+
+### Problem: Difficult to diagnose control issues
+**Symptoms**: Robot behavior is unexpected but cause is unclear.
+
+**Solutions**:
+1. Implement comprehensive logging:
+   ```python
+   def log_robot_state(self, state, control_output, timestamp):
+       self.get_logger().info(
+           f"Time: {timestamp}, "
+           f"CoM: {state['com']}, "
+           f"ZMP: {state['zmp']}, "
+           f"Control: {control_output}"
+       )
+   ```
+
+2. Use visualization tools:
+   - RViz2 for 3D visualization
+   - PlotJuggler for time-series data
+   - Custom dashboards for key metrics
+
+3. Implement state validation:
+   ```python
+   def validate_state(self, state):
+       # Check for physically impossible states
+       if state['com_height'] < 0.1:  # Robot is likely fallen
+           self.emergency_stop()
+           return False
+       return True
+   ```
+
+## Getting Help
+
+If you encounter issues not covered here:
+
+1. **Check the documentation**: Visit the official Gazebo, ROS 2, and humanoid robotics documentation.
+
+2. **Search the community**: Look for similar issues on ROS Answers, Gazebo Answers, or GitHub issues.
+
+3. **Ask for help**: Post your question on the textbook's community forum with:
+   - Your system specifications (OS, ROS version, Gazebo version)
+   - The exact command you ran
+   - The complete error message
+   - Steps you've already tried
+
+4. **Submit an issue**: If you believe there's an error in the textbook, submit an issue on the GitHub repository with:
+   - A clear description of the problem
+   - Expected vs. actual behavior
+   - Your environment details

@@ -1,0 +1,86 @@
+---
+sidebar_position: 3
+description: Prerequisites for Chapter 6 - Humanoid Development
+---
+
+# Prerequisites
+
+Before starting this chapter, you should have the following knowledge and tools:
+
+## Knowledge Prerequisites
+
+1. **Robotics Fundamentals**:
+   - Understanding of forward and inverse kinematics
+   - Knowledge of coordinate frames and transformations
+   - Basic understanding of control theory
+   - Familiarity with ROS 2 concepts and message types
+
+2. **Mathematical Background**:
+   - Linear algebra (matrices, vectors, transformations)
+   - Calculus (derivatives, integrals)
+   - Basic understanding of differential equations
+
+3. **Programming Experience**:
+   - Proficiency in Python or C++
+   - Experience with ROS 2 packages and nodes
+   - Understanding of message passing and services
+
+4. **Simulation Experience**:
+   - Experience with Gazebo or similar simulation environments
+   - Understanding of URDF/SDF robot descriptions
+   - Basic understanding of physics simulation
+
+## Software Requirements
+
+1. **Development Environment**:
+   - Ubuntu 22.04 LTS with ROS 2 Humble Hawksbill
+   - Gazebo Harmonic or compatible simulator
+   - Python 3.8+ with pip
+   - Git version control system
+
+2. **Robotics Libraries**:
+   - ROS 2 navigation stack
+   - MoveIt! for motion planning
+   - TF2 for coordinate transformations
+   - Control Toolbox for PID controllers
+
+## Hardware Requirements (for simulation)
+
+1. **System Specifications**:
+   - Multi-core processor (Intel i5/Ryzen 5 or better)
+   - 16GB RAM minimum (32GB recommended)
+   - Dedicated GPU with OpenGL 3.3+ support
+   - 20GB free disk space
+
+## Recommended Preparation
+
+If you need to refresh any of these areas, we recommend:
+
+- **Kinematics**: Review forward and inverse kinematics concepts
+- **Control Theory**: Brush up on PID controllers and feedback systems
+- **ROS 2**: Complete the official ROS 2 tutorials if needed
+
+## Setting Up Your Environment
+
+Before proceeding to the next section, ensure you have:
+
+1. **Verified ROS 2 Installation**:
+   ```bash
+   source /opt/ros/humble/setup.bash
+   ros2 --version
+   ```
+
+2. **Installed Required Packages**:
+   ```bash
+   sudo apt update
+   sudo apt install ros-humble-moveit ros-humble-navigation2 ros-humble-nav2-bringup
+   ```
+
+3. **Tested Basic Functionality**:
+   ```bash
+   ros2 run demo_nodes_cpp talker
+   # In another terminal:
+   ros2 run demo_nodes_py listener
+   ```
+
+If you encounter any issues with the prerequisites, please review the previous chapters or consult the troubleshooting section.

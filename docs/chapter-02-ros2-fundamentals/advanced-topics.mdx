@@ -1,0 +1,175 @@
+---
+sidebar_position: 6
+description: Advanced topics in ROS 2 and robot control
+---
+
+# Advanced Topics in ROS 2
+
+This section explores more sophisticated concepts that build upon the core ROS 2 fundamentals. These topics provide deeper insights into the advanced capabilities of ROS 2 for complex robotic applications.
+
+## Quality of Service (QoS) Policies
+
+Quality of Service (QoS) policies allow you to configure how messages are delivered between nodes. This is crucial for real-time and safety-critical applications.
+
+### Key QoS Settings:
+
+1. **Reliability**: Choose between reliable (delivery guaranteed) or best-effort (delivery not guaranteed)
+2. **Durability**: Configure if late-joining subscribers receive old messages
+3. **History**: Control how many messages to store
+4. **Deadline**: Set time limits for message delivery
+5. **Liveliness**: Monitor if publishers are alive
+
+```python
+from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy
+
+# Create a QoS profile for reliable communication
+qos_profile = QoSProfile(
+    depth=10,
+    reliability=ReliabilityPolicy.RELIABLE,
+    durability=DurabilityPolicy.TRANSIENT_LOCAL
+)
+```
+
+## Actions for Long-Running Tasks
+
+Actions are used for tasks that take a long time to complete and may provide feedback during execution. They support goal preemption.
+
+### Action Structure:
+- **Goal**: Request to start an action
+- **Feedback**: Updates during execution
+- **Result**: Final outcome when complete
+
+```python
+from rclpy.action import ActionClient
+from example_interfaces.action import Fibonacci
+
+class FibonacciActionClient:
+    def __init__(self):
+        self._action_client = ActionClient(self, Fibonacci, 'fibonacci_action')
+
+    def send_goal(self, order):
+        goal_msg = Fibonacci.Goal()
+        goal_msg.order = order
+
+        self._action_client.wait_for_server()
+        self._send_goal_future = self._action_client.send_goal_async(
+            goal_msg,
+            feedback_callback=self.feedback_callback)
+
+        self._send_goal_future.add_done_callback(self.goal_response_callback)
+
+    def feedback_callback(self, feedback_msg):
+        feedback = feedback_msg.feedback.sequence
+        self.get_logger().info(f'Received feedback: {feedback}')
+```
+
+## Lifecycle Nodes
+
+Lifecycle nodes have a well-defined state machine that allows for more sophisticated management of node states (unconfigured, inactive, active, finalized).
+
+### States:
+- **Unconfigured**: Node created but not configured
+- **Inactive**: Configured but not active
+- **Active**: Running and operational
+- **Finalized**: Ready for destruction
+
+## Composition
+
+Composition allows you to run multiple nodes within a single process, reducing overhead and improving performance.
+
+```python
+from rclpy import create_node
+from rclpy.executors import SingleThreadedExecutor
+from rclpy_components import ComponentManager
+
+# Run multiple nodes in a single process
+executor = SingleThreadedExecutor()
+node1 = create_node('node1')
+node2 = create_node('node2')
+
+executor.add_node(node1)
+executor.add_node(node2)
+executor.spin()
+```
+
+## Parameters and Dynamic Reconfiguration
+
+Advanced parameter usage includes parameter callbacks and validation.
+
+```python
+def parameter_callback(self, params):
+    for param in params:
+        if param.name == 'some_param' and param.type_ == Parameter.Type.INTEGER:
+            if param.value > 100:
+                return SetParametersResult(successful=False, reason='Value too high')
+    return SetParametersResult(successful=True)
+
+self.add_on_set_parameters_callback(parameter_callback)
+```
+
+## Time and Time Sources
+
+ROS 2 provides sophisticated time handling capabilities, including simulated time for testing.
+
+```python
+# Get current ROS time
+current_time = self.get_clock().now()
+
+# Create timers with specific periods
+timer = self.create_timer(0.1, self.timer_callback)
+```
+
+## Custom Message Types
+
+Creating custom message types for specific applications:
+
+```python
+# In msg/CustomRobotMsg.msg
+float64 position_x
+float64 position_y
+float64 orientation
+string robot_id
+bool is_active
+```
+
+## Memory Management and Performance
+
+Efficient memory management is crucial for real-time robotic applications:
+
+1. **Zero-copy transport**: Use loaned messages to avoid copying
+2. **Memory pools**: Pre-allocate memory for frequent allocations
+3. **Profiling**: Use tools like ros2_tracing for performance analysis
+
+## Security Features
+
+ROS 2 includes security features for commercial deployment:
+
+1. **Authentication**: Verify node identity
+2. **Encryption**: Encrypt communications
+3. **Authorization**: Control access to resources
+
+## Real-Time Considerations
+
+For real-time applications, consider:
+
+1. **SCHED_FIFO**: Use real-time scheduling policies
+2. **Memory locking**: Lock memory to prevent page faults
+3. **Deterministic algorithms**: Avoid algorithms with variable execution time
+
+## Multi-Robot Systems
+
+ROS 2's design supports multi-robot systems:
+
+1. **Domain IDs**: Isolate robot networks using different domain IDs
+2. **Discovery**: Automatic discovery of nodes across robots
+3. **Coordination**: Implement coordination algorithms using ROS 2 primitives
+
+## Testing and Simulation Integration
+
+Advanced testing techniques include:
+
+1. **GTest integration**: Unit testing with Google Test
+2. **Mock objects**: Simulate dependencies for testing
+3. **System testing**: Integration testing of complete systems
+
+Understanding these advanced topics will enable you to build sophisticated robotic applications that meet demanding requirements for performance, safety, and reliability.

@@ -1,0 +1,653 @@
+---
+sidebar_position: 7
+description: Exercises and solutions for Chapter 2 - ROS 2 Fundamentals
+---
+
+# Exercises & Challenges
+
+Test your understanding of ROS 2 fundamentals with these exercises. Solutions are provided at the end of each section.
+
+## Exercise 1: Node Communication
+
+**Difficulty**: Beginner
+
+Create two nodes: a publisher that sends the current timestamp every second, and a subscriber that prints the received timestamp. What is the maximum frequency at which you can reliably send messages between nodes?
+
+<details>
+<summary>Click here to view solution</summary>
+
+**Solution**:
+
+**Publisher Node** (`timestamp_publisher.py`):
+```python
+#!/usr/bin/env python3
+
+import rclpy
+from rclpy.node import Node
+from builtin_interfaces.msg import Time
+
+
+class TimestampPublisher(Node):
+    def __init__(self):
+        super().__init__('timestamp_publisher')
+        self.publisher_ = self.create_publisher(Time, 'timestamp', 10)
+        self.timer = self.create_timer(1.0, self.timer_callback)
+
+    def timer_callback(self):
+        msg = self.get_clock().now().to_msg()
+        self.publisher_.publish(msg)
+        self.get_logger().info(f'Published timestamp: {msg.sec}.{msg.nanosec}')
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = TimestampPublisher()
+    rclpy.spin(node)
+    node.destroy_node()
+    rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+**Subscriber Node** (`timestamp_subscriber.py`):
+```python
+#!/usr/bin/env python3
+
+import rclpy
+from rclpy.node import Node
+from builtin_interfaces.msg import Time
+
+
+class TimestampSubscriber(Node):
+    def __init__(self):
+        super().__init__('timestamp_subscriber')
+        self.subscription = self.create_subscription(
+            Time,
+            'timestamp',
+            self.listener_callback,
+            10)
+
+    def listener_callback(self, msg):
+        self.get_logger().info(f'Received timestamp: {msg.sec}.{msg.nanosec}')
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = TimestampSubscriber()
+    rclpy.spin(node)
+    node.destroy_node()
+    rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+**Maximum Frequency**: The maximum frequency depends on your system's performance and network configuration. For local communication, you can typically achieve hundreds to thousands of Hz. For high-frequency communication, consider using QoS settings optimized for performance.
+
+</details>
+
+## Exercise 2: Service Implementation
+
+**Difficulty**: Intermediate
+
+Implement a service that calculates the distance between two 2D points. Create both the service server and a client that calls the service with sample coordinates.
+
+<details>
+<summary>Click here to view solution</summary>
+
+**Solution**:
+
+First, create a custom service definition (`srv/Distance2D.srv`):
+```
+geometry_msgs/Point point1
+geometry_msgs/Point point2
+---
+float64 distance
+```
+
+**Service Server** (`distance_server.py`):
+```python
+#!/usr/bin/env python3
+
+import math
+from geometry_msgs.msg import Point
+from your_package.srv import Distance2D  # Replace with your package name
+import rclpy
+from rclpy.node import Node
+
+
+class DistanceServer(Node):
+    def __init__(self):
+        super().__init__('distance_server')
+        self.srv = self.create_service(Distance2D, 'calculate_distance', self.calculate_distance)
+
+    def calculate_distance(self, request, response):
+        dx = request.point1.x - request.point2.x
+        dy = request.point1.y - request.point2.y
+        dz = request.point1.z - request.point2.z
+        response.distance = math.sqrt(dx*dx + dy*dy + dz*dz)
+        self.get_logger().info(f'Distance between ({request.point1.x}, {request.point1.y}) and '
+                              f'({request.point2.x}, {request.point2.y}) is {response.distance}')
+        return response
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = DistanceServer()
+    rclpy.spin(node)
+    node.destroy_node()
+    rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+**Service Client** (`distance_client.py`):
+```python
+#!/usr/bin/env python3
+
+from geometry_msgs.msg import Point
+from your_package.srv import Distance2D  # Replace with your package name
+import rclpy
+from rclpy.node import Node
+
+
+class DistanceClient(Node):
+    def __init__(self):
+        super().__init__('distance_client')
+        self.cli = self.create_client(Distance2D, 'calculate_distance')
+        while not self.cli.wait_for_service(timeout_sec=1.0):
+            self.get_logger().info('Service not available, waiting again...')
+
+    def send_request(self, x1, y1, z1, x2, y2, z2):
+        request = Distance2D.Request()
+        request.point1 = Point(x=x1, y=y1, z=z1)
+        request.point2 = Point(x=x2, y=y2, z=z2)
+        future = self.cli.call_async(request)
+        return future
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    client = DistanceClient()
+    
+    future = client.send_request(0.0, 0.0, 0.0, 3.0, 4.0, 0.0)
+    rclpy.spin_until_future_complete(client, future)
+    
+    result = future.result()
+    client.get_logger().info(f'The distance is: {result.distance}')
+    
+    client.destroy_node()
+    rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+</details>
+
+## Exercise 3: Parameter Management
+
+**Difficulty**: Intermediate
+
+Create a node that uses parameters to control its behavior. The node should accept parameters for message content and publishing frequency, and update its behavior when parameters change.
+
+<details>
+<summary>Click here to view solution</summary>
+
+**Solution**:
+
+```python
+#!/usr/bin/env python3
+
+import rclpy
+from rclpy.node import Node
+from rclpy.parameter import Parameter
+from std_msgs.msg import String
+
+
+class ParameterControlledNode(Node):
+    def __init__(self):
+        super().__init__('parameter_controlled_node')
+        
+        # Declare parameters with default values
+        self.declare_parameter('message_content', 'Default message')
+        self.declare_parameter('publish_frequency', 1.0)
+        
+        # Initialize values
+        self.message_content = self.get_parameter('message_content').value
+        self.publish_frequency = self.get_parameter('publish_frequency').value
+        
+        # Create publisher
+        self.publisher = self.create_publisher(String, 'parameter_topic', 10)
+        
+        # Create timer with initial frequency
+        self.timer = self.create_timer(1.0/self.publish_frequency, self.timer_callback)
+        
+        # Add callback for parameter changes
+        self.add_on_set_parameters_callback(self.parameter_callback)
+        
+        self.counter = 0
+        self.get_logger().info(f'Initialized with message: "{self.message_content}" and frequency: {self.publish_frequency}Hz')
+
+    def parameter_callback(self, params):
+        for param in params:
+            if param.name == 'message_content' and param.type_ == Parameter.Type.STRING:
+                self.message_content = param.value
+                self.get_logger().info(f'Updated message content to: "{self.message_content}"')
+            elif param.name == 'publish_frequency' and param.type_ == Parameter.Type.DOUBLE:
+                self.publish_frequency = param.value
+                # Cancel old timer and create new one with updated frequency
+                self.timer.cancel()
+                self.timer = self.create_timer(1.0/self.publish_frequency, self.timer_callback)
+                self.get_logger().info(f'Updated publish frequency to: {self.publish_frequency}Hz')
+        return SetParametersResult(successful=True)
+
+    def timer_callback(self):
+        msg = String()
+        msg.data = f'{self.message_content} - Count: {self.counter}'
+        self.publisher.publish(msg)
+        self.counter += 1
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = ParameterControlledNode()
+    rclpy.spin(node)
+    node.destroy_node()
+    rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+To change parameters at runtime:
+```bash
+ros2 param set /parameter_controlled_node message_content "New message"
+ros2 param set /parameter_controlled_node publish_frequency 2.0
+```
+
+</details>
+
+## Exercise 4: Launch File Configuration
+
+**Difficulty**: Advanced
+
+Create a launch file that starts multiple nodes with different configurations. Include a publisher, a subscriber, and a service server, each with different parameters.
+
+<details>
+<summary>Click here to view solution</summary>
+
+**Solution**:
+
+**Launch File** (`multi_node_launch.py`):
+```python
+from launch import LaunchDescription
+from launch_ros.actions import Node
+
+
+def generate_launch_description():
+    return LaunchDescription([
+        Node(
+            package='your_package',
+            executable='simple_talker',
+            name='talker_1',
+            parameters=[
+                {'message_prefix': 'Talker1'},
+                {'publish_frequency': 1.0}
+            ],
+            remappings=[
+                ('chatter', 'topic_1')
+            ],
+            output='screen'
+        ),
+        Node(
+            package='your_package',
+            executable='simple_talker',
+            name='talker_2',
+            parameters=[
+                {'message_prefix': 'Talker2'},
+                {'publish_frequency': 2.0}
+            ],
+            remappings=[
+                ('chatter', 'topic_2')
+            ],
+            output='screen'
+        ),
+        Node(
+            package='your_package',
+            executable='simple_listener',
+            name='listener',
+            parameters=[
+                {'subscribe_topic': 'topic_1'}
+            ],
+            output='screen'
+        ),
+        Node(
+            package='your_package',
+            executable='simple_server',
+            name='calculation_server',
+            output='screen'
+        )
+    ])
+```
+
+This launch file starts two talkers with different parameters and topics, one listener, and one service server.
+
+</details>
+
+## Exercise 5: QoS Policy Application
+
+**Difficulty**: Advanced
+
+Implement a publisher-subscriber pair that demonstrates different QoS policies. Compare the behavior of reliable vs. best-effort communication under network stress.
+
+<details>
+<summary>Click here to view solution</summary>
+
+**Solution**:
+
+**Publisher with QoS** (`qos_publisher.py`):
+```python
+#!/usr/bin/env python3
+
+import rclpy
+from rclpy.node import Node
+from rclpy.qos import QoSProfile, ReliabilityPolicy, HistoryPolicy
+from std_msgs.msg import String
+
+
+class QoSPublisher(Node):
+    def __init__(self, qos_profile):
+        super().__init__('qos_publisher')
+        self.publisher = self.create_publisher(String, 'qos_chatter', qos_profile)
+        self.timer = self.create_timer(0.1, self.timer_callback)  # 10Hz
+        self.counter = 0
+
+    def timer_callback(self):
+        msg = String()
+        msg.data = f'QoS Message #{self.counter}'
+        self.publisher.publish(msg)
+        self.get_logger().info(f'Published: {msg.data}')
+        self.counter += 1
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    
+    # Create different QoS profiles
+    reliable_qos = QoSProfile(
+        depth=10,
+        reliability=ReliabilityPolicy.RELIABLE,
+        history=HistoryPolicy.KEEP_LAST
+    )
+    
+    best_effort_qos = QoSProfile(
+        depth=10,
+        reliability=ReliabilityPolicy.BEST_EFFORT,
+        history=HistoryPolicy.KEEP_LAST
+    )
+    
+    # Create publisher with reliable QoS
+    node = QoSPublisher(reliable_qos)
+    
+    rclpy.spin(node)
+    node.destroy_node()
+    rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+**Subscriber with QoS** (`qos_subscriber.py`):
+```python
+#!/usr/bin/env python3
+
+import rclpy
+from rclpy.node import Node
+from rclpy.qos import QoSProfile, ReliabilityPolicy, HistoryPolicy
+from std_msgs.msg import String
+
+
+class QoSSubscriber(Node):
+    def __init__(self, qos_profile):
+        super().__init__('qos_subscriber')
+        self.subscription = self.create_subscription(
+            String,
+            'qos_chatter',
+            self.listener_callback,
+            qos_profile
+        )
+        self.message_count = 0
+
+    def listener_callback(self, msg):
+        self.message_count += 1
+        self.get_logger().info(f'Received: {msg.data} (Total: {self.message_count})')
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    
+    # Use the same QoS profile as the publisher
+    qos_profile = QoSProfile(
+        depth=10,
+        reliability=ReliabilityPolicy.RELIABLE,  # Change to BEST_EFFORT to test differences
+        history=HistoryPolicy.KEEP_LAST
+    )
+    
+    node = QoSSubscriber(qos_profile)
+    
+    rclpy.spin(node)
+    node.destroy_node()
+    rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+**Key Differences**:
+- Reliable: Guarantees delivery of messages, but may have higher latency
+- Best-effort: Does not guarantee delivery, but typically has lower latency
+- Under network stress, reliable communication will buffer messages while best-effort may drop them
+
+</details>
+
+## Challenge Project: Robot Control System
+
+**Difficulty**: Advanced
+
+Design a complete robot control system using ROS 2 concepts. Your system should include:
+1. A sensor node that publishes robot state
+2. A controller node that subscribes to state and publishes commands
+3. A service for requesting specific robot actions
+4. Parameters to configure robot behavior
+5. A launch file to start the entire system
+
+<details>
+<summary>Click here to view solution</summary>
+
+**Solution**:
+
+**Robot State Publisher** (`robot_state_publisher.py`):
+```python
+#!/usr/bin/env python3
+
+import rclpy
+from rclpy.node import Node
+from sensor_msgs.msg import JointState
+from geometry_msgs.msg import Twist
+import math
+
+
+class RobotStatePublisher(Node):
+    def __init__(self):
+        super().__init__('robot_state_publisher')
+        self.publisher = self.create_publisher(JointState, 'robot_state', 10)
+        self.subscription = self.create_subscription(
+            Twist, 'cmd_vel', self.cmd_vel_callback, 10)
+        
+        self.timer = self.create_timer(0.05, self.timer_callback)  # 20Hz
+        self.position = 0.0
+        self.velocity = 0.0
+
+    def cmd_vel_callback(self, msg):
+        # Update velocity based on command
+        self.velocity = msg.linear.x
+
+    def timer_callback(self):
+        msg = JointState()
+        msg.header.stamp = self.get_clock().now().to_msg()
+        msg.name = ['joint1', 'joint2']
+        msg.position = [self.position, self.position * 0.5]
+        msg.velocity = [self.velocity, self.velocity * 0.5]
+        
+        self.publisher.publish(msg)
+        
+        # Update position based on velocity
+        self.position += self.velocity * 0.05  # dt = 0.05s
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = RobotStatePublisher()
+    rclpy.spin(node)
+    node.destroy_node()
+    rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+**Robot Controller** (`robot_controller.py`):
+```python
+#!/usr/bin/env python3
+
+import rclpy
+from rclpy.node import Node
+from sensor_msgs.msg import JointState
+from geometry_msgs.msg import Twist
+from std_msgs.msg import Float64
+
+
+class RobotController(Node):
+    def __init__(self):
+        super().__init__('robot_controller')
+        self.subscription = self.create_subscription(
+            JointState, 'robot_state', self.state_callback, 10)
+        self.publisher = self.create_publisher(Twist, 'cmd_vel', 10)
+        
+        # Declare parameters
+        self.declare_parameter('target_position', 1.0)
+        self.target_position = self.get_parameter('target_position').value
+
+    def state_callback(self, msg):
+        # Simple proportional controller
+        current_pos = msg.position[0] if msg.position else 0.0
+        error = self.target_position - current_pos
+        
+        cmd = Twist()
+        cmd.linear.x = max(min(error * 0.5, 1.0), -1.0)  # Limit velocity
+        cmd.angular.z = 0.0
+        
+        self.publisher.publish(cmd)
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = RobotController()
+    rclpy.spin(node)
+    node.destroy_node()
+    rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+**Action Service** (`robot_action_server.py`):
+```python
+#!/usr/bin/env python3
+
+from your_package.srv import RobotAction  # Custom service
+import rclpy
+from rclpy.node import Node
+
+
+class RobotActionServer(Node):
+    def __init__(self):
+        super().__init__('robot_action_server')
+        self.srv = self.create_service(RobotAction, 'robot_action', self.action_callback)
+
+    def action_callback(self, request, response):
+        action = request.action
+        if action == 'HOME':
+            # Send home command
+            response.success = True
+            response.message = 'Homing sequence initiated'
+        elif action == 'STOP':
+            # Send stop command
+            response.success = True
+            response.message = 'Robot stopped'
+        else:
+            response.success = False
+            response.message = f'Unknown action: {action}'
+        
+        return response
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = RobotActionServer()
+    rclpy.spin(node)
+    node.destroy_node()
+    rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+**Launch File** (`robot_system_launch.py`):
+```python
+from launch import LaunchDescription
+from launch_ros.actions import Node
+
+
+def generate_launch_description():
+    return LaunchDescription([
+        Node(
+            package='your_package',
+            executable='robot_state_publisher',
+            name='state_publisher',
+            output='screen'
+        ),
+        Node(
+            package='your_package',
+            executable='robot_controller',
+            name='controller',
+            parameters=[
+                {'target_position': 2.0}
+            ],
+            output='screen'
+        ),
+        Node(
+            package='your_package',
+            executable='robot_action_server',
+            name='action_server',
+            output='screen'
+        )
+    ])
+```
+
+This system demonstrates a complete robot control architecture with state feedback, closed-loop control, and action services.
+
+</details>

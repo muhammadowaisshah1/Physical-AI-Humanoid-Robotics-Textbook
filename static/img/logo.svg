@@ -1,0 +1,104 @@
+<svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Main gradient for book -->
+    <linearGradient id="bookGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b82f6" />
+      <stop offset="50%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+
+    <!-- Accent gradient for robot elements -->
+    <linearGradient id="robotGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22d3ee" />
+      <stop offset="100%" stop-color="#0ea5e9" />
+    </linearGradient>
+
+    <!-- Glow effect -->
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Shadow -->
+    <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+
+  <g transform="translate(60, 60)">
+    <!-- Open Book Base -->
+    <g filter="url(#shadow)">
+      <!-- Left page -->
+      <path d="M -35 -15 Q -35 -25, -25 -28 L -5 -28 L -5 25 L -25 22 Q -35 20, -35 10 Z"
+            fill="url(#bookGradient)" opacity="0.9"/>
+
+      <!-- Right page -->
+      <path d="M 5 -28 L 25 -28 Q 35 -25, 35 -15 L 35 10 Q 35 20, 25 22 L 5 25 Z"
+            fill="url(#bookGradient)" opacity="0.95"/>
+
+      <!-- Book spine/center -->
+      <rect x="-5" y="-28" width="10" height="53" fill="#1e40af" opacity="0.8"/>
+
+      <!-- Page lines on left -->
+      <line x1="-28" y1="-18" x2="-12" y2="-18" stroke="#93c5fd" stroke-width="1.5" opacity="0.6"/>
+      <line x1="-28" y1="-10" x2="-12" y2="-10" stroke="#93c5fd" stroke-width="1.5" opacity="0.6"/>
+      <line x1="-28" y1="-2" x2="-12" y2="-2" stroke="#93c5fd" stroke-width="1.5" opacity="0.6"/>
+      <line x1="-28" y1="6" x2="-12" y2="6" stroke="#93c5fd" stroke-width="1.5" opacity="0.6"/>
+    </g>
+
+    <!-- Robot Head integrated into book -->
+    <g filter="url(#glow)">
+      <!-- Robot head circle -->
+      <circle cx="0" cy="-35" r="18" fill="url(#robotGradient)" opacity="0.95"/>
+      <circle cx="0" cy="-35" r="18" fill="none" stroke="#fff" stroke-width="2" opacity="0.3"/>
+
+      <!-- Robot eyes (AI-like) -->
+      <circle cx="-6" cy="-37" r="2.5" fill="#fff"/>
+      <circle cx="6" cy="-37" r="2.5" fill="#fff"/>
+
+      <!-- Digital smile/interface -->
+      <path d="M -8 -30 Q 0 -26, 8 -30" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+      <!-- Antenna with signal -->
+      <line x1="0" y1="-53" x2="0" y2="-58" stroke="url(#robotGradient)" stroke-width="2.5"/>
+      <circle cx="0" cy="-60" r="3" fill="#22d3ee" filter="url(#glow)"/>
+
+      <!-- Signal waves -->
+      <path d="M -8 -58 Q -8 -62, -4 -62" stroke="#22d3ee" stroke-width="1.5" fill="none" opacity="0.6"/>
+      <path d="M 8 -58 Q 8 -62, 4 -62" stroke="#22d3ee" stroke-width="1.5" fill="none" opacity="0.6"/>
+    </g>
+
+    <!-- AI Circuit pattern on right page -->
+    <g opacity="0.4">
+      <circle cx="15" cy="-15" r="2" fill="#22d3ee"/>
+      <circle cx="25" cy="-8" r="2" fill="#22d3ee"/>
+      <circle cx="15" cy="0" r="2" fill="#22d3ee"/>
+      <line x1="15" y1="-15" x2="25" y2="-8" stroke="#22d3ee" stroke-width="1"/>
+      <line x1="25" y1="-8" x2="15" y2="0" stroke="#22d3ee" stroke-width="1"/>
+    </g>
+
+    <!-- Robotic arms holding the book -->
+    <g opacity="0.8">
+      <!-- Left arm -->
+      <path d="M -35 -5 L -42 0 L -42 8 L -38 10" stroke="url(#robotGradient)" stroke-width="3"
+            fill="none" stroke-linecap="round"/>
+      <circle cx="-38" cy="10" r="3" fill="url(#robotGradient)"/>
+
+      <!-- Right arm -->
+      <path d="M 35 -5 L 42 0 L 42 8 L 38 10" stroke="url(#robotGradient)" stroke-width="3"
+            fill="none" stroke-linecap="round"/>
+      <circle cx="38" cy="10" r="3" fill="url(#robotGradient)"/>
+    </g>
+
+    <!-- Decorative tech elements -->
+    <g opacity="0.3">
+      <circle cx="-40" cy="-20" r="1.5" fill="#22d3ee"/>
+      <circle cx="40" cy="-20" r="1.5" fill="#22d3ee"/>
+      <circle cx="-40" cy="15" r="1.5" fill="#22d3ee"/>
+      <circle cx="40" cy="15" r="1.5" fill="#22d3ee"/>
+    </g>
+  </g>
+</svg>

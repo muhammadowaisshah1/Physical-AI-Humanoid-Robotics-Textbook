@@ -1,0 +1,79 @@
+<svg width="400" height="300" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGradient3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7c2d12"/>
+      <stop offset="50%" stop-color="#c2410c"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <linearGradient id="simGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb923c"/>
+      <stop offset="100%" stop-color="#fdba74"/>
+    </linearGradient>
+    <filter id="glow3">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="400" height="300" fill="url(#bgGradient3)"/>
+
+  <!-- Grid floor (simulation environment) -->
+  <g opacity="0.3">
+    <line x1="0" y1="200" x2="400" y2="200" stroke="#fdba74" stroke-width="2"/>
+    <line x1="0" y1="220" x2="400" y2="220" stroke="#fdba74" stroke-width="1.5"/>
+    <line x1="0" y1="240" x2="400" y2="240" stroke="#fdba74" stroke-width="1"/>
+    <line x1="0" y1="260" x2="400" y2="260" stroke="#fdba74" stroke-width="0.5"/>
+
+    <line x1="100" y1="200" x2="80" y2="280" stroke="#fdba74" stroke-width="1"/>
+    <line x1="200" y1="200" x2="180" y2="280" stroke="#fdba74" stroke-width="1"/>
+    <line x1="300" y1="200" x2="280" y2="280" stroke="#fdba74" stroke-width="1"/>
+  </g>
+
+  <!-- 3D Cube (representing simulation object) -->
+  <g transform="translate(200, 120)">
+    <!-- Front face -->
+    <path d="M -40 -20 L 40 -20 L 40 60 L -40 60 Z" fill="url(#simGradient)" filter="url(#glow3)"/>
+
+    <!-- Top face -->
+    <path d="M -40 -20 L 0 -50 L 80 -50 L 40 -20 Z" fill="#fb923c" opacity="0.8"/>
+
+    <!-- Right face -->
+    <path d="M 40 -20 L 80 -50 L 80 30 L 40 60 Z" fill="#f97316" opacity="0.9"/>
+
+    <!-- Wireframe overlay -->
+    <g stroke="#fff" stroke-width="2" fill="none" opacity="0.4">
+      <path d="M -40 -20 L 40 -20 L 40 60 L -40 60 Z"/>
+      <path d="M -40 -20 L 0 -50 L 80 -50 L 40 -20"/>
+      <path d="M 40 -20 L 80 -50 L 80 30 L 40 60"/>
+      <line x1="0" y1="-50" x2="0" y2="30"/>
+      <line x1="80" y1="-50" x2="80" y2="30"/>
+    </g>
+  </g>
+
+  <!-- Robot in simulation -->
+  <g transform="translate(120, 160)">
+    <circle cx="0" cy="0" r="15" fill="#fdba74" filter="url(#glow3)"/>
+    <rect x="-10" y="-5" width="20" height="25" rx="3" fill="#fb923c"/>
+    <circle cx="-5" cy="-3" r="2" fill="#7c2d12"/>
+    <circle cx="5" cy="-3" r="2" fill="#7c2d12"/>
+  </g>
+
+  <!-- Coordinate axes -->
+  <g transform="translate(50, 250)" opacity="0.7">
+    <line x1="0" y1="0" x2="40" y2="0" stroke="#ef4444" stroke-width="3"/>
+    <line x1="0" y1="0" x2="0" y2="-40" stroke="#22c55e" stroke-width="3"/>
+    <line x1="0" y1="0" x2="25" y2="25" stroke="#3b82f6" stroke-width="3"/>
+    <text x="45" y="5" font-family="Arial" font-size="14" fill="#ef4444">X</text>
+    <text x="5" y="-42" font-family="Arial" font-size="14" fill="#22c55e">Y</text>
+    <text x="28" y="35" font-family="Arial" font-size="14" fill="#3b82f6">Z</text>
+  </g>
+
+  <!-- Simulation particles -->
+  <circle cx="320" cy="80" r="4" fill="#fdba74" opacity="0.8"/>
+  <circle cx="350" cy="120" r="3" fill="#fb923c" opacity="0.7"/>
+  <circle cx="280" cy="100" r="5" fill="#fdba74" opacity="0.6"/>
+</svg>

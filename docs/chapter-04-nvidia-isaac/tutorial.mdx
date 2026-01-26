@@ -1,0 +1,865 @@
+---
+sidebar_position: 5
+description: Hands-on tutorial with code examples for Chapter 4 - NVIDIA Isaac Sim
+---
+
+# Hands-On Tutorial: NVIDIA Isaac Sim and AI Perception
+
+In this tutorial, we'll explore NVIDIA Isaac Sim by creating a complete AI perception pipeline. You'll learn to set up a simulation environment, configure sensors, and implement AI perception algorithms.
+
+## Prerequisites
+
+Before starting this tutorial, ensure you have:
+- NVIDIA Isaac Sim installed and properly configured
+- A compatible GPU with CUDA support
+- ROS 2 Humble with Isaac ROS packages installed
+- Basic knowledge of Python and deep learning concepts
+
+## Step 1: Setting Up Isaac Sim Environment
+
+First, let's create a basic simulation environment with a robot and sensors:
+
+### Creating a Simple Robot Model
+
+Create a directory for our robot model:
+
+```bash
+mkdir -p ~/isaac_ws/src/my_robot/models/my_robot
+cd ~/isaac_ws/src/my_robot/models/my_robot
+```
+
+Create the robot's URDF file (`my_robot.urdf`):
+
+```xml
+<?xml version="1.0"?>
+<robot name="my_robot">
+  <!-- Base Link -->
+  <link name="base_link">
+    <visual>
+      <geometry>
+        <box size="0.5 0.3 0.2"/>
+      </geometry>
+      <material name="blue">
+        <color rgba="0 0 1 0.8"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.5 0.3 0.2"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="10.0"/>
+      <inertia ixx="0.4" ixy="0.0" ixz="0.0" iyy="0.6" iyz="0.0" izz="0.5"/>
+    </inertial>
+  </link>
+
+  <!-- Left Wheel -->
+  <link name="left_wheel">
+    <visual>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0 0 0 1"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="1.0"/>
+      <inertia ixx="0.01" ixy="0.0" ixz="0.0" iyy="0.01" iyz="0.0" izz="0.02"/>
+    </inertial>
+  </link>
+
+  <!-- Right Wheel -->
+  <link name="right_wheel">
+    <visual>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0 0 0 1"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="1.0"/>
+      <inertia ixx="0.01" ixy="0.0" ixz="0.0" iyy="0.01" iyz="0.0" izz="0.02"/>
+    </inertial>
+  </link>
+
+  <!-- Camera -->
+  <link name="camera_link">
+    <visual>
+      <geometry>
+        <box size="0.05 0.05 0.05"/>
+      </geometry>
+      <material name="red">
+        <color rgba="1 0 0 0.8"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.05 0.05 0.05"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.001" ixy="0.0" ixz="0.0" iyy="0.001" iyz="0.0" izz="0.001"/>
+    </inertial>
+  </link>
+
+  <!-- Joints -->
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_wheel"/>
+    <origin xyz="0.15 0.15 0" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="right_wheel"/>
+    <origin xyz="0.15 -0.15 0" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="0.2 0 0.1" rpy="0 0 0"/>
+  </joint>
+</robot>
+```
+
+## Step 2: Creating an Isaac Sim World
+
+Create a world file that includes our robot and a simple environment:
+
+```bash
+mkdir -p ~/isaac_ws/src/my_robot/worlds
+cd ~/isaac_ws/src/my_robot/worlds
+```
+
+Create `simple_perception_world.usd`:
+
+```usd
+#usda 1.0
+
+def Xform "World"
+{
+    def Xform "Robot"
+    {
+        def Xform "my_robot"
+        {
+            # Robot will be imported from URDF
+        }
+    }
+    
+    def Xform "Environment"
+    {
+        def Xform "GroundPlane"
+        {
+            def Scope "colliders"
+            {
+                def Capsule "plane_collision"
+                {
+                    uniform token physics:approximation = "convexDecomposition"
+                    float3[] points = [(0, 0, 0), (0, 0, 1)]
+                    float radius = 50
+                }
+            }
+            def Mesh "VisualMesh"
+            {
+                int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+                int[] faceVertexIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+                float3[] normals = [(0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0)]
+                float3[] points = [(-50, 0, -50), (-50, 0, 50), (50, 0, 50), (50, 0, -50), (-50, 50, -50), (-50, 50, 50), (50, 50, 50), (50, 50, -50), (50, 0, -50), (50, 0, 50), (50, 50, 50), (50, 50, -50), (-50, 0, 50), (-50, 0, -50), (-50, 50, -50), (-50, 50, 50), (50, 50, -50), (-50, 50, -50), (-50, 50, 50), (50, 50, 50), (-50, 0, -50), (50, 0, -50), (50, 0, 50), (-50, 0, 50)]
+                int[][] uvSets.texCoord = [[(0, 0), (0, 1), (1, 1), (1, 0)], [(0, 0), (0, 1), (1, 1), (1, 0)], [(0, 0), (0, 1), (1, 1), (1, 0)], [(0, 0), (0, 1), (1, 1), (1, 0)], [(0, 0), (0, 1), (1, 1), (1, 0)], [(0, 0), (0, 1), (1, 1), (1, 0)]]
+            }
+            
+            def Xform "DomeLight"
+            {
+                def DomeLight "dome_light"
+                {
+                    float intensity = 500
+                    color3f color = (1, 1, 1)
+                    bool visible = 1
+                }
+            }
+        }
+        
+        def Xform "Obstacles"
+        {
+            def Xform "table"
+            {
+                def Mesh "table_visual"
+                {
+                    cylinderRadius = 0.1
+                    extent = [(-0.4, -0.4, 0), (0.4, 0.4, 0.8)]
+                }
+                
+                def Capsule "table_collision"
+                {
+                    uniform token physics:approximation = "convexDecomposition"
+                    float3[] points = [(0, 0, 0), (0, 0, 0.8)]
+                    float radius = 0.4
+                }
+            }
+            
+            def Xform "box"
+            {
+                def Mesh "box_visual"
+                {
+                    extent = [(-0.1, -0.1, -0.1), (0.1, 0.1, 0.1)]
+                }
+                
+                def Cuboid "box_collision"
+                {
+                    extent = [(-0.1, -0.1, -0.1), (0.1, 0.1, 0.1)]
+                }
+            }
+        }
+    }
+}
+```
+
+## Step 3: Creating a Perception Node
+
+Now let's create a ROS 2 node that will process camera data from Isaac Sim:
+
+```bash
+mkdir -p ~/isaac_ws/src/my_robot/my_robot_perception/my_robot_perception
+cd ~/isaac_ws/src/my_robot/my_robot_perception/my_robot_perception
+```
+
+Create `object_detector.py`:
+
+```python
+#!/usr/bin/env python3
+
+"""
+Simple object detection node for Isaac Sim tutorial
+"""
+
+import rclpy
+from rclpy.node import Node
+from sensor_msgs.msg import Image
+from cv_bridge import CvBridge
+import cv2
+import numpy as np
+
+
+class IsaacObjectDetector(Node):
+    """
+    A simple object detector that processes camera images from Isaac Sim.
+    """
+    
+    def __init__(self):
+        super().__init__('isaac_object_detector')
+        
+        # Create subscription to camera image
+        self.subscription = self.create_subscription(
+            Image,
+            '/camera/image_raw',
+            self.image_callback,
+            10
+        )
+        
+        # Create publisher for annotated image
+        self.annotated_publisher = self.create_publisher(
+            Image,
+            '/camera/image_annotated',
+            10
+        )
+        
+        # Initialize OpenCV bridge
+        self.bridge = CvBridge()
+        
+        self.get_logger().info('Isaac Object Detector node initialized')
+
+    def image_callback(self, msg):
+        """
+        Process incoming camera image and detect objects.
+        """
+        try:
+            # Convert ROS Image message to OpenCV image
+            cv_image = self.bridge.imgmsg_to_cv2(msg, desired_encoding='bgr8')
+            
+            # Simple color-based object detection (for demonstration)
+            hsv = cv2.cvtColor(cv_image, cv2.COLOR_BGR2HSV)
+            
+            # Define range for red color (in HSV)
+            lower_red = np.array([0, 50, 50])
+            upper_red = np.array([10, 255, 255])
+            mask1 = cv2.inRange(hsv, lower_red, upper_red)
+            
+            # Upper red range (HSV wraps around)
+            lower_red = np.array([170, 50, 50])
+            upper_red = np.array([180, 255, 255])
+            mask2 = cv2.inRange(hsv, lower_red, upper_red)
+            
+            # Combine masks
+            mask = mask1 + mask2
+            
+            # Find contours
+            contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+            
+            # Draw bounding boxes around detected objects
+            annotated_image = cv_image.copy()
+            for contour in contours:
+                if cv2.contourArea(contour) > 500:  # Filter small contours
+                    x, y, w, h = cv2.boundingRect(contour)
+                    cv2.rectangle(annotated_image, (x, y), (x+w, y+h), (0, 255, 0), 2)
+                    cv2.putText(annotated_image, 'RED_OBJECT', (x, y-10), 
+                               cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
+            
+            # Publish annotated image
+            annotated_msg = self.bridge.cv2_to_imgmsg(annotated_image, encoding='bgr8')
+            annotated_msg.header = msg.header
+            self.annotated_publisher.publish(annotated_msg)
+            
+            # Log detection info
+            self.get_logger().info(f'Detected {len(contours)} red objects')
+            
+        except Exception as e:
+            self.get_logger().error(f'Error processing image: {str(e)}')
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    
+    detector = IsaacObjectDetector()
+    
+    try:
+        rclpy.spin(detector)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        detector.destroy_node()
+        rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+## Step 4: Creating a Launch File
+
+Create a launch file to bring up the simulation and perception nodes:
+
+```bash
+mkdir -p ~/isaac_ws/src/my_robot/my_robot_perception/launch
+cd ~/isaac_ws/src/my_robot/my_robot_perception/launch
+```
+
+Create `isaac_perception_tutorial.launch.py`:
+
+```python
+from launch import LaunchDescription
+from launch.actions import IncludeLaunchDescription
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import PathJoinSubstitution
+from launch_ros.actions import Node
+from launch_ros.substitutions import FindPackageShare
+
+
+def generate_launch_description():
+    # Launch Isaac Sim with our world
+    isaac_sim = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource([
+            PathJoinSubstitution([
+                FindPackageShare('isaac_sim_core'),
+                'launch',
+                'isaac_sim.launch.py'
+            ])
+        ]),
+        launch_arguments={
+            'headless': 'False',
+            'rendering': 'True',
+            'world_url': PathJoinSubstitution([
+                FindPackageShare('my_robot'),
+                'worlds',
+                'simple_perception_world.usd'
+            ])
+        }.items()
+    )
+
+    # Robot state publisher to publish URDF
+    robot_state_publisher = Node(
+        package='robot_state_publisher',
+        executable='robot_state_publisher',
+        name='robot_state_publisher',
+        parameters=[{
+            'robot_description': PathJoinSubstitution([
+                FindPackageShare('my_robot'),
+                'models',
+                'my_robot',
+                'my_robot.urdf'
+            ])
+        }]
+    )
+
+    # Object detection node
+    object_detector = Node(
+        package='my_robot_perception',
+        executable='object_detector',
+        name='object_detector',
+        output='screen'
+    )
+
+    return LaunchDescription([
+        isaac_sim,
+        robot_state_publisher,
+        object_detector
+    ])
+```
+
+## Step 5: Creating a Synthetic Data Generation Script
+
+Create a script to generate synthetic training data:
+
+```bash
+cd ~/isaac_ws/src/my_robot/my_robot_perception/my_robot_perception
+```
+
+Create `synthetic_data_generator.py`:
+
+```python
+#!/usr/bin/env python3
+
+"""
+Script to generate synthetic training data using Isaac Sim
+"""
+
+import omni
+from omni.isaac.core import World
+from omni.isaac.core.utils.stage import add_reference_to_stage
+from omni.isaac.core.utils.nucleus import get_assets_root_path
+from omni.isaac.core.utils.prims import get_prim_at_path
+from omni.isaac.synthetic_utils import SyntheticDataHelper
+import numpy as np
+import cv2
+import os
+
+
+class SyntheticDataGenerator:
+    """
+    Class to generate synthetic training data using Isaac Sim
+    """
+    
+    def __init__(self):
+        # Initialize Isaac Sim world
+        self.world = World(stage_units_in_meters=1.0)
+        
+        # Add robot to the stage
+        self.robot_path = "/World/Robot/my_robot"
+        add_reference_to_stage(
+            usd_path="path/to/your/robot.usd",  # Replace with actual path
+            prim_path=self.robot_path
+        )
+        
+        # Initialize synthetic data helper
+        self.sd_helper = SyntheticDataHelper()
+        
+        # Create output directory
+        self.output_dir = "~/synthetic_data_output"
+        os.makedirs(self.output_dir, exist_ok=True)
+        
+    def generate_dataset(self, num_samples=100):
+        """
+        Generate synthetic dataset with various configurations
+        """
+        for i in range(num_samples):
+            # Randomize environment
+            self.randomize_environment()
+            
+            # Step the world to update simulation
+            self.world.step(render=True)
+            
+            # Capture RGB and depth images
+            rgb_data = self.sd_helper.get_rgb_data()
+            depth_data = self.sd_helper.get_depth_data()
+            seg_data = self.sd_helper.get_segmentation_data()
+            
+            # Save data with annotations
+            self.save_sample(rgb_data, depth_data, seg_data, i)
+            
+            print(f"Generated sample {i+1}/{num_samples}")
+    
+    def randomize_environment(self):
+        """
+        Randomize environment parameters for domain randomization
+        """
+        # Randomize lighting
+        dome_light = get_prim_at_path("/World/Environment/DomeLight/dome_light")
+        if dome_light:
+            # Randomize intensity and color slightly
+            intensity = np.random.uniform(300, 700)
+            dome_light.GetAttribute("intensity").Set(intensity)
+            
+        # Randomize object positions
+        # Add code to randomly position objects in the scene
+        
+    def save_sample(self, rgb_data, depth_data, seg_data, idx):
+        """
+        Save a sample with RGB, depth, and segmentation data
+        """
+        # Save RGB image
+        rgb_path = os.path.join(self.output_dir, f"rgb_{idx:04d}.png")
+        cv2.imwrite(rgb_path, cv2.cvtColor(rgb_data, cv2.COLOR_RGB2BGR))
+        
+        # Save depth data
+        depth_path = os.path.join(self.output_dir, f"depth_{idx:04d}.npy")
+        np.save(depth_path, depth_data)
+        
+        # Save segmentation data
+        seg_path = os.path.join(self.output_dir, f"seg_{idx:04d}.png")
+        cv2.imwrite(seg_path, seg_data)
+        
+    def run(self):
+        """
+        Main execution function
+        """
+        try:
+            # Play the world
+            self.world.play()
+            
+            # Generate dataset
+            self.generate_dataset()
+            
+            print("Synthetic dataset generation completed!")
+            
+        finally:
+            # Cleanup
+            self.world.stop()
+
+
+def main():
+    generator = SyntheticDataGenerator()
+    generator.run()
+
+
+if __name__ == "__main__":
+    main()
+```
+
+## Step 6: Isaac ROS Integration
+
+Now let's create a more advanced perception pipeline using Isaac ROS packages:
+
+Create `isaac_perception_pipeline.py`:
+
+```python
+#!/usr/bin/env python3
+
+"""
+Advanced perception pipeline using Isaac ROS packages
+"""
+
+import rclpy
+from rclpy.node import Node
+from sensor_msgs.msg import Image, CameraInfo
+from vision_msgs.msg import Detection2DArray
+from geometry_msgs.msg import Point
+from cv_bridge import CvBridge
+import cv2
+import numpy as np
+
+
+class IsaacPerceptionPipeline(Node):
+    """
+    Advanced perception pipeline using Isaac ROS packages concepts
+    """
+    
+    def __init__(self):
+        super().__init__('isaac_perception_pipeline')
+        
+        # Create subscriptions
+        self.image_sub = self.create_subscription(
+            Image,
+            '/camera/image_raw',
+            self.image_callback,
+            10
+        )
+        
+        self.camera_info_sub = self.create_subscription(
+            CameraInfo,
+            '/camera/camera_info',
+            self.camera_info_callback,
+            10
+        )
+        
+        # Create publishers
+        self.detection_pub = self.create_publisher(
+            Detection2DArray,
+            '/camera/detections',
+            10
+        )
+        
+        self.depth_detection_pub = self.create_publisher(
+            Image,
+            '/camera/depth_detection_overlay',
+            10
+        )
+        
+        # Initialize OpenCV bridge
+        self.bridge = CvBridge()
+        
+        # Camera parameters (will be updated from camera_info)
+        self.camera_matrix = None
+        self.distortion_coeffs = None
+        
+        self.get_logger().info('Isaac Perception Pipeline initialized')
+
+    def camera_info_callback(self, msg):
+        """
+        Update camera parameters from camera info
+        """
+        self.camera_matrix = np.array(msg.k).reshape(3, 3)
+        self.distortion_coeffs = np.array(msg.d)
+        
+    def image_callback(self, msg):
+        """
+        Process image and perform object detection
+        """
+        try:
+            # Convert ROS Image to OpenCV
+            cv_image = self.bridge.imgmsg_to_cv2(msg, desired_encoding='bgr8')
+            
+            # Perform object detection (simplified example)
+            detections = self.detect_objects(cv_image)
+            
+            # Create detection message
+            detection_msg = Detection2DArray()
+            detection_msg.header = msg.header
+            
+            for detection in detections:
+                # Add to detection array
+                pass  # Implementation would add detection objects to message
+                
+            # Publish detections
+            self.detection_pub.publish(detection_msg)
+            
+            # Create overlay image with detections
+            overlay_image = self.create_detection_overlay(cv_image, detections)
+            overlay_msg = self.bridge.cv2_to_imgmsg(overlay_image, encoding='bgr8')
+            overlay_msg.header = msg.header
+            self.depth_detection_pub.publish(overlay_msg)
+            
+        except Exception as e:
+            self.get_logger().error(f'Error in image callback: {str(e)}')
+
+    def detect_objects(self, image):
+        """
+        Detect objects in the image
+        """
+        # This is a simplified example - in practice, you would use
+        # a trained neural network or Isaac ROS perception packages
+        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+        
+        # Example: Detect circles using Hough transform
+        circles = cv2.HoughCircles(
+            gray,
+            cv2.HOUGH_GRADIENT,
+            dp=1,
+            min_dist=50,
+            param1=50,
+            param2=30,
+            min_radius=10,
+            max_radius=100
+        )
+        
+        detections = []
+        if circles is not None:
+            circles = np.round(circles[0, :]).astype("int")
+            for (x, y, r) in circles:
+                detections.append({
+                    'center': (x, y),
+                    'radius': r,
+                    'bbox': (x-r, y-r, 2*r, 2*r)
+                })
+        
+        return detections
+
+    def create_detection_overlay(self, image, detections):
+        """
+        Create an image overlay with detection bounding boxes
+        """
+        overlay = image.copy()
+        
+        for detection in detections:
+            center = detection['center']
+            radius = detection['radius']
+            bbox = detection['bbox']
+            
+            # Draw circle
+            cv2.circle(overlay, center, radius, (0, 255, 0), 2)
+            
+            # Draw bounding box
+            x, y, w, h = bbox
+            cv2.rectangle(overlay, (x, y), (x+w, y+h), (255, 0, 0), 2)
+            
+            # Add label
+            cv2.putText(overlay, 'CIRCLE', (x, y-10), 
+                       cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 0, 0), 2)
+        
+        return overlay
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    
+    pipeline = IsaacPerceptionPipeline()
+    
+    try:
+        rclpy.spin(pipeline)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        pipeline.destroy_node()
+        rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+## Step 7: Running the Simulation
+
+To run the complete simulation with perception pipeline:
+
+1. **Build the workspace**:
+```bash
+cd ~/isaac_ws
+colcon build --packages-select my_robot my_robot_perception
+source install/setup.bash
+```
+
+2. **Launch the simulation**:
+```bash
+ros2 launch my_robot_perception isaac_perception_tutorial.launch.py
+```
+
+3. **In another terminal, visualize the results**:
+```bash
+# View the annotated camera feed
+ros2 run rqt_image_view rqt_image_view /camera/image_annotated
+
+# Or use RViz2
+ros2 run rviz2 rviz2
+```
+
+## Step 8: Validating the Perception System
+
+To validate the perception system, create a simple evaluation script:
+
+```bash
+cd ~/isaac_ws/src/my_robot/my_robot_perception/my_robot_perception
+```
+
+Create `perception_validator.py`:
+
+```python
+#!/usr/bin/env python3
+
+"""
+Validation script for the perception system
+"""
+
+import rclpy
+from rclpy.node import Node
+from sensor_msgs.msg import Image
+from vision_msgs.msg import Detection2DArray
+from cv_bridge import CvBridge
+import cv2
+import numpy as np
+
+
+class PerceptionValidator(Node):
+    """
+    Validates the perception system by comparing detections to ground truth
+    """
+    
+    def __init__(self):
+        super().__init__('perception_validator')
+        
+        # Subscribe to camera and detections
+        self.image_sub = self.create_subscription(
+            Image,
+            '/camera/image_raw',
+            self.image_callback,
+            10
+        )
+        
+        self.detection_sub = self.create_subscription(
+            Detection2DArray,
+            '/camera/detections',
+            self.detection_callback,
+            10
+        )
+        
+        self.bridge = CvBridge()
+        
+        # Statistics
+        self.total_frames = 0
+        self.detection_accuracy = 0.0
+        
+        self.get_logger().info('Perception Validator initialized')
+
+    def image_callback(self, msg):
+        """
+        Process image for validation
+        """
+        self.total_frames += 1
+        
+        # In a real validation system, you would compare
+        # detections to ground truth annotations
+        if self.total_frames % 100 == 0:
+            self.get_logger().info(f'Processed {self.total_frames} frames')
+    
+    def detection_callback(self, msg):
+        """
+        Process detection results
+        """
+        # Validate detection results
+        num_detections = len(msg.detections)
+        self.get_logger().info(f'Received {num_detections} detections')
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    
+    validator = PerceptionValidator()
+    
+    try:
+        rclpy.spin(validator)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        validator.destroy_node()
+        rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+```
+
+## Summary
+
+In this tutorial, you've learned to:
+1. Create a robot model for Isaac Sim
+2. Set up a simulation environment with sensors
+3. Implement a perception pipeline using ROS 2
+4. Generate synthetic training data
+5. Validate perception results
+
+These skills form the foundation for developing more complex AI perception systems in Isaac Sim. In the next chapter, we'll explore advanced perception techniques and how to integrate them with humanoid robotics systems.
