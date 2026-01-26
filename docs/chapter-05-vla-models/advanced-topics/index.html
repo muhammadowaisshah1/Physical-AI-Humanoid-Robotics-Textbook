@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="docs-wrapper plugin-docs plugin-id-default docs-version-current docs-doc-page docs-doc-id-chapter-05-vla-models/advanced-topics" data-has-hydrated="false">
+<head>
+<meta charset="UTF-8">
+<meta name="generator" content="Docusaurus v3.9.2">
+<title data-rh="true">Advanced Topics in Vision-Language-Action Models | Physical AI &amp; Humanoid Robotics</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:image" content="https://physical-ai-textbook.com/img/docusaurus-social-card.jpg"><meta data-rh="true" name="twitter:image" content="https://physical-ai-textbook.com/img/docusaurus-social-card.jpg"><meta data-rh="true" property="og:url" content="https://physical-ai-textbook.com/docs/chapter-05-vla-models/advanced-topics"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Advanced Topics in Vision-Language-Action Models | Physical AI &amp; Humanoid Robotics"><meta data-rh="true" name="description" content="Advanced topics in Vision-Language-Action models for robotics"><meta data-rh="true" property="og:description" content="Advanced topics in Vision-Language-Action models for robotics"><link data-rh="true" rel="icon" href="/img/favicon.ico"><link data-rh="true" rel="canonical" href="https://physical-ai-textbook.com/docs/chapter-05-vla-models/advanced-topics"><link data-rh="true" rel="alternate" href="https://physical-ai-textbook.com/docs/chapter-05-vla-models/advanced-topics" hreflang="en"><link data-rh="true" rel="alternate" href="https://physical-ai-textbook.com/docs/chapter-05-vla-models/advanced-topics" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Advanced Topics in Vision-Language-Action Models","item":"https://physical-ai-textbook.com/docs/chapter-05-vla-models/advanced-topics"}]}</script><link rel="alternate" type="application/rss+xml" href="/blog/rss.xml" title="Physical AI &amp; Humanoid Robotics RSS Feed">
+<link rel="alternate" type="application/atom+xml" href="/blog/atom.xml" title="Physical AI &amp; Humanoid Robotics Atom Feed"><link rel="stylesheet" href="/assets/css/styles.45c20af6.css">
+<script src="/assets/js/runtime~main.9779d323.js" defer="defer"></script>
+<script src="/assets/js/main.8b5b2eed.js" defer="defer"></script>
+</head>
+<body class="navigation-with-keyboard">
+<svg style="display: none;"><defs>
+<symbol id="theme-svg-external-link" viewBox="0 0 24 24"><path fill="currentColor" d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></symbol>
+</defs></svg>
+<script>!function(){var t=function(){try{return new URLSearchParams(window.location.search).get("docusaurus-theme")}catch(t){}}()||function(){try{return window.localStorage.getItem("theme")}catch(t){}}();document.documentElement.setAttribute("data-theme",t||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")),document.documentElement.setAttribute("data-theme-choice",t||"system")}(),function(){try{const c=new URLSearchParams(window.location.search).entries();for(var[t,e]of c)if(t.startsWith("docusaurus-data-")){var a=t.replace("docusaurus-data-","data-");document.documentElement.setAttribute(a,e)}}catch(t){}}()</script><div id="__docusaurus"><link rel="preload" as="image" href="/img/logo.svg"><div role="region" aria-label="Skip to main content"><a class="skipToContent_fXgn" href="#__docusaurus_skipToContent_fallback">Skip to main content</a></div><nav aria-label="Main" class="theme-layout-navbar navbar navbar--fixed-top"><div class="navbar__inner"><div class="theme-layout-navbar-left navbar__items"><button aria-label="Toggle navigation bar" aria-expanded="false" class="navbar__toggle clean-btn" type="button"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M4 7h22M4 15h22M4 23h22"></path></svg></button><a class="navbar__brand" href="/"><div class="navbar__logo"><img src="/img/logo.svg" alt="Physical AI &amp; Humanoid Robotics Logo" class="themedComponent_mlkZ themedComponent--light_NVdE"><img src="/img/logo.svg" alt="Physical AI &amp; Humanoid Robotics Logo" class="themedComponent_mlkZ themedComponent--dark_xIcU"></div><b class="navbar__title text--truncate">Physical AI &amp; Humanoid Robotics</b></a><a aria-current="page" class="navbar__item navbar__link navbar__link--active" href="/docs/intro">Textbook</a><a class="navbar__item navbar__link" href="/docs/intro">Getting Started</a><div class="navbar__item dropdown dropdown--hoverable"><a href="#" aria-haspopup="true" aria-expanded="false" role="button" class="navbar__link">Chapters</a><ul class="dropdown__menu"><li><a class="dropdown__link" href="/docs/chapter-01-physical-ai-intro/intro">Chapter 1: Physical AI Introduction</a></li><li><a class="dropdown__link" href="/docs/chapter-02-ros2-fundamentals/intro">Chapter 2: ROS 2 Fundamentals</a></li><li><a class="dropdown__link" href="/docs/chapter-03-gazebo-simulation/intro">Chapter 3: Gazebo Simulation</a></li><li><a class="dropdown__link" href="/docs/chapter-04-nvidia-isaac/intro">Chapter 4: NVIDIA Isaac</a></li><li><a class="dropdown__link" href="/docs/chapter-05-vla-models/intro">Chapter 5: Vision-Language-Action Models</a></li><li><a class="dropdown__link" href="/docs/chapter-06-humanoid-development/intro">Chapter 6: Humanoid Development</a></li><li><a class="dropdown__link" href="/docs/chapter-07-conversational-robotics/intro">Chapter 7: Conversational Robotics</a></li></ul></div><div class="navbar__item"><div class="navbar__item navbar__item--separator"></div></div></div><div class="theme-layout-navbar-right navbar__items navbar__items--right"><a href="https://github.com/physical-ai-textbook/physical-ai-textbook" target="_blank" rel="noopener noreferrer" class="navbar__item navbar__link github-link">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a><div class="navbarSearchContainer_Bca1"></div><div class="toggle_vylO colorModeToggle_DEke"><button class="clean-btn toggleButton_gllP toggleButtonDisabled_aARS" type="button" disabled="" title="system mode" aria-label="Switch between dark and light mode (currently system mode)"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP lightToggleIcon_pyhR"><path fill="currentColor" d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"></path></svg><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP darkToggleIcon_wfgR"><path fill="currentColor" d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"></path></svg><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP systemToggleIcon_QzmC"><path fill="currentColor" d="m12 21c4.971 0 9-4.029 9-9s-4.029-9-9-9-9 4.029-9 9 4.029 9 9 9zm4.95-13.95c1.313 1.313 2.05 3.093 2.05 4.95s-0.738 3.637-2.05 4.95c-1.313 1.313-3.093 2.05-4.95 2.05v-14c1.857 0 3.637 0.737 4.95 2.05z"></path></svg></button></div></div></div><div role="presentation" class="navbar-sidebar__backdrop"></div></nav><div id="__docusaurus_skipToContent_fallback" class="theme-layout-main main-wrapper mainWrapper_z2l0"><div class="docsWrapper_hBAB"><button aria-label="Scroll back to top" class="clean-btn theme-back-to-top-button backToTopButton_sjWU" type="button"></button><div class="docRoot_UBD9"><aside class="theme-doc-sidebar-container docSidebarContainer_YfHR"><div class="sidebarViewport_aRkj"><div class="sidebar_njMd"><nav aria-label="Docs sidebar" class="menu thin-scrollbar menu_SIkG"><ul class="theme-doc-sidebar-menu menu__list"><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="false" href="/docs/intro"><span title="Introduction" class="categoryLinkLabel_W154">Introduction</span></a></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="false" href="/docs/chapter-01-physical-ai-intro/intro"><span title="Chapter 1: Physical AI Introduction" class="categoryLinkLabel_W154">Chapter 1: Physical AI Introduction</span></a></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="false" href="/docs/chapter-02-ros2-fundamentals/intro"><span title="Chapter 2: ROS 2 Fundamentals" class="categoryLinkLabel_W154">Chapter 2: ROS 2 Fundamentals</span></a></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="false" href="/docs/chapter-03-gazebo-simulation/intro"><span title="Chapter 3: Gazebo Simulation" class="categoryLinkLabel_W154">Chapter 3: Gazebo Simulation</span></a></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="false" href="/docs/chapter-04-nvidia-isaac/intro"><span title="Chapter 4: NVIDIA Isaac" class="categoryLinkLabel_W154">Chapter 4: NVIDIA Isaac</span></a></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret menu__link--active" role="button" aria-expanded="true" href="/docs/chapter-05-vla-models/intro"><span title="Chapter 5: Vision-Language-Action Models" class="categoryLinkLabel_W154">Chapter 5: Vision-Language-Action Models</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/chapter-05-vla-models/intro"><span title="Vision-Language-Action Models for Robotics" class="linkLabel_WmDU">Vision-Language-Action Models for Robotics</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/chapter-05-vla-models/learning-objectives"><span title="Learning Objectives" class="linkLabel_WmDU">Learning Objectives</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/chapter-05-vla-models/prerequisites"><span title="Prerequisites" class="linkLabel_WmDU">Prerequisites</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/chapter-05-vla-models/core-concepts"><span title="Core Concepts of Vision-Language-Action Models" class="linkLabel_WmDU">Core Concepts of Vision-Language-Action Models</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/chapter-05-vla-models/tutorial"><span title="Hands-On Tutorial: Implementing Vision-Language-Action Models" class="linkLabel_WmDU">Hands-On Tutorial: Implementing Vision-Language-Action Models</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link menu__link--active" aria-current="page" tabindex="0" href="/docs/chapter-05-vla-models/advanced-topics"><span title="Advanced Topics in Vision-Language-Action Models" class="linkLabel_WmDU">Advanced Topics in Vision-Language-Action Models</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/chapter-05-vla-models/exercises"><span title="Exercises &amp; Challenges" class="linkLabel_WmDU">Exercises &amp; Challenges</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/chapter-05-vla-models/summary"><span title="Summary &amp; Key Takeaways" class="linkLabel_WmDU">Summary &amp; Key Takeaways</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/chapter-05-vla-models/further-reading"><span title="Further Reading" class="linkLabel_WmDU">Further Reading</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/chapter-05-vla-models/diagrams"><span title="Diagrams and Visualizations" class="linkLabel_WmDU">Diagrams and Visualizations</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/chapter-05-vla-models/troubleshooting"><span title="Troubleshooting" class="linkLabel_WmDU">Troubleshooting</span></a></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="false" href="/docs/chapter-06-humanoid-development/intro"><span title="Chapter 6: Humanoid Development" class="categoryLinkLabel_W154">Chapter 6: Humanoid Development</span></a></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="false" href="/docs/chapter-07-conversational-robotics/intro"><span title="Chapter 7: Conversational Robotics" class="categoryLinkLabel_W154">Chapter 7: Conversational Robotics</span></a></div></li></ul></nav></div></div></aside><main class="docMainContainer_TBSr"><div class="container padding-top--md padding-bottom--lg"><div class="row"><div class="col docItemCol_VOVn"><div class="docItemContainer_Djhp"><article><nav class="theme-doc-breadcrumbs breadcrumbsContainer_Z_bl" aria-label="Breadcrumbs"><ul class="breadcrumbs"><li class="breadcrumbs__item"><a aria-label="Home page" class="breadcrumbs__link" href="/"><svg viewBox="0 0 24 24" class="breadcrumbHomeIcon_YNFT"><path d="M10 19v-5h4v5c0 .55.45 1 1 1h3c.55 0 1-.45 1-1v-7h1.7c.46 0 .68-.57.33-.87L12.67 3.6c-.38-.34-.96-.34-1.34 0l-8.36 7.53c-.34.3-.13.87.33.87H5v7c0 .55.45 1 1 1h3c.55 0 1-.45 1-1z" fill="currentColor"></path></svg></a></li><li class="breadcrumbs__item"><span class="breadcrumbs__link">Chapter 5: Vision-Language-Action Models</span></li><li class="breadcrumbs__item breadcrumbs__item--active"><span class="breadcrumbs__link">Advanced Topics in Vision-Language-Action Models</span></li></ul></nav><div class="tocCollapsible_ETCw theme-doc-toc-mobile tocMobile_ITEo"><button type="button" class="clean-btn tocCollapsibleButton_TO0P">On this page</button></div><div class="theme-doc-markdown markdown"><header><h1>Advanced Topics in Vision-Language-Action Models</h1></header>
+<p>This section explores more sophisticated concepts that build upon the core VLA fundamentals. These topics provide deeper insights into the advanced capabilities of Vision-Language-Action models for complex robotic applications.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="foundation-models-in-robotics">Foundation Models in Robotics<a href="#foundation-models-in-robotics" class="hash-link" aria-label="Direct link to Foundation Models in Robotics" title="Direct link to Foundation Models in Robotics" translate="no">​</a></h2>
+<p>Foundation models represent a significant advancement in robotics AI, where large models pre-trained on diverse data are adapted for robotic tasks. These models include:</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="large-scale-pretraining">Large-Scale Pretraining<a href="#large-scale-pretraining" class="hash-link" aria-label="Direct link to Large-Scale Pretraining" title="Direct link to Large-Scale Pretraining" translate="no">​</a></h3>
+<ul>
+<li class="">Training on massive datasets of images, text, and robotic experience</li>
+<li class="">Learning generalizable representations that transfer to new tasks</li>
+<li class="">Reducing the need for task-specific training data</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="model-scaling-laws">Model Scaling Laws<a href="#model-scaling-laws" class="hash-link" aria-label="Direct link to Model Scaling Laws" title="Direct link to Model Scaling Laws" translate="no">​</a></h3>
+<ul>
+<li class="">Performance improvements with increased model size and data</li>
+<li class="">Computational requirements vs. performance trade-offs</li>
+<li class="">Efficient scaling techniques like Mixture of Experts (MoE)</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="embodied-foundation-models">Embodied Foundation Models<a href="#embodied-foundation-models" class="hash-link" aria-label="Direct link to Embodied Foundation Models" title="Direct link to Embodied Foundation Models" translate="no">​</a></h2>
+<p>Embodied foundation models extend traditional vision-language models to include action capabilities:</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="rt-1-robotics-transformer-1">RT-1 (Robotics Transformer 1)<a href="#rt-1-robotics-transformer-1" class="hash-link" aria-label="Direct link to RT-1 (Robotics Transformer 1)" title="Direct link to RT-1 (Robotics Transformer 1)" translate="no">​</a></h3>
+<ul>
+<li class="">General-purpose robot learning with language conditioning</li>
+<li class="">Training on diverse robot datasets</li>
+<li class="">Zero-shot generalization to new tasks</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="bc-zero">BC-Zero<a href="#bc-zero" class="hash-link" aria-label="Direct link to BC-Zero" title="Direct link to BC-Zero" translate="no">​</a></h3>
+<ul>
+<li class="">Behavior cloning with zero-shot generalization</li>
+<li class="">Combining human demonstrations with language instructions</li>
+<li class="">Cross-task transfer capabilities</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="openvla">OpenVLA<a href="#openvla" class="hash-link" aria-label="Direct link to OpenVLA" title="Direct link to OpenVLA" translate="no">​</a></h3>
+<ul>
+<li class="">Open-source Vision-Language-Action models</li>
+<li class="">Scalable training on diverse robotic datasets</li>
+<li class="">Community-driven development and improvement</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="multimodal-fusion-techniques">Multimodal Fusion Techniques<a href="#multimodal-fusion-techniques" class="hash-link" aria-label="Direct link to Multimodal Fusion Techniques" title="Direct link to Multimodal Fusion Techniques" translate="no">​</a></h2>
+<p>Advanced approaches to combining vision, language, and action information:</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="cross-attention-mechanisms">Cross-Attention Mechanisms<a href="#cross-attention-mechanisms" class="hash-link" aria-label="Direct link to Cross-Attention Mechanisms" title="Direct link to Cross-Attention Mechanisms" translate="no">​</a></h3>
+<ul>
+<li class="">Allowing each modality to attend to relevant information from others</li>
+<li class="">Dynamic fusion based on task requirements</li>
+<li class="">Hierarchical attention for complex scenes</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="late-vs-early-fusion">Late vs. Early Fusion<a href="#late-vs-early-fusion" class="hash-link" aria-label="Direct link to Late vs. Early Fusion" title="Direct link to Late vs. Early Fusion" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>Early Fusion</strong>: Combining modalities at low-level representations</li>
+<li class=""><strong>Late Fusion</strong>: Combining at high-level decision-making</li>
+<li class=""><strong>Intermediate Fusion</strong>: Strategic combination at multiple levels</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="mixture-of-experts">Mixture of Experts<a href="#mixture-of-experts" class="hash-link" aria-label="Direct link to Mixture of Experts" title="Direct link to Mixture of Experts" translate="no">​</a></h3>
+<ul>
+<li class="">Specialized pathways for different types of inputs</li>
+<li class="">Conditional computation based on input modalities</li>
+<li class="">Efficient scaling of multimodal models</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="temporal-reasoning-in-vla-models">Temporal Reasoning in VLA Models<a href="#temporal-reasoning-in-vla-models" class="hash-link" aria-label="Direct link to Temporal Reasoning in VLA Models" title="Direct link to Temporal Reasoning in VLA Models" translate="no">​</a></h2>
+<p>Handling sequential decision-making and long-horizon tasks:</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="recurrent-architectures">Recurrent Architectures<a href="#recurrent-architectures" class="hash-link" aria-label="Direct link to Recurrent Architectures" title="Direct link to Recurrent Architectures" translate="no">​</a></h3>
+<ul>
+<li class="">LSTM and GRU networks for temporal dependencies</li>
+<li class="">Transformer-based sequence modeling</li>
+<li class="">Memory-augmented networks for long-term dependencies</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="hierarchical-control">Hierarchical Control<a href="#hierarchical-control" class="hash-link" aria-label="Direct link to Hierarchical Control" title="Direct link to Hierarchical Control" translate="no">​</a></h3>
+<ul>
+<li class="">High-level task planning</li>
+<li class="">Mid-level skill execution</li>
+<li class="">Low-level motor control</li>
+<li class="">Coordination between levels</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="imitation-learning-with-temporal-structure">Imitation Learning with Temporal Structure<a href="#imitation-learning-with-temporal-structure" class="hash-link" aria-label="Direct link to Imitation Learning with Temporal Structure" title="Direct link to Imitation Learning with Temporal Structure" translate="no">​</a></h3>
+<ul>
+<li class="">Learning from demonstrations with temporal alignment</li>
+<li class="">Handling variable-length trajectories</li>
+<li class="">Incorporating temporal context in decision-making</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="vision-language-grounding">Vision-Language Grounding<a href="#vision-language-grounding" class="hash-link" aria-label="Direct link to Vision-Language Grounding" title="Direct link to Vision-Language Grounding" translate="no">​</a></h2>
+<p>Advanced techniques for connecting language to visual perception:</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="dense-captioning">Dense Captioning<a href="#dense-captioning" class="hash-link" aria-label="Direct link to Dense Captioning" title="Direct link to Dense Captioning" translate="no">​</a></h3>
+<ul>
+<li class="">Generating detailed descriptions of image regions</li>
+<li class="">Connecting specific language references to visual elements</li>
+<li class="">Improving spatial understanding</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="referring-expression-comprehension">Referring Expression Comprehension<a href="#referring-expression-comprehension" class="hash-link" aria-label="Direct link to Referring Expression Comprehension" title="Direct link to Referring Expression Comprehension" translate="no">​</a></h3>
+<ul>
+<li class="">Identifying objects based on natural language descriptions</li>
+<li class="">Handling ambiguous references</li>
+<li class="">Incorporating contextual information</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="visual-question-answering-for-robotics">Visual Question Answering for Robotics<a href="#visual-question-answering-for-robotics" class="hash-link" aria-label="Direct link to Visual Question Answering for Robotics" title="Direct link to Visual Question Answering for Robotics" translate="no">​</a></h3>
+<ul>
+<li class="">Answering questions about the environment</li>
+<li class="">Supporting decision-making with contextual information</li>
+<li class="">Integrating with action selection</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="action-representations-and-spaces">Action Representations and Spaces<a href="#action-representations-and-spaces" class="hash-link" aria-label="Direct link to Action Representations and Spaces" title="Direct link to Action Representations and Spaces" translate="no">​</a></h2>
+<p>Advanced approaches to representing and generating actions:</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="skill-based-representations">Skill-Based Representations<a href="#skill-based-representations" class="hash-link" aria-label="Direct link to Skill-Based Representations" title="Direct link to Skill-Based Representations" translate="no">​</a></h3>
+<ul>
+<li class="">Learning reusable skill libraries</li>
+<li class="">Composing skills for complex tasks</li>
+<li class="">Hierarchical skill execution</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="goal-conditioned-policies">Goal-Conditioned Policies<a href="#goal-conditioned-policies" class="hash-link" aria-label="Direct link to Goal-Conditioned Policies" title="Direct link to Goal-Conditioned Policies" translate="no">​</a></h3>
+<ul>
+<li class="">Learning policies conditioned on goal specifications</li>
+<li class="">Generalizing across different goals</li>
+<li class="">Handling partial goal specifications</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="affordance-learning">Affordance Learning<a href="#affordance-learning" class="hash-link" aria-label="Direct link to Affordance Learning" title="Direct link to Affordance Learning" translate="no">​</a></h3>
+<ul>
+<li class="">Learning what actions are possible in different contexts</li>
+<li class="">Connecting visual perception to action possibilities</li>
+<li class="">Generalizing affordances across objects</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="sim-to-real-transfer">Sim-to-Real Transfer<a href="#sim-to-real-transfer" class="hash-link" aria-label="Direct link to Sim-to-Real Transfer" title="Direct link to Sim-to-Real Transfer" translate="no">​</a></h2>
+<p>Techniques for bridging the simulation-to-reality gap:</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="domain-randomization">Domain Randomization<a href="#domain-randomization" class="hash-link" aria-label="Direct link to Domain Randomization" title="Direct link to Domain Randomization" translate="no">​</a></h3>
+<ul>
+<li class="">Systematic variation of simulation parameters</li>
+<li class="">Improving robustness to domain shifts</li>
+<li class="">Balancing variation with realism</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="domain-adaptation">Domain Adaptation<a href="#domain-adaptation" class="hash-link" aria-label="Direct link to Domain Adaptation" title="Direct link to Domain Adaptation" translate="no">​</a></h3>
+<ul>
+<li class="">Adapting models to new environments</li>
+<li class="">Unsupervised domain adaptation techniques</li>
+<li class="">Few-shot adaptation methods</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="system-identification">System Identification<a href="#system-identification" class="hash-link" aria-label="Direct link to System Identification" title="Direct link to System Identification" translate="no">​</a></h3>
+<ul>
+<li class="">Modeling the differences between simulation and reality</li>
+<li class="">Correcting for modeling errors</li>
+<li class="">Adaptive control strategies</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="large-scale-robotic-datasets">Large-Scale Robotic Datasets<a href="#large-scale-robotic-datasets" class="hash-link" aria-label="Direct link to Large-Scale Robotic Datasets" title="Direct link to Large-Scale Robotic Datasets" translate="no">​</a></h2>
+<p>Key datasets for training VLA models:</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="rt-1x-dataset">RT-1X Dataset<a href="#rt-1x-dataset" class="hash-link" aria-label="Direct link to RT-1X Dataset" title="Direct link to RT-1X Dataset" translate="no">​</a></h3>
+<ul>
+<li class="">Diverse robot manipulation tasks</li>
+<li class="">Language-conditioned demonstrations</li>
+<li class="">Cross-robot generalization</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="bridge-data">Bridge Data<a href="#bridge-data" class="hash-link" aria-label="Direct link to Bridge Data" title="Direct link to Bridge Data" translate="no">​</a></h3>
+<ul>
+<li class="">Human demonstrations of manipulation tasks</li>
+<li class="">Multi-view observations</li>
+<li class="">Language annotations</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="open-x-embodiment">Open X-Embodiment<a href="#open-x-embodiment" class="hash-link" aria-label="Direct link to Open X-Embodiment" title="Direct link to Open X-Embodiment" translate="no">​</a></h3>
+<ul>
+<li class="">Large-scale dataset of robot experiences</li>
+<li class="">Diverse tasks and environments</li>
+<li class="">Cross-platform compatibility</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="evaluation-metrics-for-vla-models">Evaluation Metrics for VLA Models<a href="#evaluation-metrics-for-vla-models" class="hash-link" aria-label="Direct link to Evaluation Metrics for VLA Models" title="Direct link to Evaluation Metrics for VLA Models" translate="no">​</a></h2>
+<p>Assessing the performance of Vision-Language-Action models:</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="task-success-rate">Task Success Rate<a href="#task-success-rate" class="hash-link" aria-label="Direct link to Task Success Rate" title="Direct link to Task Success Rate" translate="no">​</a></h3>
+<ul>
+<li class="">Percentage of tasks completed successfully</li>
+<li class="">Accounting for partial successes</li>
+<li class="">Long-horizon task evaluation</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="language-understanding">Language Understanding<a href="#language-understanding" class="hash-link" aria-label="Direct link to Language Understanding" title="Direct link to Language Understanding" translate="no">​</a></h3>
+<ul>
+<li class="">Accuracy in interpreting commands</li>
+<li class="">Handling ambiguous instructions</li>
+<li class="">Generalization to novel commands</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="visual-grounding">Visual Grounding<a href="#visual-grounding" class="hash-link" aria-label="Direct link to Visual Grounding" title="Direct link to Visual Grounding" translate="no">​</a></h3>
+<ul>
+<li class="">Accuracy in identifying relevant objects</li>
+<li class="">Spatial understanding</li>
+<li class="">Handling occlusions and clutter</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="generalization-metrics">Generalization Metrics<a href="#generalization-metrics" class="hash-link" aria-label="Direct link to Generalization Metrics" title="Direct link to Generalization Metrics" translate="no">​</a></h3>
+<ul>
+<li class="">Performance on unseen objects</li>
+<li class="">Transfer to new environments</li>
+<li class="">Adaptation to novel combinations of tasks</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="safety-and-robustness">Safety and Robustness<a href="#safety-and-robustness" class="hash-link" aria-label="Direct link to Safety and Robustness" title="Direct link to Safety and Robustness" translate="no">​</a></h2>
+<p>Critical considerations for deploying VLA models:</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="failure-detection">Failure Detection<a href="#failure-detection" class="hash-link" aria-label="Direct link to Failure Detection" title="Direct link to Failure Detection" translate="no">​</a></h3>
+<ul>
+<li class="">Identifying when the model is uncertain</li>
+<li class="">Detecting out-of-distribution inputs</li>
+<li class="">Graceful degradation strategies</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="safe-exploration">Safe Exploration<a href="#safe-exploration" class="hash-link" aria-label="Direct link to Safe Exploration" title="Direct link to Safe Exploration" translate="no">​</a></h3>
+<ul>
+<li class="">Learning without dangerous actions</li>
+<li class="">Constraint-based action spaces</li>
+<li class="">Human-in-the-loop safety</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="adversarial-robustness">Adversarial Robustness<a href="#adversarial-robustness" class="hash-link" aria-label="Direct link to Adversarial Robustness" title="Direct link to Adversarial Robustness" translate="no">​</a></h3>
+<ul>
+<li class="">Handling adversarial inputs</li>
+<li class="">Maintaining performance under perturbations</li>
+<li class="">Verification techniques</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="computational-efficiency">Computational Efficiency<a href="#computational-efficiency" class="hash-link" aria-label="Direct link to Computational Efficiency" title="Direct link to Computational Efficiency" translate="no">​</a></h2>
+<p>Optimizing VLA models for real-time robotic applications:</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="model-compression">Model Compression<a href="#model-compression" class="hash-link" aria-label="Direct link to Model Compression" title="Direct link to Model Compression" translate="no">​</a></h3>
+<ul>
+<li class="">Pruning and quantization techniques</li>
+<li class="">Knowledge distillation</li>
+<li class="">Efficient architectures</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="inference-optimization">Inference Optimization<a href="#inference-optimization" class="hash-link" aria-label="Direct link to Inference Optimization" title="Direct link to Inference Optimization" translate="no">​</a></h3>
+<ul>
+<li class="">Hardware acceleration (GPUs, TPUs, edge devices)</li>
+<li class="">Model parallelization</li>
+<li class="">Caching and reuse strategies</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="active-perception">Active Perception<a href="#active-perception" class="hash-link" aria-label="Direct link to Active Perception" title="Direct link to Active Perception" translate="no">​</a></h3>
+<ul>
+<li class="">Selective information gathering</li>
+<li class="">Reducing computational requirements</li>
+<li class="">Task-driven attention</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="emerging-architectures">Emerging Architectures<a href="#emerging-architectures" class="hash-link" aria-label="Direct link to Emerging Architectures" title="Direct link to Emerging Architectures" translate="no">​</a></h2>
+<p>Cutting-edge approaches in VLA research:</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="transformer-based-models">Transformer-Based Models<a href="#transformer-based-models" class="hash-link" aria-label="Direct link to Transformer-Based Models" title="Direct link to Transformer-Based Models" translate="no">​</a></h3>
+<ul>
+<li class="">Vision-language transformers for robotics</li>
+<li class="">Causal modeling for sequential decision-making</li>
+<li class="">Multi-modal transformers</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="diffusion-models">Diffusion Models<a href="#diffusion-models" class="hash-link" aria-label="Direct link to Diffusion Models" title="Direct link to Diffusion Models" translate="no">​</a></h3>
+<ul>
+<li class="">Generative models for action prediction</li>
+<li class="">Handling uncertainty in action spaces</li>
+<li class="">Compositional task learning</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="neuro-symbolic-approaches">Neuro-Symbolic Approaches<a href="#neuro-symbolic-approaches" class="hash-link" aria-label="Direct link to Neuro-Symbolic Approaches" title="Direct link to Neuro-Symbolic Approaches" translate="no">​</a></h3>
+<ul>
+<li class="">Combining neural networks with symbolic reasoning</li>
+<li class="">Logical consistency in VLA models</li>
+<li class="">Explainable robotic decision-making</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="integration-with-robot-systems">Integration with Robot Systems<a href="#integration-with-robot-systems" class="hash-link" aria-label="Direct link to Integration with Robot Systems" title="Direct link to Integration with Robot Systems" translate="no">​</a></h2>
+<p>Advanced techniques for deploying VLA models:</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="real-time-inference-pipelines">Real-Time Inference Pipelines<a href="#real-time-inference-pipelines" class="hash-link" aria-label="Direct link to Real-Time Inference Pipelines" title="Direct link to Real-Time Inference Pipelines" translate="no">​</a></h3>
+<ul>
+<li class="">Optimized inference for robotic control</li>
+<li class="">Latency considerations</li>
+<li class="">Parallel processing strategies</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="multi-sensor-integration">Multi-Sensor Integration<a href="#multi-sensor-integration" class="hash-link" aria-label="Direct link to Multi-Sensor Integration" title="Direct link to Multi-Sensor Integration" translate="no">​</a></h3>
+<ul>
+<li class="">Combining VLA with other sensor modalities</li>
+<li class="">Tactile and proprioceptive feedback</li>
+<li class="">Multi-modal state estimation</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="human-robot-interaction">Human-Robot Interaction<a href="#human-robot-interaction" class="hash-link" aria-label="Direct link to Human-Robot Interaction" title="Direct link to Human-Robot Interaction" translate="no">​</a></h3>
+<ul>
+<li class="">Natural language interfaces</li>
+<li class="">Collaborative task execution</li>
+<li class="">Learning from human feedback</li>
+</ul>
+<p>Understanding these advanced topics provides the foundation for implementing state-of-the-art VLA systems in robotic applications. These concepts enable more capable, robust, and efficient robotic systems that can understand and interact with the physical world through both visual and linguistic inputs.</p></div><footer class="theme-doc-footer docusaurus-mt-lg"><div class="row margin-top--sm theme-doc-footer-edit-meta-row"><div class="col noPrint_WFHX"><a href="https://github.com/facebook/docusaurus/tree/main/packages/create-docusaurus/templates/shared/docs/chapter-05-vla-models/advanced-topics.mdx" target="_blank" rel="noopener noreferrer" class="theme-edit-this-page"><svg fill="currentColor" height="20" width="20" viewBox="0 0 40 40" class="iconEdit_Z9Sw" aria-hidden="true"><g><path d="m34.5 11.7l-3 3.1-6.3-6.3 3.1-3q0.5-0.5 1.2-0.5t1.1 0.5l3.9 3.9q0.5 0.4 0.5 1.1t-0.5 1.2z m-29.5 17.1l18.4-18.5 6.3 6.3-18.4 18.4h-6.3v-6.2z"></path></g></svg>Edit this page</a></div><div class="col lastUpdated_JAkA"></div></div></footer></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Docs pages"><a class="pagination-nav__link pagination-nav__link--prev" href="/docs/chapter-05-vla-models/tutorial"><div class="pagination-nav__sublabel">Previous</div><div class="pagination-nav__label">Hands-On Tutorial: Implementing Vision-Language-Action Models</div></a><a class="pagination-nav__link pagination-nav__link--next" href="/docs/chapter-05-vla-models/exercises"><div class="pagination-nav__sublabel">Next</div><div class="pagination-nav__label">Exercises &amp; Challenges</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#foundation-models-in-robotics" class="table-of-contents__link toc-highlight">Foundation Models in Robotics</a><ul><li><a href="#large-scale-pretraining" class="table-of-contents__link toc-highlight">Large-Scale Pretraining</a></li><li><a href="#model-scaling-laws" class="table-of-contents__link toc-highlight">Model Scaling Laws</a></li></ul></li><li><a href="#embodied-foundation-models" class="table-of-contents__link toc-highlight">Embodied Foundation Models</a><ul><li><a href="#rt-1-robotics-transformer-1" class="table-of-contents__link toc-highlight">RT-1 (Robotics Transformer 1)</a></li><li><a href="#bc-zero" class="table-of-contents__link toc-highlight">BC-Zero</a></li><li><a href="#openvla" class="table-of-contents__link toc-highlight">OpenVLA</a></li></ul></li><li><a href="#multimodal-fusion-techniques" class="table-of-contents__link toc-highlight">Multimodal Fusion Techniques</a><ul><li><a href="#cross-attention-mechanisms" class="table-of-contents__link toc-highlight">Cross-Attention Mechanisms</a></li><li><a href="#late-vs-early-fusion" class="table-of-contents__link toc-highlight">Late vs. Early Fusion</a></li><li><a href="#mixture-of-experts" class="table-of-contents__link toc-highlight">Mixture of Experts</a></li></ul></li><li><a href="#temporal-reasoning-in-vla-models" class="table-of-contents__link toc-highlight">Temporal Reasoning in VLA Models</a><ul><li><a href="#recurrent-architectures" class="table-of-contents__link toc-highlight">Recurrent Architectures</a></li><li><a href="#hierarchical-control" class="table-of-contents__link toc-highlight">Hierarchical Control</a></li><li><a href="#imitation-learning-with-temporal-structure" class="table-of-contents__link toc-highlight">Imitation Learning with Temporal Structure</a></li></ul></li><li><a href="#vision-language-grounding" class="table-of-contents__link toc-highlight">Vision-Language Grounding</a><ul><li><a href="#dense-captioning" class="table-of-contents__link toc-highlight">Dense Captioning</a></li><li><a href="#referring-expression-comprehension" class="table-of-contents__link toc-highlight">Referring Expression Comprehension</a></li><li><a href="#visual-question-answering-for-robotics" class="table-of-contents__link toc-highlight">Visual Question Answering for Robotics</a></li></ul></li><li><a href="#action-representations-and-spaces" class="table-of-contents__link toc-highlight">Action Representations and Spaces</a><ul><li><a href="#skill-based-representations" class="table-of-contents__link toc-highlight">Skill-Based Representations</a></li><li><a href="#goal-conditioned-policies" class="table-of-contents__link toc-highlight">Goal-Conditioned Policies</a></li><li><a href="#affordance-learning" class="table-of-contents__link toc-highlight">Affordance Learning</a></li></ul></li><li><a href="#sim-to-real-transfer" class="table-of-contents__link toc-highlight">Sim-to-Real Transfer</a><ul><li><a href="#domain-randomization" class="table-of-contents__link toc-highlight">Domain Randomization</a></li><li><a href="#domain-adaptation" class="table-of-contents__link toc-highlight">Domain Adaptation</a></li><li><a href="#system-identification" class="table-of-contents__link toc-highlight">System Identification</a></li></ul></li><li><a href="#large-scale-robotic-datasets" class="table-of-contents__link toc-highlight">Large-Scale Robotic Datasets</a><ul><li><a href="#rt-1x-dataset" class="table-of-contents__link toc-highlight">RT-1X Dataset</a></li><li><a href="#bridge-data" class="table-of-contents__link toc-highlight">Bridge Data</a></li><li><a href="#open-x-embodiment" class="table-of-contents__link toc-highlight">Open X-Embodiment</a></li></ul></li><li><a href="#evaluation-metrics-for-vla-models" class="table-of-contents__link toc-highlight">Evaluation Metrics for VLA Models</a><ul><li><a href="#task-success-rate" class="table-of-contents__link toc-highlight">Task Success Rate</a></li><li><a href="#language-understanding" class="table-of-contents__link toc-highlight">Language Understanding</a></li><li><a href="#visual-grounding" class="table-of-contents__link toc-highlight">Visual Grounding</a></li><li><a href="#generalization-metrics" class="table-of-contents__link toc-highlight">Generalization Metrics</a></li></ul></li><li><a href="#safety-and-robustness" class="table-of-contents__link toc-highlight">Safety and Robustness</a><ul><li><a href="#failure-detection" class="table-of-contents__link toc-highlight">Failure Detection</a></li><li><a href="#safe-exploration" class="table-of-contents__link toc-highlight">Safe Exploration</a></li><li><a href="#adversarial-robustness" class="table-of-contents__link toc-highlight">Adversarial Robustness</a></li></ul></li><li><a href="#computational-efficiency" class="table-of-contents__link toc-highlight">Computational Efficiency</a><ul><li><a href="#model-compression" class="table-of-contents__link toc-highlight">Model Compression</a></li><li><a href="#inference-optimization" class="table-of-contents__link toc-highlight">Inference Optimization</a></li><li><a href="#active-perception" class="table-of-contents__link toc-highlight">Active Perception</a></li></ul></li><li><a href="#emerging-architectures" class="table-of-contents__link toc-highlight">Emerging Architectures</a><ul><li><a href="#transformer-based-models" class="table-of-contents__link toc-highlight">Transformer-Based Models</a></li><li><a href="#diffusion-models" class="table-of-contents__link toc-highlight">Diffusion Models</a></li><li><a href="#neuro-symbolic-approaches" class="table-of-contents__link toc-highlight">Neuro-Symbolic Approaches</a></li></ul></li><li><a href="#integration-with-robot-systems" class="table-of-contents__link toc-highlight">Integration with Robot Systems</a><ul><li><a href="#real-time-inference-pipelines" class="table-of-contents__link toc-highlight">Real-Time Inference Pipelines</a></li><li><a href="#multi-sensor-integration" class="table-of-contents__link toc-highlight">Multi-Sensor Integration</a></li><li><a href="#human-robot-interaction" class="table-of-contents__link toc-highlight">Human-Robot Interaction</a></li></ul></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class="footer__title">📚 Chapters</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/docs/chapter-01-physical-ai-intro/intro">Physical AI Introduction</a></li><li class="footer__item"><a class="footer__link-item" href="/docs/chapter-02-ros2-fundamentals/intro">ROS 2 Fundamentals</a></li><li class="footer__item"><a class="footer__link-item" href="/docs/chapter-03-gazebo-simulation/intro">Gazebo Simulation</a></li><li class="footer__item"><a class="footer__link-item" href="/docs/chapter-04-nvidia-isaac/intro">NVIDIA Isaac</a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">🔗 Quick Links</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/docs/intro">Getting Started</a></li><li class="footer__item"><a class="footer__link-item" href="/docs/intro">All Chapters</a></li><li class="footer__item"><a href="https://github.com/physical-ai-textbook/physical-ai-textbook" target="_blank" rel="noopener noreferrer" class="footer__link-item">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://github.com/physical-ai-textbook/physical-ai-textbook/issues" target="_blank" rel="noopener noreferrer" class="footer__link-item">Report Issues<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div></div><div class="footer__bottom text--center"><div class="footer__copyright">
+        <div class="footer__copyright-section">
+          <p class="footer__copyright-text">
+            © 2026 Physical AI & Humanoid Robotics Textbook.
+            Licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache 2.0</a>
+          </p>
+          <p class="footer__built-with">
+            Built with <a href="https://docusaurus.io/" target="_blank" rel="noopener noreferrer">Docusaurus</a>
+          </p>
+        </div>
+      </div></div></div></footer></div>
+</body>
+</html>

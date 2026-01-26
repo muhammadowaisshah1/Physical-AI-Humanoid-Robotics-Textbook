@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="docs-wrapper plugin-docs plugin-id-default docs-version-current docs-doc-page docs-doc-id-chapter-01-physical-ai-intro/troubleshooting" data-has-hydrated="false">
+<head>
+<meta charset="UTF-8">
+<meta name="generator" content="Docusaurus v3.9.2">
+<title data-rh="true">Troubleshooting | Physical AI &amp; Humanoid Robotics</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:image" content="https://physical-ai-textbook.com/img/docusaurus-social-card.jpg"><meta data-rh="true" name="twitter:image" content="https://physical-ai-textbook.com/img/docusaurus-social-card.jpg"><meta data-rh="true" property="og:url" content="https://physical-ai-textbook.com/docs/chapter-01-physical-ai-intro/troubleshooting"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Troubleshooting | Physical AI &amp; Humanoid Robotics"><meta data-rh="true" name="description" content="Troubleshooting guide for Chapter 1 - Physical AI Introduction"><meta data-rh="true" property="og:description" content="Troubleshooting guide for Chapter 1 - Physical AI Introduction"><link data-rh="true" rel="icon" href="/img/favicon.ico"><link data-rh="true" rel="canonical" href="https://physical-ai-textbook.com/docs/chapter-01-physical-ai-intro/troubleshooting"><link data-rh="true" rel="alternate" href="https://physical-ai-textbook.com/docs/chapter-01-physical-ai-intro/troubleshooting" hreflang="en"><link data-rh="true" rel="alternate" href="https://physical-ai-textbook.com/docs/chapter-01-physical-ai-intro/troubleshooting" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Troubleshooting","item":"https://physical-ai-textbook.com/docs/chapter-01-physical-ai-intro/troubleshooting"}]}</script><link rel="alternate" type="application/rss+xml" href="/blog/rss.xml" title="Physical AI &amp; Humanoid Robotics RSS Feed">
+<link rel="alternate" type="application/atom+xml" href="/blog/atom.xml" title="Physical AI &amp; Humanoid Robotics Atom Feed"><link rel="stylesheet" href="/assets/css/styles.45c20af6.css">
+<script src="/assets/js/runtime~main.9779d323.js" defer="defer"></script>
+<script src="/assets/js/main.8b5b2eed.js" defer="defer"></script>
+</head>
+<body class="navigation-with-keyboard">
+<svg style="display: none;"><defs>
+<symbol id="theme-svg-external-link" viewBox="0 0 24 24"><path fill="currentColor" d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></symbol>
+</defs></svg>
+<script>!function(){var t=function(){try{return new URLSearchParams(window.location.search).get("docusaurus-theme")}catch(t){}}()||function(){try{return window.localStorage.getItem("theme")}catch(t){}}();document.documentElement.setAttribute("data-theme",t||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")),document.documentElement.setAttribute("data-theme-choice",t||"system")}(),function(){try{const c=new URLSearchParams(window.location.search).entries();for(var[t,e]of c)if(t.startsWith("docusaurus-data-")){var a=t.replace("docusaurus-data-","data-");document.documentElement.setAttribute(a,e)}}catch(t){}}()</script><div id="__docusaurus"><link rel="preload" as="image" href="/img/logo.svg"><div role="region" aria-label="Skip to main content"><a class="skipToContent_fXgn" href="#__docusaurus_skipToContent_fallback">Skip to main content</a></div><nav aria-label="Main" class="theme-layout-navbar navbar navbar--fixed-top"><div class="navbar__inner"><div class="theme-layout-navbar-left navbar__items"><button aria-label="Toggle navigation bar" aria-expanded="false" class="navbar__toggle clean-btn" type="button"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M4 7h22M4 15h22M4 23h22"></path></svg></button><a class="navbar__brand" href="/"><div class="navbar__logo"><img src="/img/logo.svg" alt="Physical AI &amp; Humanoid Robotics Logo" class="themedComponent_mlkZ themedComponent--light_NVdE"><img src="/img/logo.svg" alt="Physical AI &amp; Humanoid Robotics Logo" class="themedComponent_mlkZ themedComponent--dark_xIcU"></div><b class="navbar__title text--truncate">Physical AI &amp; Humanoid Robotics</b></a><a aria-current="page" class="navbar__item navbar__link navbar__link--active" href="/docs/intro">Textbook</a><a class="navbar__item navbar__link" href="/docs/intro">Getting Started</a><div class="navbar__item dropdown dropdown--hoverable"><a href="#" aria-haspopup="true" aria-expanded="false" role="button" class="navbar__link">Chapters</a><ul class="dropdown__menu"><li><a class="dropdown__link" href="/docs/chapter-01-physical-ai-intro/intro">Chapter 1: Physical AI Introduction</a></li><li><a class="dropdown__link" href="/docs/chapter-02-ros2-fundamentals/intro">Chapter 2: ROS 2 Fundamentals</a></li><li><a class="dropdown__link" href="/docs/chapter-03-gazebo-simulation/intro">Chapter 3: Gazebo Simulation</a></li><li><a class="dropdown__link" href="/docs/chapter-04-nvidia-isaac/intro">Chapter 4: NVIDIA Isaac</a></li><li><a class="dropdown__link" href="/docs/chapter-05-vla-models/intro">Chapter 5: Vision-Language-Action Models</a></li><li><a class="dropdown__link" href="/docs/chapter-06-humanoid-development/intro">Chapter 6: Humanoid Development</a></li><li><a class="dropdown__link" href="/docs/chapter-07-conversational-robotics/intro">Chapter 7: Conversational Robotics</a></li></ul></div><div class="navbar__item"><div class="navbar__item navbar__item--separator"></div></div></div><div class="theme-layout-navbar-right navbar__items navbar__items--right"><a href="https://github.com/physical-ai-textbook/physical-ai-textbook" target="_blank" rel="noopener noreferrer" class="navbar__item navbar__link github-link">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a><div class="navbarSearchContainer_Bca1"></div><div class="toggle_vylO colorModeToggle_DEke"><button class="clean-btn toggleButton_gllP toggleButtonDisabled_aARS" type="button" disabled="" title="system mode" aria-label="Switch between dark and light mode (currently system mode)"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP lightToggleIcon_pyhR"><path fill="currentColor" d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"></path></svg><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP darkToggleIcon_wfgR"><path fill="currentColor" d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"></path></svg><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP systemToggleIcon_QzmC"><path fill="currentColor" d="m12 21c4.971 0 9-4.029 9-9s-4.029-9-9-9-9 4.029-9 9 4.029 9 9 9zm4.95-13.95c1.313 1.313 2.05 3.093 2.05 4.95s-0.738 3.637-2.05 4.95c-1.313 1.313-3.093 2.05-4.95 2.05v-14c1.857 0 3.637 0.737 4.95 2.05z"></path></svg></button></div></div></div><div role="presentation" class="navbar-sidebar__backdrop"></div></nav><div id="__docusaurus_skipToContent_fallback" class="theme-layout-main main-wrapper mainWrapper_z2l0"><div class="docsWrapper_hBAB"><button aria-label="Scroll back to top" class="clean-btn theme-back-to-top-button backToTopButton_sjWU" type="button"></button><div class="docRoot_UBD9"><aside class="theme-doc-sidebar-container docSidebarContainer_YfHR"><div class="sidebarViewport_aRkj"><div class="sidebar_njMd"><nav aria-label="Docs sidebar" class="menu thin-scrollbar menu_SIkG"><ul class="theme-doc-sidebar-menu menu__list"><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="false" href="/docs/intro"><span title="Introduction" class="categoryLinkLabel_W154">Introduction</span></a></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret menu__link--active" role="button" aria-expanded="true" href="/docs/chapter-01-physical-ai-intro/intro"><span title="Chapter 1: Physical AI Introduction" class="categoryLinkLabel_W154">Chapter 1: Physical AI Introduction</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/chapter-01-physical-ai-intro/intro"><span title="Introduction to Physical AI and Humanoid Robotics" class="linkLabel_WmDU">Introduction to Physical AI and Humanoid Robotics</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/chapter-01-physical-ai-intro/learning-objectives"><span title="Learning Objectives" class="linkLabel_WmDU">Learning Objectives</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/chapter-01-physical-ai-intro/prerequisites"><span title="Prerequisites" class="linkLabel_WmDU">Prerequisites</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/chapter-01-physical-ai-intro/core-concepts"><span title="Core Concepts" class="linkLabel_WmDU">Core Concepts</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/chapter-01-physical-ai-intro/tutorial"><span title="Hands-On Tutorial: Setting Up Your Physical AI Environment" class="linkLabel_WmDU">Hands-On Tutorial: Setting Up Your Physical AI Environment</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/chapter-01-physical-ai-intro/advanced-topics"><span title="Advanced Topics" class="linkLabel_WmDU">Advanced Topics</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/chapter-01-physical-ai-intro/exercises"><span title="Exercises &amp; Challenges" class="linkLabel_WmDU">Exercises &amp; Challenges</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/chapter-01-physical-ai-intro/summary"><span title="Summary &amp; Key Takeaways" class="linkLabel_WmDU">Summary &amp; Key Takeaways</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/chapter-01-physical-ai-intro/further-reading"><span title="Further Reading" class="linkLabel_WmDU">Further Reading</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/chapter-01-physical-ai-intro/diagrams"><span title="Diagrams and Visualizations" class="linkLabel_WmDU">Diagrams and Visualizations</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link menu__link--active" aria-current="page" tabindex="0" href="/docs/chapter-01-physical-ai-intro/troubleshooting"><span title="Troubleshooting" class="linkLabel_WmDU">Troubleshooting</span></a></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="false" href="/docs/chapter-02-ros2-fundamentals/intro"><span title="Chapter 2: ROS 2 Fundamentals" class="categoryLinkLabel_W154">Chapter 2: ROS 2 Fundamentals</span></a></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="false" href="/docs/chapter-03-gazebo-simulation/intro"><span title="Chapter 3: Gazebo Simulation" class="categoryLinkLabel_W154">Chapter 3: Gazebo Simulation</span></a></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="false" href="/docs/chapter-04-nvidia-isaac/intro"><span title="Chapter 4: NVIDIA Isaac" class="categoryLinkLabel_W154">Chapter 4: NVIDIA Isaac</span></a></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="false" href="/docs/chapter-05-vla-models/intro"><span title="Chapter 5: Vision-Language-Action Models" class="categoryLinkLabel_W154">Chapter 5: Vision-Language-Action Models</span></a></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="false" href="/docs/chapter-06-humanoid-development/intro"><span title="Chapter 6: Humanoid Development" class="categoryLinkLabel_W154">Chapter 6: Humanoid Development</span></a></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="false" href="/docs/chapter-07-conversational-robotics/intro"><span title="Chapter 7: Conversational Robotics" class="categoryLinkLabel_W154">Chapter 7: Conversational Robotics</span></a></div></li></ul></nav></div></div></aside><main class="docMainContainer_TBSr"><div class="container padding-top--md padding-bottom--lg"><div class="row"><div class="col docItemCol_VOVn"><div class="docItemContainer_Djhp"><article><nav class="theme-doc-breadcrumbs breadcrumbsContainer_Z_bl" aria-label="Breadcrumbs"><ul class="breadcrumbs"><li class="breadcrumbs__item"><a aria-label="Home page" class="breadcrumbs__link" href="/"><svg viewBox="0 0 24 24" class="breadcrumbHomeIcon_YNFT"><path d="M10 19v-5h4v5c0 .55.45 1 1 1h3c.55 0 1-.45 1-1v-7h1.7c.46 0 .68-.57.33-.87L12.67 3.6c-.38-.34-.96-.34-1.34 0l-8.36 7.53c-.34.3-.13.87.33.87H5v7c0 .55.45 1 1 1h3c.55 0 1-.45 1-1z" fill="currentColor"></path></svg></a></li><li class="breadcrumbs__item"><span class="breadcrumbs__link">Chapter 1: Physical AI Introduction</span></li><li class="breadcrumbs__item breadcrumbs__item--active"><span class="breadcrumbs__link">Troubleshooting</span></li></ul></nav><div class="tocCollapsible_ETCw theme-doc-toc-mobile tocMobile_ITEo"><button type="button" class="clean-btn tocCollapsibleButton_TO0P">On this page</button></div><div class="theme-doc-markdown markdown"><header><h1>Troubleshooting</h1></header>
+<p>This section addresses common issues you may encounter while working through Chapter 1. If you encounter problems not listed here, please check the community forums or submit an issue in the textbook&#x27;s repository.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="ros-2-installation-issues">ROS 2 Installation Issues<a href="#ros-2-installation-issues" class="hash-link" aria-label="Direct link to ROS 2 Installation Issues" title="Direct link to ROS 2 Installation Issues" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="problem-unable-to-install-ros-2-packages">Problem: Unable to install ROS 2 packages<a href="#problem-unable-to-install-ros-2-packages" class="hash-link" aria-label="Direct link to Problem: Unable to install ROS 2 packages" title="Direct link to Problem: Unable to install ROS 2 packages" translate="no">​</a></h3>
+<p><strong>Symptoms</strong>: <code>apt install</code> fails with &quot;Unable to locate package&quot; errors.</p>
+<p><strong>Solutions</strong>:</p>
+<ol>
+<li class="">
+<p>Verify your Ubuntu version matches the ROS 2 distribution:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">lsb_release </span><span class="token parameter variable" style="color:#36acaa">-a</span><br></span></code></pre></div></div>
+<p>ROS 2 Humble Hawksbill requires Ubuntu 22.04.</p>
+</li>
+<li class="">
+<p>Check that the ROS 2 repository is properly added:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token function" style="color:#d73a49">curl</span><span class="token plain"> </span><span class="token parameter variable" style="color:#36acaa">-sSL</span><span class="token plain"> https://raw.githubusercontent.com/ros/rosdistro/master/ros-humble.repos </span><span class="token operator" style="color:#393A34">|</span><span class="token plain"> </span><span class="token function" style="color:#d73a49">tee</span><span class="token plain"> /etc/apt/sources.list.d/ros2.list</span><br></span></code></pre></div></div>
+</li>
+<li class="">
+<p>Update your package list:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token function" style="color:#d73a49">sudo</span><span class="token plain"> </span><span class="token function" style="color:#d73a49">apt</span><span class="token plain"> update</span><br></span></code></pre></div></div>
+</li>
+</ol>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="problem-ros-2-environment-not-sourced">Problem: ROS 2 environment not sourced<a href="#problem-ros-2-environment-not-sourced" class="hash-link" aria-label="Direct link to Problem: ROS 2 environment not sourced" title="Direct link to Problem: ROS 2 environment not sourced" translate="no">​</a></h3>
+<p><strong>Symptoms</strong>: Commands like <code>ros2</code> or <code>colcon</code> not found.</p>
+<p><strong>Solutions</strong>:</p>
+<ol>
+<li class="">
+<p>Manually source the ROS 2 environment:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token builtin class-name">source</span><span class="token plain"> /opt/ros/humble/setup.bash</span><br></span></code></pre></div></div>
+</li>
+<li class="">
+<p>Add the source command to your bash profile:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token builtin class-name">echo</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">&quot;source /opt/ros/humble/setup.bash&quot;</span><span class="token plain"> </span><span class="token operator" style="color:#393A34">&gt;&gt;</span><span class="token plain"> ~/.bashrc</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token builtin class-name">source</span><span class="token plain"> ~/.bashrc</span><br></span></code></pre></div></div>
+</li>
+</ol>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="workspace-and-package-issues">Workspace and Package Issues<a href="#workspace-and-package-issues" class="hash-link" aria-label="Direct link to Workspace and Package Issues" title="Direct link to Workspace and Package Issues" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="problem-package-not-found-when-building">Problem: Package not found when building<a href="#problem-package-not-found-when-building" class="hash-link" aria-label="Direct link to Problem: Package not found when building" title="Direct link to Problem: Package not found when building" translate="no">​</a></h3>
+<p><strong>Symptoms</strong>: <code>colcon build</code> fails with &quot;package not found&quot; errors.</p>
+<p><strong>Solutions</strong>:</p>
+<ol>
+<li class="">
+<p>Verify the package is in the correct location:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token function" style="color:#d73a49">ls</span><span class="token plain"> </span><span class="token parameter variable" style="color:#36acaa">-la</span><span class="token plain"> ~/physical_ai_ws/src/</span><br></span></code></pre></div></div>
+</li>
+<li class="">
+<p>Ensure the package has the correct structure with <code>package.xml</code> and <code>setup.py</code>/<code>CMakeLists.txt</code>.</p>
+</li>
+<li class="">
+<p>Check that dependencies are properly declared in <code>package.xml</code>.</p>
+</li>
+</ol>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="problem-permission-denied-when-building">Problem: Permission denied when building<a href="#problem-permission-denied-when-building" class="hash-link" aria-label="Direct link to Problem: Permission denied when building" title="Direct link to Problem: Permission denied when building" translate="no">​</a></h3>
+<p><strong>Symptoms</strong>: Build fails with permission errors.</p>
+<p><strong>Solutions</strong>:</p>
+<ol>
+<li class="">
+<p>Ensure you&#x27;re not running as root (avoid using <code>sudo</code> with colcon).</p>
+</li>
+<li class="">
+<p>Check file permissions in your workspace:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token function" style="color:#d73a49">ls</span><span class="token plain"> </span><span class="token parameter variable" style="color:#36acaa">-la</span><span class="token plain"> ~/physical_ai_ws/src/</span><br></span></code></pre></div></div>
+</li>
+<li class="">
+<p>Change ownership if needed:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token function" style="color:#d73a49">sudo</span><span class="token plain"> </span><span class="token function" style="color:#d73a49">chown</span><span class="token plain"> </span><span class="token parameter variable" style="color:#36acaa">-R</span><span class="token plain"> </span><span class="token environment constant" style="color:#36acaa">$USER</span><span class="token builtin class-name">:</span><span class="token environment constant" style="color:#36acaa">$USER</span><span class="token plain"> ~/physical_ai_ws/</span><br></span></code></pre></div></div>
+</li>
+</ol>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="python-and-dependency-issues">Python and Dependency Issues<a href="#python-and-dependency-issues" class="hash-link" aria-label="Direct link to Python and Dependency Issues" title="Direct link to Python and Dependency Issues" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="problem-python-packages-not-found">Problem: Python packages not found<a href="#problem-python-packages-not-found" class="hash-link" aria-label="Direct link to Problem: Python packages not found" title="Direct link to Problem: Python packages not found" translate="no">​</a></h3>
+<p><strong>Symptoms</strong>: Import errors when running ROS 2 nodes.</p>
+<p><strong>Solutions</strong>:</p>
+<ol>
+<li class="">
+<p>Ensure you&#x27;re using the correct Python version (3.8+):</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">python3 </span><span class="token parameter variable" style="color:#36acaa">--version</span><br></span></code></pre></div></div>
+</li>
+<li class="">
+<p>Install missing packages using pip:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">pip3 </span><span class="token function" style="color:#d73a49">install</span><span class="token plain"> package_name</span><br></span></code></pre></div></div>
+</li>
+<li class="">
+<p>Make sure you&#x27;ve built your workspace after adding dependencies:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token builtin class-name">cd</span><span class="token plain"> ~/physical_ai_ws</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">colcon build --packages-select your_package_name</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token builtin class-name">source</span><span class="token plain"> install/setup.bash</span><br></span></code></pre></div></div>
+</li>
+</ol>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="problem-virtual-environment-conflicts">Problem: Virtual environment conflicts<a href="#problem-virtual-environment-conflicts" class="hash-link" aria-label="Direct link to Problem: Virtual environment conflicts" title="Direct link to Problem: Virtual environment conflicts" translate="no">​</a></h3>
+<p><strong>Symptoms</strong>: Mixed package versions or import errors.</p>
+<p><strong>Solutions</strong>:</p>
+<ol>
+<li class="">
+<p>Use the system Python for ROS 2 development (ROS 2 packages expect system packages).</p>
+</li>
+<li class="">
+<p>If using virtual environments, ensure ROS 2 packages are installed in the virtual environment:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">pip </span><span class="token function" style="color:#d73a49">install</span><span class="token plain"> ros-humble-std-msgs</span><br></span></code></pre></div></div>
+</li>
+</ol>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="network-and-communication-issues">Network and Communication Issues<a href="#network-and-communication-issues" class="hash-link" aria-label="Direct link to Network and Communication Issues" title="Direct link to Network and Communication Issues" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="problem-nodes-cannot-communicate">Problem: Nodes cannot communicate<a href="#problem-nodes-cannot-communicate" class="hash-link" aria-label="Direct link to Problem: Nodes cannot communicate" title="Direct link to Problem: Nodes cannot communicate" translate="no">​</a></h3>
+<p><strong>Symptoms</strong>: Publishers and subscribers not connecting.</p>
+<p><strong>Solutions</strong>:</p>
+<ol>
+<li class="">
+<p>Check that both nodes are on the same ROS domain:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token builtin class-name">echo</span><span class="token plain"> </span><span class="token variable" style="color:#36acaa">$ROS_DOMAIN_ID</span><br></span></code></pre></div></div>
+<p>Set if needed: <code>export ROS_DOMAIN_ID=0</code></p>
+</li>
+<li class="">
+<p>Verify network configuration:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token builtin class-name">echo</span><span class="token plain"> </span><span class="token variable" style="color:#36acaa">$ROS_LOCALHOST_ONLY</span><br></span></code></pre></div></div>
+<p>For single-machine setup: <code>export ROS_LOCALHOST_ONLY=1</code></p>
+</li>
+<li class="">
+<p>Check firewall settings that might block DDS communication.</p>
+</li>
+</ol>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="gazebo-installation-issues">Gazebo Installation Issues<a href="#gazebo-installation-issues" class="hash-link" aria-label="Direct link to Gazebo Installation Issues" title="Direct link to Gazebo Installation Issues" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="problem-gazebo-fails-to-launch">Problem: Gazebo fails to launch<a href="#problem-gazebo-fails-to-launch" class="hash-link" aria-label="Direct link to Problem: Gazebo fails to launch" title="Direct link to Problem: Gazebo fails to launch" translate="no">​</a></h3>
+<p><strong>Symptoms</strong>: <code>gz sim</code> command fails or GUI doesn&#x27;t appear.</p>
+<p><strong>Solutions</strong>:</p>
+<ol>
+<li class="">
+<p>Check system requirements and graphics drivers.</p>
+</li>
+<li class="">
+<p>Try running with software rendering:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token builtin class-name">export</span><span class="token plain"> </span><span class="token assign-left variable" style="color:#36acaa">MESA_GL_VERSION_OVERRIDE</span><span class="token operator" style="color:#393A34">=</span><span class="token number" style="color:#36acaa">3.3</span><span class="token plain"></span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">gz sim</span><br></span></code></pre></div></div>
+</li>
+<li class="">
+<p>Verify installation:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">dpkg </span><span class="token parameter variable" style="color:#36acaa">-l</span><span class="token plain"> </span><span class="token operator" style="color:#393A34">|</span><span class="token plain"> </span><span class="token function" style="color:#d73a49">grep</span><span class="token plain"> gz</span><br></span></code></pre></div></div>
+</li>
+</ol>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="problem-gazebo-models-not-loading">Problem: Gazebo models not loading<a href="#problem-gazebo-models-not-loading" class="hash-link" aria-label="Direct link to Problem: Gazebo models not loading" title="Direct link to Problem: Gazebo models not loading" translate="no">​</a></h3>
+<p><strong>Symptoms</strong>: Empty world or missing objects.</p>
+<p><strong>Solutions</strong>:</p>
+<ol>
+<li class="">
+<p>Check Gazebo model paths:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token builtin class-name">echo</span><span class="token plain"> </span><span class="token variable" style="color:#36acaa">$GAZEBO_MODEL_PATH</span><br></span></code></pre></div></div>
+</li>
+<li class="">
+<p>Install additional models:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token function" style="color:#d73a49">sudo</span><span class="token plain"> </span><span class="token function" style="color:#d73a49">apt</span><span class="token plain"> </span><span class="token function" style="color:#d73a49">install</span><span class="token plain"> gz-harmonic-edifice</span><br></span></code></pre></div></div>
+</li>
+</ol>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="urdf-and-robot-model-issues">URDF and Robot Model Issues<a href="#urdf-and-robot-model-issues" class="hash-link" aria-label="Direct link to URDF and Robot Model Issues" title="Direct link to URDF and Robot Model Issues" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="problem-urdf-validation-errors">Problem: URDF validation errors<a href="#problem-urdf-validation-errors" class="hash-link" aria-label="Direct link to Problem: URDF validation errors" title="Direct link to Problem: URDF validation errors" translate="no">​</a></h3>
+<p><strong>Symptoms</strong>: Robot model doesn&#x27;t load or errors in RViz2.</p>
+<p><strong>Solutions</strong>:</p>
+<ol>
+<li class="">
+<p>Validate your URDF file:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">check_urdf /path/to/your/robot.urdf</span><br></span></code></pre></div></div>
+</li>
+<li class="">
+<p>Ensure all mesh files and textures are accessible.</p>
+</li>
+<li class="">
+<p>Check for proper joint limits and safety controllers.</p>
+</li>
+</ol>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="problem-robot-falls-through-the-ground">Problem: Robot falls through the ground<a href="#problem-robot-falls-through-the-ground" class="hash-link" aria-label="Direct link to Problem: Robot falls through the ground" title="Direct link to Problem: Robot falls through the ground" translate="no">​</a></h3>
+<p><strong>Symptoms</strong>: Physics simulation issues in Gazebo.</p>
+<p><strong>Solutions</strong>:</p>
+<ol>
+<li class="">
+<p>Verify inertial properties are properly defined.</p>
+</li>
+<li class="">
+<p>Check that collision geometries are properly specified.</p>
+</li>
+<li class="">
+<p>Adjust physics parameters in Gazebo world file if needed.</p>
+</li>
+</ol>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="docker-and-container-issues">Docker and Container Issues<a href="#docker-and-container-issues" class="hash-link" aria-label="Direct link to Docker and Container Issues" title="Direct link to Docker and Container Issues" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="problem-docker-build-fails">Problem: Docker build fails<a href="#problem-docker-build-fails" class="hash-link" aria-label="Direct link to Problem: Docker build fails" title="Direct link to Problem: Docker build fails" translate="no">​</a></h3>
+<p><strong>Symptoms</strong>: <code>docker build</code> command fails with various errors.</p>
+<p><strong>Solutions</strong>:</p>
+<ol>
+<li class="">
+<p>Ensure Docker is properly installed and running:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token function" style="color:#d73a49">sudo</span><span class="token plain"> systemctl status </span><span class="token function" style="color:#d73a49">docker</span><span class="token plain"></span><br></span><span class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token function" style="color:#d73a49">sudo</span><span class="token plain"> </span><span class="token function" style="color:#d73a49">usermod</span><span class="token plain"> </span><span class="token parameter variable" style="color:#36acaa">-aG</span><span class="token plain"> </span><span class="token function" style="color:#d73a49">docker</span><span class="token plain"> </span><span class="token environment constant" style="color:#36acaa">$USER</span><br></span></code></pre></div></div>
+</li>
+<li class="">
+<p>Check Dockerfile syntax and paths.</p>
+</li>
+<li class="">
+<p>Increase Docker&#x27;s memory allocation if building large projects.</p>
+</li>
+</ol>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="problem-container-cannot-access-display">Problem: Container cannot access display<a href="#problem-container-cannot-access-display" class="hash-link" aria-label="Direct link to Problem: Container cannot access display" title="Direct link to Problem: Container cannot access display" translate="no">​</a></h3>
+<p><strong>Symptoms</strong>: GUI applications don&#x27;t appear when running in container.</p>
+<p><strong>Solutions</strong>:</p>
+<ol>
+<li class="">
+<p>Run container with proper display access:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">xhost +local:docker</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token function" style="color:#d73a49">docker</span><span class="token plain"> run </span><span class="token parameter variable" style="color:#36acaa">-e</span><span class="token plain"> </span><span class="token assign-left variable environment constant" style="color:#36acaa">DISPLAY</span><span class="token operator" style="color:#393A34">=</span><span class="token environment constant" style="color:#36acaa">$DISPLAY</span><span class="token plain"> </span><span class="token parameter variable" style="color:#36acaa">-v</span><span class="token plain"> /tmp/.X11-unix:/tmp/.X11-unix your_image</span><br></span></code></pre></div></div>
+</li>
+<li class="">
+<p>For WSL2, configure X11 forwarding properly.</p>
+</li>
+</ol>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="performance-issues">Performance Issues<a href="#performance-issues" class="hash-link" aria-label="Direct link to Performance Issues" title="Direct link to Performance Issues" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="problem-slow-simulation-or-execution">Problem: Slow simulation or execution<a href="#problem-slow-simulation-or-execution" class="hash-link" aria-label="Direct link to Problem: Slow simulation or execution" title="Direct link to Problem: Slow simulation or execution" translate="no">​</a></h3>
+<p><strong>Symptoms</strong>: Laggy simulation or slow node response.</p>
+<p><strong>Solutions</strong>:</p>
+<ol>
+<li class="">
+<p>Close unnecessary applications to free up resources.</p>
+</li>
+<li class="">
+<p>Check CPU and memory usage:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token function" style="color:#d73a49">htop</span><br></span></code></pre></div></div>
+</li>
+<li class="">
+<p>Adjust simulation parameters for better performance.</p>
+</li>
+</ol>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="getting-help">Getting Help<a href="#getting-help" class="hash-link" aria-label="Direct link to Getting Help" title="Direct link to Getting Help" translate="no">​</a></h2>
+<p>If you encounter issues not covered here:</p>
+<ol>
+<li class="">
+<p><strong>Check the documentation</strong>: Visit the official ROS 2 and Gazebo documentation.</p>
+</li>
+<li class="">
+<p><strong>Search the community</strong>: Look for similar issues on ROS Answers or Gazebo Answers.</p>
+</li>
+<li class="">
+<p><strong>Ask for help</strong>: Post your question on the textbook&#x27;s community forum with:</p>
+<ul>
+<li class="">Your Ubuntu and ROS 2 versions</li>
+<li class="">The exact command you ran</li>
+<li class="">The complete error message</li>
+<li class="">Steps you&#x27;ve already tried</li>
+</ul>
+</li>
+<li class="">
+<p><strong>Submit an issue</strong>: If you believe there&#x27;s an error in the textbook, submit an issue on the GitHub repository with:</p>
+<ul>
+<li class="">A clear description of the problem</li>
+<li class="">Expected vs. actual behavior</li>
+<li class="">Your environment details</li>
+</ul>
+</li>
+</ol></div><footer class="theme-doc-footer docusaurus-mt-lg"><div class="row margin-top--sm theme-doc-footer-edit-meta-row"><div class="col noPrint_WFHX"><a href="https://github.com/facebook/docusaurus/tree/main/packages/create-docusaurus/templates/shared/docs/chapter-01-physical-ai-intro/troubleshooting.mdx" target="_blank" rel="noopener noreferrer" class="theme-edit-this-page"><svg fill="currentColor" height="20" width="20" viewBox="0 0 40 40" class="iconEdit_Z9Sw" aria-hidden="true"><g><path d="m34.5 11.7l-3 3.1-6.3-6.3 3.1-3q0.5-0.5 1.2-0.5t1.1 0.5l3.9 3.9q0.5 0.4 0.5 1.1t-0.5 1.2z m-29.5 17.1l18.4-18.5 6.3 6.3-18.4 18.4h-6.3v-6.2z"></path></g></svg>Edit this page</a></div><div class="col lastUpdated_JAkA"></div></div></footer></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Docs pages"><a class="pagination-nav__link pagination-nav__link--prev" href="/docs/chapter-01-physical-ai-intro/diagrams"><div class="pagination-nav__sublabel">Previous</div><div class="pagination-nav__label">Diagrams and Visualizations</div></a><a class="pagination-nav__link pagination-nav__link--next" href="/docs/chapter-02-ros2-fundamentals/intro"><div class="pagination-nav__sublabel">Next</div><div class="pagination-nav__label">ROS 2 Fundamentals and Robot Control</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#ros-2-installation-issues" class="table-of-contents__link toc-highlight">ROS 2 Installation Issues</a><ul><li><a href="#problem-unable-to-install-ros-2-packages" class="table-of-contents__link toc-highlight">Problem: Unable to install ROS 2 packages</a></li><li><a href="#problem-ros-2-environment-not-sourced" class="table-of-contents__link toc-highlight">Problem: ROS 2 environment not sourced</a></li></ul></li><li><a href="#workspace-and-package-issues" class="table-of-contents__link toc-highlight">Workspace and Package Issues</a><ul><li><a href="#problem-package-not-found-when-building" class="table-of-contents__link toc-highlight">Problem: Package not found when building</a></li><li><a href="#problem-permission-denied-when-building" class="table-of-contents__link toc-highlight">Problem: Permission denied when building</a></li></ul></li><li><a href="#python-and-dependency-issues" class="table-of-contents__link toc-highlight">Python and Dependency Issues</a><ul><li><a href="#problem-python-packages-not-found" class="table-of-contents__link toc-highlight">Problem: Python packages not found</a></li><li><a href="#problem-virtual-environment-conflicts" class="table-of-contents__link toc-highlight">Problem: Virtual environment conflicts</a></li></ul></li><li><a href="#network-and-communication-issues" class="table-of-contents__link toc-highlight">Network and Communication Issues</a><ul><li><a href="#problem-nodes-cannot-communicate" class="table-of-contents__link toc-highlight">Problem: Nodes cannot communicate</a></li></ul></li><li><a href="#gazebo-installation-issues" class="table-of-contents__link toc-highlight">Gazebo Installation Issues</a><ul><li><a href="#problem-gazebo-fails-to-launch" class="table-of-contents__link toc-highlight">Problem: Gazebo fails to launch</a></li><li><a href="#problem-gazebo-models-not-loading" class="table-of-contents__link toc-highlight">Problem: Gazebo models not loading</a></li></ul></li><li><a href="#urdf-and-robot-model-issues" class="table-of-contents__link toc-highlight">URDF and Robot Model Issues</a><ul><li><a href="#problem-urdf-validation-errors" class="table-of-contents__link toc-highlight">Problem: URDF validation errors</a></li><li><a href="#problem-robot-falls-through-the-ground" class="table-of-contents__link toc-highlight">Problem: Robot falls through the ground</a></li></ul></li><li><a href="#docker-and-container-issues" class="table-of-contents__link toc-highlight">Docker and Container Issues</a><ul><li><a href="#problem-docker-build-fails" class="table-of-contents__link toc-highlight">Problem: Docker build fails</a></li><li><a href="#problem-container-cannot-access-display" class="table-of-contents__link toc-highlight">Problem: Container cannot access display</a></li></ul></li><li><a href="#performance-issues" class="table-of-contents__link toc-highlight">Performance Issues</a><ul><li><a href="#problem-slow-simulation-or-execution" class="table-of-contents__link toc-highlight">Problem: Slow simulation or execution</a></li></ul></li><li><a href="#getting-help" class="table-of-contents__link toc-highlight">Getting Help</a></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class="footer__title">📚 Chapters</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/docs/chapter-01-physical-ai-intro/intro">Physical AI Introduction</a></li><li class="footer__item"><a class="footer__link-item" href="/docs/chapter-02-ros2-fundamentals/intro">ROS 2 Fundamentals</a></li><li class="footer__item"><a class="footer__link-item" href="/docs/chapter-03-gazebo-simulation/intro">Gazebo Simulation</a></li><li class="footer__item"><a class="footer__link-item" href="/docs/chapter-04-nvidia-isaac/intro">NVIDIA Isaac</a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">🔗 Quick Links</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/docs/intro">Getting Started</a></li><li class="footer__item"><a class="footer__link-item" href="/docs/intro">All Chapters</a></li><li class="footer__item"><a href="https://github.com/physical-ai-textbook/physical-ai-textbook" target="_blank" rel="noopener noreferrer" class="footer__link-item">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://github.com/physical-ai-textbook/physical-ai-textbook/issues" target="_blank" rel="noopener noreferrer" class="footer__link-item">Report Issues<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div></div><div class="footer__bottom text--center"><div class="footer__copyright">
+        <div class="footer__copyright-section">
+          <p class="footer__copyright-text">
+            © 2026 Physical AI & Humanoid Robotics Textbook.
+            Licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache 2.0</a>
+          </p>
+          <p class="footer__built-with">
+            Built with <a href="https://docusaurus.io/" target="_blank" rel="noopener noreferrer">Docusaurus</a>
+          </p>
+        </div>
+      </div></div></div></footer></div>
+</body>
+</html>
